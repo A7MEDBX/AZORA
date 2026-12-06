@@ -15,15 +15,17 @@ export const TourCard: React.FC<TourCardProps> = ({
   actionText = 'View Details',
 }) => {
   const cityName = tour.destinationName || tour.city || 'Egypt';
-  const desc = tour.overview || tour.description || tour.subheadline || '';
-  const highlights = Array.isArray(tour.highlights)
-    ? tour.highlights
-    : Array.isArray(tour.inclusions)
-    ? tour.inclusions
-    : [];
+  const brief = tour.overview || tour.subheadline || tour.description || '';
+  const highlights = (
+    Array.isArray(tour.highlights) && tour.highlights.length > 0
+      ? tour.highlights
+      : Array.isArray(tour.inclusions)
+      ? tour.inclusions
+      : []
+  ).slice(0, 3);
 
   return (
-    <div className={`${styles.cardShell} ${className}`}>
+    <article className={`${styles.cardShell} ${className}`}>
       <div className={styles.imageWrap}>
         <img
           src={tour.image}
@@ -32,35 +34,55 @@ export const TourCard: React.FC<TourCardProps> = ({
           loading="lazy"
           decoding="async"
         />
-        {tour.badge && <span className={styles.badge}>{tour.badge}</span>}
+        <div className={styles.imageTopBar}>
+          {tour.badge ? <span className={styles.badge}>{tour.badge}</span> : <span />}
+          {tour.duration && (
+            <span className={styles.tagTopRight}>
+              <svg className={styles.tagIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+              <span>{tour.duration}</span>
+            </span>
+          )}
+        </div>
         {tour.discount && <span className={styles.discountBadge}>{tour.discount}</span>}
-        <span className={styles.tagTopRight}>⏱️ {tour.duration}</span>
       </div>
 
       <div className={styles.cardBody}>
         <div className={styles.metaRow}>
           <span className={styles.categoryTag}>{tour.category || 'Private Tour'}</span>
-          <span>•</span>
-          <span>📍 {cityName}</span>
-          {tour.rating && (
-            <>
-              <span>•</span>
-              <span>⭐ {tour.rating}</span>
-            </>
-          )}
+          <span className={styles.metaDot}>•</span>
+          <span className={styles.metaItem}>
+            <svg className={styles.metaSvg} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{cityName}</span>
+          </span>
+          {tour.rating ? (
+            <span className={styles.metaRating}>
+              <svg className={styles.metaSvg} viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              </svg>
+              <span>{tour.rating}</span>
+            </span>
+          ) : null}
         </div>
 
         <h3 className={styles.title}>{tour.title}</h3>
-        <p className={styles.description}>{desc}</p>
+        {brief && <p className={styles.description}>{brief}</p>}
 
         {highlights.length > 0 && (
           <div className={styles.highlightsBox}>
-            <span className={styles.highlightsLabel}>Curated Highlights:</span>
+            <span className={styles.highlightsLabel}>Curated Highlights</span>
             <ul className={styles.highlightsList}>
-              {highlights.slice(0, 2).map((h, i) => (
+              {highlights.map((h, i) => (
                 <li key={i} className={styles.highlightItem}>
-                  <span className={styles.highlightIcon}>✓</span>
-                  <span>{h}</span>
+                  <svg className={styles.highlightIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span className={styles.highlightText}>{h}</span>
                 </li>
               ))}
             </ul>
@@ -83,6 +105,6 @@ export const TourCard: React.FC<TourCardProps> = ({
           </Link>
         </div>
       </div>
-    </div>
+    </article>
   );
 };

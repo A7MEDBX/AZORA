@@ -1,6 +1,7 @@
 import { getSupabaseClient } from '../../config/supabase';
 import { AppError } from '../../types/api';
 import { throwDbError } from '../../utils/dbError';
+import { sanitizePostgrestSearch } from '../../utils/sanitize';
 import type {
   AdminTripPlansQuery,
   UpdateTripPlanStatusInput,
@@ -74,11 +75,6 @@ function mapAdminTripPlan(row: TripPlanRow): AdminTripPlanDto {
   };
 }
 
-function sanitizeSearchPattern(raw: string): string {
-  const clean = raw.replace(/[,()]/g, ' ').replace(/[%_\\]/g, '\\$&').trim();
-  return `%${clean}%`;
-}
-
 export async function listAdminTripPlans(
   query: AdminTripPlansQuery
 ): Promise<AdminTripPlanDto[]> {
@@ -90,7 +86,8 @@ export async function listAdminTripPlans(
   }
 
   if (query.q) {
-    const pattern = sanitizeSearchPattern(query.q);
+    const pattern = sanitizePostgrestSearch(query.q);
+    if (!pattern) return [];
     req = req.or(`full_name.ilike.${pattern},email.ilike.${pattern}`);
   }
 

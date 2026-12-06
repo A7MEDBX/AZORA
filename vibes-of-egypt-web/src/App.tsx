@@ -6,8 +6,10 @@ import { Footer } from '@/components/layout/Footer';
 import { ScrollToTop } from '@/components/layout/ScrollToTop';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 
-// Route-level code splitting so the browser only loads the current page
-const HomePage = lazy(() => import('@/pages/HomePage'));
+// Keep HomePage eager for zero-waterfall initial "/" render
+import HomePage from '@/pages/HomePage';
+
+// Lazy-load all secondary pages (isolates heavy routes like FilterPage + lucide-react)
 const DestinationsPage = lazy(() => import('@/pages/DestinationsPage'));
 const DestinationDetailPage = lazy(() => import('@/pages/DestinationDetailPage'));
 const ToursPage = lazy(() => import('@/pages/ToursPage'));
@@ -33,22 +35,25 @@ const TermsAndConditionsPage = lazy(() => import('@/pages/TermsAndConditionsPage
 const CancellationPolicyPage = lazy(() => import('@/pages/CancellationPolicyPage'));
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 
-const RouteFallback: React.FC = () => (
-  <div
-    style={{
-      minHeight: '60vh',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      color: 'var(--color-gray-500)',
-      fontSize: '0.9rem',
-      letterSpacing: '0.06em',
-      textTransform: 'uppercase',
-    }}
-  >
-    Loading…
-  </div>
-);
+function RouteLoadingFallback() {
+  return (
+    <div
+      style={{
+        minHeight: 'calc(100vh - 80px)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        color: 'var(--color-egyptian-gold, #c99a43)',
+        fontFamily: 'var(--font-heading)',
+        fontSize: '1rem',
+        letterSpacing: '0.12em',
+        textTransform: 'uppercase',
+      }}
+    >
+      Loading...
+    </div>
+  );
+}
 
 export default function App() {
   return (
@@ -57,7 +62,7 @@ export default function App() {
       <Header />
       <main style={{ minHeight: 'calc(100vh - 80px)' }}>
         <ErrorBoundary>
-          <Suspense fallback={<RouteFallback />}>
+          <Suspense fallback={<RouteLoadingFallback />}>
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/destinations" element={<DestinationsPage />} />

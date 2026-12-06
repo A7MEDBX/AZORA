@@ -19,7 +19,8 @@ export default function ContactPage() {
     name: '',
     email: '',
     phone: '',
-    message: ''
+    message: '',
+    website: '' // Anti-bot honeypot
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -29,11 +30,21 @@ export default function ContactPage() {
 
   const validate = () => {
     const newErrors: Record<string, string> = {};
-    if (!formData.name.trim()) newErrors.name = 'Please provide your name.';
-    if (!formData.email.trim() || !formData.email.includes('@')) {
+    const trimmedName = formData.name.trim();
+    const trimmedEmail = formData.email.trim();
+    const trimmedPhone = formData.phone.trim();
+    const trimmedMessage = formData.message.trim();
+
+    if (trimmedName.length < 2) {
+      newErrors.name = 'Please provide your name (at least 2 characters).';
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
       newErrors.email = 'Please provide a valid email address.';
     }
-    if (!formData.message.trim() || formData.message.trim().length < 10) {
+    if (trimmedPhone && (trimmedPhone.length < 6 || !/^[+\d\s().-]+$/.test(trimmedPhone))) {
+      newErrors.phone = 'Please provide a valid phone number.';
+    }
+    if (trimmedMessage.length < 10) {
       newErrors.message = 'Please provide a message with at least 10 characters.';
     }
     setErrors(newErrors);
@@ -42,7 +53,7 @@ export default function ContactPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validate()) return;
+    if (isSubmitting || !validate()) return;
 
     setIsSubmitting(true);
     setSubmissionError(null);
@@ -53,7 +64,8 @@ export default function ContactPage() {
         email: formData.email,
         phone: formData.phone || undefined,
         message: formData.message,
-        inquiryType: 'general'
+        inquiryType: 'general',
+        ...(formData.website ? { website: formData.website } : {})
       });
       setSubmissionMode(result.mode);
       setSubmitted(true);
@@ -167,7 +179,7 @@ export default function ContactPage() {
                       fontSize: '0.8125rem'
                     }}
                   >
-                    🛠️ <strong>Dev Mode:</strong> Form submission logged to browser console. In production, set <code>VITE_FORM_ENDPOINT</code> in your environment variables.
+                    🛠️ <strong>Mock Mode:</strong> Form submission logged to browser console. Set <code>VITE_USE_MOCK_DATA=false</code> and <code>VITE_API_BASE_URL</code> to submit to the live API.
                   </div>
                 )}
 
@@ -175,7 +187,7 @@ export default function ContactPage() {
                   variant="primary"
                   onClick={() => {
                     setSubmitted(false);
-                    setFormData({ name: '', email: '', phone: '', message: '' });
+                    setFormData({ name: '', email: '', phone: '', message: '', website: '' });
                     setSubmissionError(null);
                   }}
                 >
@@ -185,6 +197,29 @@ export default function ContactPage() {
             ) : (
               <form className={styles.contactForm} onSubmit={handleSubmit} noValidate>
                 <h3 className={styles.formHeading}>Send an Inquiry</h3>
+
+                {/* Invisible honeypot field to trap automated spam bots */}
+                <div
+                  aria-hidden="true"
+                  style={{
+                    position: 'absolute',
+                    left: '-10000px',
+                    width: '1px',
+                    height: '1px',
+                    overflow: 'hidden'
+                  }}
+                >
+                  <label htmlFor="contact-website">Website</label>
+                  <input
+                    id="contact-website"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={formData.website}
+                    onChange={e => setFormData(prev => ({ ...prev, website: e.target.value }))}
+                  />
+                </div>
 
                 {submissionError && (
                   <div
@@ -205,6 +240,8 @@ export default function ContactPage() {
                 <FormField label="Your Name" required error={errors.name}>
                   <input
                     type="text"
+                    maxLength={120}
+                    autoComplete="name"
                     value={formData.name}
                     onChange={e => {
                       setFormData(prev => ({ ...prev, name: e.target.value }));
@@ -218,6 +255,8 @@ export default function ContactPage() {
                 <FormField label="Email Address" required error={errors.email}>
                   <input
                     type="email"
+                    maxLength={254}
+                    autoComplete="email"
                     value={formData.email}
                     onChange={e => {
                       setFormData(prev => ({ ...prev, email: e.target.value }));
@@ -231,6 +270,8 @@ export default function ContactPage() {
                 <FormField label="Phone / WhatsApp Number" error={errors.phone}>
                   <input
                     type="tel"
+                    maxLength={30}
+                    autoComplete="tel"
                     value={formData.phone}
                     onChange={e => {
                       setFormData(prev => ({ ...prev, phone: e.target.value }));
@@ -244,6 +285,7 @@ export default function ContactPage() {
                 <FormField label="Message / Trip Details" required error={errors.message}>
                   <textarea
                     rows={4}
+                    maxLength={3000}
                     value={formData.message}
                     onChange={e => {
                       setFormData(prev => ({ ...prev, message: e.target.value }));

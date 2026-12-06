@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Router, type NextFunction, type Request, type Response } from 'express';
 import adminRoutes from './admin';
 import cruisesRoutes from './cruises.routes';
 import destinationsRoutes from './destinations.routes';
@@ -15,16 +15,22 @@ import tripPlansRoutes from './tripPlans.routes';
 
 const router = Router();
 
+// Allow browsers to revalidate via ETag (instant 304 Not Modified) without holding stale data after admin edits
+function setPublicCatalogCacheHeaders(_req: Request, res: Response, next: NextFunction): void {
+  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+  next();
+}
+
 router.use('/health', healthRoutes);
-router.use('/destinations', destinationsRoutes);
-router.use('/tours', toursRoutes);
-router.use('/packages', packagesRoutes);
-router.use('/cruises', cruisesRoutes);
-router.use('/experiences', experiencesRoutes);
-router.use('/journal', journalRoutes);
-router.use('/special-offers', offersRoutes);
-router.use('/reviews', reviewsRoutes);
-router.use('/search', searchRoutes);
+router.use('/destinations', setPublicCatalogCacheHeaders, destinationsRoutes);
+router.use('/tours', setPublicCatalogCacheHeaders, toursRoutes);
+router.use('/packages', setPublicCatalogCacheHeaders, packagesRoutes);
+router.use('/cruises', setPublicCatalogCacheHeaders, cruisesRoutes);
+router.use('/experiences', setPublicCatalogCacheHeaders, experiencesRoutes);
+router.use('/journal', setPublicCatalogCacheHeaders, journalRoutes);
+router.use('/special-offers', setPublicCatalogCacheHeaders, offersRoutes);
+router.use('/reviews', setPublicCatalogCacheHeaders, reviewsRoutes);
+router.use('/search', setPublicCatalogCacheHeaders, searchRoutes);
 router.use('/inquiries', inquiriesRoutes);
 router.use('/trip-plans', tripPlansRoutes);
 router.use('/admin', adminRoutes);

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { sanitizeMultiline, sanitizeSingleLine } from '../utils/sanitize';
 
 const isoDateSchema = z
   .string()
@@ -9,10 +10,14 @@ const isoDateSchema = z
 
 const phoneSchema = z
   .string()
-  .trim()
-  .min(6, 'Phone number must be at least 6 characters')
-  .max(30, 'Phone number must be at most 30 characters')
-  .regex(/^[+\d\s().-]+$/, 'Phone number contains invalid characters')
+  .transform(sanitizeSingleLine)
+  .pipe(
+    z
+      .string()
+      .min(6, 'Phone number must be at least 6 characters')
+      .max(30, 'Phone number must be at most 30 characters')
+      .regex(/^[+\d\s().-]+$/, 'Phone number contains invalid characters')
+  )
   .optional()
   .or(z.literal('').transform(() => undefined));
 
@@ -27,16 +32,24 @@ export const createTripPlanSchema = z
   .object({
     fullName: z
       .string({ required_error: 'Full name is required' })
-      .trim()
-      .min(2, 'Full name must be at least 2 characters')
-      .max(120, 'Full name must be at most 120 characters'),
+      .transform(sanitizeSingleLine)
+      .pipe(
+        z
+          .string()
+          .min(2, 'Full name must be at least 2 characters')
+          .max(120, 'Full name must be at most 120 characters')
+      ),
     email: z
       .string({ required_error: 'Email is required' })
-      .trim()
-      .email('Please provide a valid email address')
-      .max(254, 'Email is too long'),
+      .transform(sanitizeSingleLine)
+      .pipe(
+        z
+          .string()
+          .email('Please provide a valid email address')
+          .max(254, 'Email is too long')
+      ),
     phone: phoneSchema,
-    country: z.string().trim().max(100).optional(),
+    country: z.string().transform(sanitizeSingleLine).pipe(z.string().max(100)).optional(),
     travelStartDate: isoDateSchema,
     travelEndDate: isoDateSchema,
     isDatesFlexible: z.boolean().optional(),
@@ -44,26 +57,28 @@ export const createTripPlanSchema = z
     adultsCount: z.coerce.number().int().min(1, 'At least 1 adult is required').max(50).default(1),
     childrenCount: z.coerce.number().int().min(0, 'Children count cannot be negative').max(50).default(0),
     preferredDestinations: z
-      .array(z.string().trim().min(1).max(100))
+      .array(z.string().transform(sanitizeSingleLine).pipe(z.string().min(1).max(100)))
       .max(20, 'At most 20 preferred destinations allowed')
       .optional(),
     interests: z
-      .array(z.string().trim().min(1).max(100))
+      .array(z.string().transform(sanitizeSingleLine).pipe(z.string().min(1).max(100)))
       .max(20, 'At most 20 interests allowed')
       .optional(),
     accommodationPreference: z
       .string()
-      .trim()
-      .max(100, 'Accommodation preference must be at most 100 characters')
+      .transform(sanitizeSingleLine)
+      .pipe(z.string().max(100, 'Accommodation preference must be at most 100 characters'))
       .optional(),
     travelStyle: z.enum(TRAVEL_STYLES).optional(),
-    budgetPerPerson: z.string().trim().max(100).optional(),
+    budgetPerPerson: z.string().transform(sanitizeSingleLine).pipe(z.string().max(100)).optional(),
     additionalNotes: z
       .string()
-      .trim()
-      .max(3000, 'Additional notes must be at most 3000 characters')
+      .transform(sanitizeMultiline)
+      .pipe(z.string().max(3000, 'Additional notes must be at most 3000 characters'))
       .optional(),
     preferredLanguage: z.string().trim().min(2).max(10).optional(),
+    // Anti-bot honeypot field (must remain empty for legitimate users)
+    website: z.string().max(200).optional(),
   })
   .strict()
   .superRefine((data, ctx) => {

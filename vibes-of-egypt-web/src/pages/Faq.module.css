@@ -7,7 +7,7 @@
   min-height: 48vh;
   display: flex;
   align-items: center;
-  background: url('https://images.unsplash.com/photo-1566192091743-5966a6079984?auto=format&fit=crop&w=2560&q=85') center 35% / cover no-repeat;
+  background: url('https://images.unsplash.com/photo-1566192091743-5966a6079984?auto=format&fit=crop&w=1600&q=80&fm=webp') center 35% / cover no-repeat;
   padding: 8rem 0 4rem;
 }
 

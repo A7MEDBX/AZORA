@@ -1,23 +1,20 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { USE_MOCK_DATA } from '@/api/client';
-import { getTourBySlug, getToursByCategory } from '@/lib/catalog';
 import { fetchTourBySlug, fetchTours, fetchReviews } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { TourDetailTemplate } from '@/templates';
 
 export default function TourDetailPage() {
   const { slug } = useParams<{ slug: string }>();
-  const fallbackTour = USE_MOCK_DATA ? (getTourBySlug(slug) ?? null) : null;
   const { data: tour, isLoading } = useAsyncData(
     () => (slug ? fetchTourBySlug(slug) : Promise.resolve(null)),
     [slug],
-    fallbackTour
+    null
   );
   const { data: categoryTours } = useAsyncData(
     () => (tour ? fetchTours({ category: tour.category }) : Promise.resolve([])),
     [tour?.category],
-    USE_MOCK_DATA && tour ? getToursByCategory(tour.category) : []
+    []
   );
   const { data: reviews } = useAsyncData(
     () => (slug ? fetchReviews({ targetType: 'tour', targetId: slug }) : Promise.resolve([])),

@@ -25,11 +25,10 @@
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 }
 
-/* ── Top Contact & Trust Utility Bar ── */
+/* ── Top Contact & Social Bar ── */
 .topBar {
-  background: #0d2b24;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 0.42rem 0;
+  background: transparent;
+  padding: 0.55rem 0 0;
   margin-bottom: 0.85rem;
   transition: opacity 0.25s ease;
 }
@@ -43,22 +42,24 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .topBarLeft {
   display: flex;
   align-items: center;
-  gap: 1.35rem;
+  gap: 1.5rem;
   flex-wrap: wrap;
 }
 
 .topBarLink {
   display: inline-flex;
   align-items: center;
-  gap: 0.42rem;
-  font-size: 0.77rem;
+  gap: 0.45rem;
+  font-size: 0.8rem;
   font-weight: 500;
-  color: rgba(245, 240, 230, 0.9);
+  color: rgba(255, 255, 255, 0.92);
   transition: color 0.18s ease;
   white-space: nowrap;
 }
@@ -70,79 +71,54 @@
 .topBarIcon {
   width: 14px;
   height: 14px;
-  color: var(--color-egyptian-gold);
+  color: rgba(255, 255, 255, 0.9);
   flex-shrink: 0;
+}
+
+.topBarLink:hover .topBarIcon {
+  color: var(--color-egyptian-gold);
 }
 
 .topBarRight {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
 }
 
 .topBarSocials {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 1rem;
 }
 
-.socialCircle {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+.socialIconLink {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: rgba(245, 240, 230, 0.88);
-  transition: all 0.2s ease;
+  color: rgba(255, 255, 255, 0.9);
+  transition: color 0.18s ease, transform 0.18s ease;
 }
 
-.socialCircle svg {
-  width: 12px;
-  height: 12px;
+.socialIconLink svg {
+  width: 14px;
+  height: 14px;
 }
 
-.socialCircle:hover {
-  border-color: var(--color-egyptian-gold);
+.socialIconLink:hover {
   color: var(--color-egyptian-gold);
-  background: rgba(201, 154, 67, 0.12);
+  transform: translateY(-1px);
 }
 
-.topBarDivider {
-  width: 1px;
-  height: 16px;
-  background: rgba(255, 255, 255, 0.16);
-}
-
-.tripadvisorBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.42rem;
-  font-size: 0.77rem;
-  font-weight: 600;
-  color: rgba(245, 240, 230, 0.92);
-  transition: color 0.18s ease;
-  white-space: nowrap;
-}
-
-.tripadvisorBadge:hover {
-  color: var(--color-egyptian-gold);
-}
-
-@media (max-width: 900px) {
-  .topBarEmail,
-  .topBarSocials,
-  .topBarDivider {
-    display: none;
-  }
-}
-
-@media (max-width: 540px) {
+@media (max-width: 768px) {
   .topBarLeft {
-    gap: 0.85rem;
+    gap: 0.9rem;
   }
-  .tripadvisorBadge span {
+  .topBarSocials {
+    gap: 0.65rem;
+  }
+}
+
+@media (max-width: 580px) {
+  .topBarSocials {
     display: none;
   }
 }
@@ -151,30 +127,84 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 1.25rem;
 }
 
 /* ── Desktop Navigation ── */
 .navDesktop {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.25rem;
+  flex-wrap: nowrap;
+  white-space: nowrap;
 }
 
 .navLink {
-  padding: 0.5rem 0.9rem;
+  padding: 0.48rem 0.78rem;
   border-radius: 9999px;
-  font-size: 0.825rem;
+  font-size: 0.82rem;
   font-weight: 600;
   color: rgba(245, 240, 230, 0.92);
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.3rem;
   transition: all 0.2s ease;
   background: none;
   border: none;
   cursor: pointer;
   font-family: inherit;
   text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.compactDropdown {
+  position: absolute;
+  top: calc(100% + 0.65rem);
+  left: 0;
+  min-width: 280px;
+  background: rgba(18, 18, 16, 0.96);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(201, 154, 67, 0.28);
+  border-radius: 1rem;
+  padding: 0.6rem;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  z-index: 120;
+  white-space: normal;
+}
+
+.compactDropdownItem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.7rem;
+  text-decoration: none;
+  transition: background 0.18s ease;
+}
+
+.compactDropdownItem:hover {
+  background: rgba(201, 154, 67, 0.14);
+}
+
+.compactDropdownTitle {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--color-desert-ivory);
+}
+
+.compactDropdownItem:hover .compactDropdownTitle {
+  color: var(--color-egyptian-gold);
+}
+
+.compactDropdownDesc {
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: rgba(245, 240, 230, 0.68);
 }
 
 .navLink:hover {
@@ -212,7 +242,10 @@
   top: 100%;
   left: 0;
   margin-top: 0.5rem;
-  width: 32rem;
+  width: 38rem;
+  max-width: calc(100vw - 2rem);
+  white-space: normal;
+  overflow-wrap: break-word;
   background: rgba(26, 25, 22, 0.97);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
@@ -237,7 +270,7 @@
 
 .megaMenuGrid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.5rem;
 }
 

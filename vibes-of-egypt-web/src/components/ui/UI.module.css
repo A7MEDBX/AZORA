@@ -164,15 +164,18 @@
 .brandText {
   display: flex;
   flex-direction: column;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .brandTitle {
   font-family: var(--font-heading);
-  font-size: 1.15rem;
+  font-size: 1.08rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--color-desert-ivory);
-  line-height: 1.2;
+  line-height: 1.15;
+  white-space: nowrap;
 }
 
 .brandTitleDark {
@@ -180,12 +183,14 @@
 }
 
 .brandTagline {
-  font-size: 0.625rem;
+  font-size: 0.58rem;
   text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.16em;
   color: var(--color-egyptian-gold);
   font-weight: 600;
   line-height: 1.2;
+  white-space: nowrap;
+  margin-top: 0.1rem;
 }
 
 /* PageBanner */

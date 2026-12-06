@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { USE_MOCK_DATA, ApiClientError } from '@/api/client';
-import { destinations as mockDestinations } from '@/lib/catalog';
+import { ApiClientError } from '@/api/client';
 import {
   fetchDestinations,
   fetchTourBySlug,
@@ -112,11 +111,7 @@ function formatTypeLabel(type: SelectedTripType): string {
 
 export const TripPlanner: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { data: destinations } = useAsyncData(
-    fetchDestinations,
-    [],
-    USE_MOCK_DATA ? mockDestinations : []
-  );
+  const { data: destinations } = useAsyncData(fetchDestinations, [], []);
 
   const queryTarget = useMemo(() => parseQueryTarget(searchParams), [searchParams]);
   const isSpecificMode = Boolean(queryTarget);

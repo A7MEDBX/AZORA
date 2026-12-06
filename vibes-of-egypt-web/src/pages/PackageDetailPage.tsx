@@ -1,23 +1,20 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { USE_MOCK_DATA } from '@/api/client';
-import { getPackageBySlug, getPackagesByCategory } from '@/lib/catalog';
 import { fetchPackageBySlug, fetchPackages, fetchReviews } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { PackageDetailTemplate } from '@/templates';
 
 export default function PackageDetailPage() {
   const { slug } = useParams<{ slug: string }>();
-  const fallbackPkg = USE_MOCK_DATA ? (getPackageBySlug(slug) ?? null) : null;
   const { data: pkg, isLoading } = useAsyncData(
     () => (slug ? fetchPackageBySlug(slug) : Promise.resolve(null)),
     [slug],
-    fallbackPkg
+    null
   );
   const { data: categoryPackages } = useAsyncData(
     () => (pkg ? fetchPackages({ category: pkg.category }) : Promise.resolve([])),
     [pkg?.category],
-    USE_MOCK_DATA && pkg ? getPackagesByCategory(pkg.category) : []
+    []
   );
   const { data: reviews } = useAsyncData(
     () => (slug ? fetchReviews({ targetType: 'package', targetId: slug }) : Promise.resolve([])),

@@ -1,13 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/context/LanguageContext';
-import { USE_MOCK_DATA } from '@/api/client';
-import {
-  destinations as mockDestinations,
-  tours as mockTours,
-  packages as mockPackages,
-  cruises as mockCruises
-} from '@/lib/catalog';
 import {
   fetchDestinations,
   fetchTours,
@@ -26,9 +19,58 @@ import {
 } from '@/components/cards';
 import styles from './Home.module.css';
 
+const HERO_SLIDES = [
+  {
+    id: 'tours',
+    label: 'Iconic Tours',
+    headline: 'Discover the Timeless Wonders of Egypt',
+    subtext:
+      'Private Egyptologist-led tours through Cairo’s Great Pyramids, ancient Luxor temples, and hidden royal tombs.',
+    image:
+      'https://images.unsplash.com/photo-1503177119275-0aa32b3a9368?auto=format&fit=crop&w=1920&q=85&fm=webp',
+  },
+  {
+    id: 'packages',
+    label: 'Luxury Packages',
+    headline: 'Tailor-Made Egypt Travel Packages',
+    subtext:
+      'Seamlessly curated multi-day itineraries combining 5-star stays, private transfers, and iconic landmarks.',
+    image:
+      'https://images.unsplash.com/photo-1568322445389-f64ac2515020?auto=format&fit=crop&w=1920&q=85&fm=webp',
+  },
+  {
+    id: 'cruises',
+    label: 'Nile Cruises',
+    headline: 'Sail the Legendary Nile in Pure Elegance',
+    subtext:
+      'Unwind aboard luxury Nile cruisers and private Dahabiyas between Luxor and Aswan.',
+    image:
+      'https://images.unsplash.com/photo-1572252009286-268acec5ca0a?auto=format&fit=crop&w=1920&q=85&fm=webp',
+  },
+  {
+    id: 'experiences',
+    label: 'Unique Experiences',
+    headline: 'Unforgettable Egyptian Experiences',
+    subtext:
+      'From sunrise hot air balloons over Luxor to Red Sea diving and starry desert safaris.',
+    image:
+      'https://images.unsplash.com/photo-1539768942893-daf53e448371?auto=format&fit=crop&w=1920&q=85&fm=webp',
+  },
+];
+
 export default function HomePage() {
   const { t } = useLanguage();
   const navigate = useNavigate();
+  const [activeSlide, setActiveSlide] = useState(0);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 6500);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const currentSlide = HERO_SLIDES[activeSlide];
 
   usePageMeta({
     title: 'Curated Luxury Travel & Private Tours',
@@ -43,28 +85,12 @@ export default function HomePage() {
   const { data: destinations, isLoading: loadingDestinations } = useAsyncData(
     fetchDestinations,
     [],
-    USE_MOCK_DATA ? mockDestinations : []
-  );
-  const { data: tours, isLoading: loadingTours } = useAsyncData(
-    () => fetchTours(),
-    [],
-    USE_MOCK_DATA ? mockTours : []
-  );
-  const { data: packages, isLoading: loadingPackages } = useAsyncData(
-    () => fetchPackages(),
-    [],
-    USE_MOCK_DATA ? mockPackages : []
-  );
-  const { data: cruises, isLoading: loadingCruises } = useAsyncData(
-    () => fetchCruises(),
-    [],
-    USE_MOCK_DATA ? mockCruises : []
-  );
-  const { data: topReviews } = useAsyncData(
-    () => fetchReviews({ limit: 6 }),
-    [],
     []
   );
+  const { data: tours, isLoading: loadingTours } = useAsyncData(() => fetchTours(), [], []);
+  const { data: packages, isLoading: loadingPackages } = useAsyncData(() => fetchPackages(), [], []);
+  const { data: cruises, isLoading: loadingCruises } = useAsyncData(() => fetchCruises(), [], []);
+  const { data: topReviews } = useAsyncData(() => fetchReviews({ limit: 6 }), [], []);
 
   const featuredDestinations = (destinations || []).slice(0, 6);
   const featuredTours = (tours || []).slice(0, 4);
@@ -98,27 +124,34 @@ export default function HomePage() {
 
   return (
     <div className={styles.homeContainer}>
-      {/* Hero Section */}
+      {/* Full-Screen Cinematic 4-Slide Hero Section */}
       <section className={styles.heroSection}>
-        <div className={styles.heroOverlay}></div>
+        <div className={styles.heroSlidesTrack} aria-hidden="true">
+          {HERO_SLIDES.map((slide, idx) => (
+            <div
+              key={slide.id}
+              className={`${styles.heroSlideBg} ${
+                idx === activeSlide ? styles.heroSlideBgActive : ''
+              }`}
+              style={{ backgroundImage: `url(${slide.image})` }}
+            />
+          ))}
+        </div>
+        <div className={styles.heroOverlay} />
+
         <Container size="standard" className={styles.heroContent}>
-          <div className={styles.heroBadge}>
-            <span className={styles.goldDot}></span>
-            <span>{t('hero_badge', 'Curated Egyptian Luxury')}</span>
+          <div key={currentSlide.id} className={styles.heroCopyBlock}>
+            <div className={styles.heroBadge}>
+              <span className={styles.goldDot} />
+              <span>{currentSlide.label}</span>
+            </div>
+            <h1 className={styles.heroTitle}>{currentSlide.headline}</h1>
+            <p className={styles.heroSubtitle}>{currentSlide.subtext}</p>
           </div>
-          <h1 className={styles.heroTitle}>
-            {t('hero_title', 'Journey Through the Cradle of Civilization')}
-          </h1>
-          <p className={styles.heroSubtitle}>
-            {t(
-              'hero_subtitle',
-              'Bespoke private tours, majestic Nile Dahabiyas, and timeless desert sanctuaries guided by master Egyptologists.'
-            )}
-          </p>
 
           <div className={styles.heroCtaGroup}>
-            <Button to="/plan-your-trip" variant="primary" size="lg">
-              {t('btn_plan_trip', 'Plan Your Journey')}
+            <Button to="/filter" variant="primary" size="lg">
+              {t('btn_filter_trips', 'Filter Trips')}
             </Button>
             <Button to="/packages" variant="secondary" size="lg">
               {t('btn_explore_packages', 'Explore Packages')}
@@ -126,6 +159,27 @@ export default function HomePage() {
             <Button to="/tours" variant="secondary" size="lg">
               {t('btn_explore_tours', 'Explore Tours')}
             </Button>
+          </div>
+
+          {/* Subtle Modern Slide Progress Indicators */}
+          <div className={styles.heroSlideIndicators} role="tablist" aria-label="Hero showcase slides">
+            {HERO_SLIDES.map((slide, idx) => (
+              <button
+                key={slide.id}
+                type="button"
+                role="tab"
+                aria-selected={idx === activeSlide}
+                onClick={() => setActiveSlide(idx)}
+                className={`${styles.slideIndicatorBtn} ${
+                  idx === activeSlide ? styles.slideIndicatorActive : ''
+                }`}
+              >
+                <span className={styles.slideIndicatorLabel}>{slide.label}</span>
+                <span className={styles.slideIndicatorTrack}>
+                  <span key={`${slide.id}-${activeSlide}`} className={styles.slideIndicatorBar} />
+                </span>
+              </button>
+            ))}
           </div>
 
           {/* Quick Search Bar */}
@@ -290,50 +344,6 @@ export default function HomePage() {
           </Container>
         </section>
       )}
-
-      {/* Why Choose Us */}
-      <section className={`${styles.section} ${styles.whySection}`}>
-        <Container size="standard">
-          <div className={styles.whyHeader}>
-            <span className={styles.sectionOverline}>The Gold Standard</span>
-            <h2 className={styles.sectionTitle}>{t('sec_why_title', 'Why Vibes of Egypt?')}</h2>
-            <p className={styles.whySubtitle}>
-              {t('sec_why_subtitle', 'The gold standard of inbound Egyptian luxury travel')}
-            </p>
-          </div>
-
-          <div className={styles.pillarsGrid}>
-            <div className={styles.pillarCard}>
-              <div className={styles.pillarIcon}>🏛️</div>
-              <h3 className={styles.pillarTitle}>100% Licensed Egyptologists</h3>
-              <p className={styles.pillarText}>
-                Every private tour is accompanied by accredited, passionate scholars of ancient Egyptian civilization.
-              </p>
-            </div>
-            <div className={styles.pillarCard}>
-              <div className={styles.pillarIcon}>✨</div>
-              <h3 className={styles.pillarTitle}>Tailored Bespoke Circuits</h3>
-              <p className={styles.pillarText}>
-                We do not believe in cookie-cutter tours. Every minute is customized to your pace, passions, and style.
-              </p>
-            </div>
-            <div className={styles.pillarCard}>
-              <div className={styles.pillarIcon}>🛡️</div>
-              <h3 className={styles.pillarTitle}>VIP Skip-the-Line Access</h3>
-              <p className={styles.pillarText}>
-                Direct private transfers, private feluccas, and priority entrance to the Pyramids and Valley of the Kings.
-              </p>
-            </div>
-            <div className={styles.pillarCard}>
-              <div className={styles.pillarIcon}>⭐</div>
-              <h3 className={styles.pillarTitle}>24/7 Dedicated Concierge</h3>
-              <p className={styles.pillarText}>
-                From pre-trip planning to airport departure, our guest experience managers ensure total tranquility.
-              </p>
-            </div>
-          </div>
-        </Container>
-      </section>
     </div>
   );
 }

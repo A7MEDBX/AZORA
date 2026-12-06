@@ -14,7 +14,8 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
   variant = 'editorial',
   className = '',
 }) => {
-  const highlights = Array.isArray(destination.highlights) ? destination.highlights : [];
+  const highlights = (Array.isArray(destination.highlights) ? destination.highlights : []).slice(0, 3);
+  const brief = destination.shortDescription || destination.tagline || destination.description || '';
 
   if (variant === 'atlas') {
     return (
@@ -27,6 +28,7 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
           alt={destination.name}
           className={styles.destBgImg}
           loading="lazy"
+          decoding="async"
         />
         <div className={styles.destGradientOverlay} />
         <div className={styles.destContent}>
@@ -53,9 +55,15 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
           alt={destination.name}
           className={styles.cardImg}
           loading="lazy"
+          decoding="async"
         />
         <div className={styles.cardOverlay} />
-        <span className={styles.badge}>{destination.category}</span>
+        <div className={styles.imageTopBar}>
+          <span className={styles.badge}>{destination.category}</span>
+          {destination.bestTimeToVisit && (
+            <span className={styles.tagTopRight}>{destination.bestTimeToVisit}</span>
+          )}
+        </div>
       </div>
 
       <div className={styles.cardBody}>
@@ -63,23 +71,25 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
           <span className={styles.categoryTag}>{destination.category}</span>
           {destination.arabicName && (
             <>
-              <span>•</span>
-              <span>{destination.arabicName}</span>
+              <span className={styles.metaDot}>•</span>
+              <span className={styles.metaItem}>{destination.arabicName}</span>
             </>
           )}
         </div>
 
         <h3 className={styles.title}>{destination.name}</h3>
-        <p className={styles.description}>{destination.description || destination.tagline}</p>
+        {brief && <p className={styles.description}>{brief}</p>}
 
         {highlights.length > 0 && (
           <div className={styles.highlightsBox}>
-            <span className={styles.highlightsLabel}>Key Highlights:</span>
+            <span className={styles.highlightsLabel}>Curated Highlights</span>
             <ul className={styles.highlightsList}>
-              {highlights.slice(0, 3).map((h, idx) => (
+              {highlights.map((h, idx) => (
                 <li key={idx} className={styles.highlightItem}>
-                  <span className={styles.highlightIcon}>•</span>
-                  <span>{h}</span>
+                  <svg className={styles.highlightIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span className={styles.highlightText}>{h}</span>
                 </li>
               ))}
             </ul>
@@ -88,11 +98,14 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
 
         <div className={styles.cardFooter}>
           <div className={styles.priceGroup}>
-            <span className={styles.priceFrom}>Best Season</span>
-            <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{destination.bestTimeToVisit}</span>
+            <span className={styles.priceFrom}>From</span>
+            <div>
+              <span className={styles.priceVal}>${destination.startingPrice || 0}</span>
+              <span className={styles.pricePer}> / tour</span>
+            </div>
           </div>
           <span className={styles.cardActionBtn}>
-            {destination.tourCount || 0} Tours Available →
+            {destination.tourCount || 0} Tours →
           </span>
         </div>
       </div>

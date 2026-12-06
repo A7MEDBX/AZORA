@@ -1,23 +1,20 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { USE_MOCK_DATA } from '@/api/client';
-import { getExperienceBySlug, getExperiencesByCategory } from '@/lib/catalog';
 import { fetchExperienceBySlug, fetchExperiences, fetchReviews } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { ExperienceDetailTemplate } from '@/templates';
 
 export default function ExperienceDetailPage() {
   const { slug } = useParams<{ slug: string }>();
-  const fallbackExp = USE_MOCK_DATA ? (getExperienceBySlug(slug) ?? null) : null;
   const { data: experience, isLoading } = useAsyncData(
     () => (slug ? fetchExperienceBySlug(slug) : Promise.resolve(null)),
     [slug],
-    fallbackExp
+    null
   );
   const { data: relatedList } = useAsyncData(
     () => (experience ? fetchExperiences({ category: experience.category }) : Promise.resolve([])),
     [experience?.category],
-    USE_MOCK_DATA && experience ? getExperiencesByCategory(experience.category) : []
+    []
   );
   const { data: reviews } = useAsyncData(
     () => (slug ? fetchReviews({ targetType: 'experience', targetId: slug }) : Promise.resolve([])),

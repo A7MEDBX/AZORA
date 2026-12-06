@@ -3,28 +3,13 @@ import { mapSpecialOffer } from '../mappers/offer.mapper';
 import { AppError } from '../types/api';
 import type { SpecialOfferDto } from '../types/catalog';
 import type { SpecialOfferRow } from '../types/database';
-
-const OFFERS_CACHE_TTL_MS = 30_000;
-let cachedOffers: { data: SpecialOfferDto[]; expiresAt: number } | null = null;
-let inFlightOffers: Promise<SpecialOfferDto[]> | null = null;
-
-export function invalidateActiveOffersCache(): void {
-  cachedOffers = null;
-  inFlightOffers = null;
-}
+import { cachedCatalogQuery } from '../utils/catalogCache';
 
 export async function listActiveSpecialOffers(): Promise<SpecialOfferDto[]> {
-  const nowMs = Date.now();
-  if (cachedOffers && cachedOffers.expiresAt > nowMs) {
-    return cachedOffers.data;
-  }
+  return cachedCatalogQuery('offers:active', async () => {
+    const supabase = getSupabaseClient();
+    const nowMs = Date.now();
 
-  if (inFlightOffers) {
-    return inFlightOffers;
-  }
-
-  const supabase = getSupabaseClient();
-  inFlightOffers = (async () => {
     const { data, error } = await supabase
       .from('special_offers')
       .select('*')
@@ -46,16 +31,8 @@ export async function listActiveSpecialOffers(): Promise<SpecialOfferDto[]> {
       return true;
     });
 
-    const mapped = activeRows.map(mapSpecialOffer);
-    cachedOffers = { data: mapped, expiresAt: Date.now() + OFFERS_CACHE_TTL_MS };
-    return mapped;
-  })();
-
-  try {
-    return await inFlightOffers;
-  } finally {
-    inFlightOffers = null;
-  }
+    return activeRows.map(mapSpecialOffer);
+  });
 }
 
 export async function getActiveOffersMap(): Promise<Map<string, SpecialOfferDto>> {

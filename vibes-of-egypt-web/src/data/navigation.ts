@@ -35,12 +35,22 @@ export const MAIN_NAV_ITEMS: {
   { id: 'home', labelKey: 'nav_home', defaultLabel: 'Home', href: '/' },
   { id: 'destinations', labelKey: 'nav_destinations', defaultLabel: 'Destinations', href: '/destinations', hasDropdown: true },
   { id: 'tours', labelKey: 'nav_tours', defaultLabel: 'Tours', href: '/tours', hasDropdown: true },
-  { id: 'packages', labelKey: 'nav_packages', defaultLabel: 'Packages', href: '/packages' },
-  { id: 'cruises', labelKey: 'nav_cruises', defaultLabel: 'Nile Cruises', href: '/nile-cruises' },
-  { id: 'experiences', labelKey: 'nav_experiences', defaultLabel: 'Experiences', href: '/experiences' },
-  { id: 'filter', labelKey: 'nav_filter', defaultLabel: 'Filter', href: '/filter' },
-  { id: 'offers', labelKey: 'nav_offers', defaultLabel: 'Offers', href: '/special-offers' },
-  { id: 'travel-tips', labelKey: 'nav_travel_tips', defaultLabel: 'Travel & Tips', href: '/travel-tips' },
+  { id: 'nile-experiences', labelKey: 'nav_nile_experiences', defaultLabel: 'Nile & Experiences', href: '/nile-cruises', hasDropdown: true },
+  { id: 'offers', labelKey: 'nav_offers', defaultLabel: 'Special Offers', href: '/special-offers' },
+  { id: 'travel-tips', labelKey: 'nav_travel_tips', defaultLabel: 'Travel Tips', href: '/travel-tips' },
+];
+
+export const NILE_EXPERIENCES_ITEMS: NavLinkItem[] = [
+  {
+    label: 'Nile Cruises',
+    href: '/nile-cruises',
+    description: 'Luxury 5★ river cruisers & private sailing Dahabiyas between Luxor & Aswan',
+  },
+  {
+    label: 'Experiences',
+    href: '/experiences',
+    description: 'Sunrise hot air balloons, desert stargazing safaris & Red Sea diving',
+  },
 ];
 
 export const DESTINATIONS_MEGA_MENU: MegaMenuConfig = {

@@ -7,6 +7,7 @@ import { requireAdmin } from '../../middleware/requireAdmin';
 import { uploadSingleImage } from '../../middleware/upload';
 import { validate } from '../../middleware/validate';
 import { asyncHandler } from '../../utils/asyncHandler';
+import { invalidateCatalogCache } from '../../utils/catalogCache';
 import { adminLoginSchema } from '../../validators/admin/auth.admin.validator';
 import {
   adminListQuerySchema,
@@ -87,6 +88,18 @@ adminRouter.post(
 
 // Enforce backend Admin JWT (`role === 'admin'`) on every subsequent /api/admin/* route
 adminRouter.use(requireAdmin);
+
+// Invalidate public catalog cache immediately after any successful admin mutation
+adminRouter.use((req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD' && req.method !== 'OPTIONS') {
+    res.on('finish', () => {
+      if (res.statusCode < 400) {
+        invalidateCatalogCache();
+      }
+    });
+  }
+  next();
+});
 
 // Admin profile & dashboard KPIs
 adminRouter.get('/me', asyncHandler(operationsController.getAdminMe));

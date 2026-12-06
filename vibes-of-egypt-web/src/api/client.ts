@@ -82,9 +82,19 @@ async function parseErrorResponse(response: Response): Promise<ApiClientError> {
   const fieldErrors = extractFieldErrors(payload);
 
   if (response.status === 429) {
+    const retryAfterHeader =
+      response.headers.get('Retry-After') || response.headers.get('RateLimit-Reset');
+    const retrySeconds = retryAfterHeader ? Number.parseInt(retryAfterHeader, 10) : Number.NaN;
+    const waitHint =
+      !Number.isNaN(retrySeconds) && retrySeconds > 0
+        ? retrySeconds >= 60
+          ? ` Please try again in about ${Math.ceil(retrySeconds / 60)} minute(s).`
+          : ` Please try again in ${retrySeconds} second(s).`
+        : '';
+
     return new ApiClientError(
       payload?.error?.message ||
-        'Too many requests. Please wait a few minutes before trying again.',
+        `Too many requests.${waitHint || ' Please wait a few minutes before trying again.'}`,
       429,
       'TOO_MANY_REQUESTS',
       fieldErrors
@@ -151,6 +161,8 @@ export function clearApiCache(): void {
   inFlightGet.clear();
 }
 
+export const clearApiGetCache = clearApiCache;
+
 export async function apiGet<T>(
   path: string,
   params?: Record<string, string | number | boolean | undefined>
@@ -165,7 +177,6 @@ export async function apiGet<T>(
       return cached.data as T;
     }
     if (age < STALE_TTL_MS) {
-      // Stale-while-revalidate: return cached immediately & refresh quietly
       void fetchJsonGet<T>(url).catch(() => undefined);
       return cached.data as T;
     }

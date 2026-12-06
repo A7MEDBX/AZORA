@@ -2,24 +2,78 @@
   width: 100%;
 }
 
-/* Hero Section */
+/* ==========================================================================
+   Full-Screen Cinematic Hero Slider (Ken Burns Video-Like Motion)
+   ========================================================================== */
+@keyframes kenBurnsZoom {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes heroTextFade {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideProgressFill {
+  0% {
+    width: 0%;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
 .heroSection {
   position: relative;
-  min-height: 92vh;
+  min-height: 100vh;
   display: flex;
   align-items: center;
-  background: url('https://images.unsplash.com/photo-1503177119275-0aa32b3a9368?auto=format&fit=crop&w=2560&q=85') center 30% / cover no-repeat;
-  padding: 8rem 0 5rem;
+  overflow: hidden;
+  background-color: #11110f;
+  padding: 9.5rem 0 4.5rem;
+}
+
+.heroSlidesTrack {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.heroSlideBg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center 35%;
+  opacity: 0;
+  transition: opacity 1.2s ease-in-out;
+  will-change: transform, opacity;
+}
+
+.heroSlideBgActive {
+  opacity: 1;
+  animation: kenBurnsZoom 7s ease-out forwards;
 }
 
 .heroOverlay {
   position: absolute;
   inset: 0;
+  z-index: 2;
   background: linear-gradient(
     180deg,
-    rgba(18, 18, 16, 0.6) 0%,
-    rgba(18, 18, 16, 0.4) 40%,
-    rgba(18, 18, 16, 0.85) 100%
+    rgba(12, 12, 10, 0.72) 0%,
+    rgba(12, 12, 10, 0.42) 45%,
+    rgba(12, 12, 10, 0.88) 100%
   );
 }
 
@@ -27,7 +81,15 @@
   position: relative;
   z-index: 10;
   color: var(--color-desert-ivory);
-  max-width: 54rem;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.heroCopyBlock {
+  max-width: 52rem;
+  animation: heroTextFade 0.65s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .heroBadge {
@@ -36,48 +98,118 @@
   gap: 0.5rem;
   padding: 0.4rem 1rem;
   border-radius: 9999px;
-  background: rgba(201, 154, 67, 0.15);
-  border: 1px solid rgba(201, 154, 67, 0.4);
+  background: rgba(201, 154, 67, 0.16);
+  border: 1px solid rgba(201, 154, 67, 0.45);
   backdrop-filter: blur(8px);
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: 0.74rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   color: var(--color-egyptian-gold);
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.35rem;
 }
 
 .goldDot {
-  width: 0.4rem;
-  height: 0.4rem;
+  width: 0.42rem;
+  height: 0.42rem;
   border-radius: 50%;
   background: var(--color-egyptian-gold);
 }
 
 .heroTitle {
   font-family: var(--font-heading);
-  font-size: 3.75rem;
+  font-size: clamp(2.35rem, 4.8vw, 4rem);
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.12;
   letter-spacing: -0.02em;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
   color: var(--color-desert-ivory);
-  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
 }
 
 .heroSubtitle {
-  font-size: 1.15rem;
+  font-size: clamp(1rem, 1.3vw, 1.18rem);
   line-height: 1.65;
-  color: rgba(245, 240, 230, 0.9);
-  margin-bottom: 2.25rem;
+  color: rgba(245, 240, 230, 0.92);
+  margin-bottom: 2rem;
   max-width: 44rem;
 }
 
 .heroCtaGroup {
   display: flex;
   align-items: center;
-  gap: 1.25rem;
-  margin-bottom: 3.5rem;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  margin-bottom: 2.25rem;
+}
+
+.heroSlideIndicators {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 2.25rem;
+  flex-wrap: wrap;
+}
+
+.slideIndicatorBtn {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: 112px;
+  background: none;
+  border: none;
+  padding: 0.25rem 0;
+  cursor: pointer;
+  text-align: left;
+  opacity: 0.62;
+  transition: opacity 0.2s ease;
+}
+
+.slideIndicatorBtn:hover,
+.slideIndicatorActive {
+  opacity: 1;
+}
+
+.slideIndicatorLabel {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(245, 240, 230, 0.92);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.slideIndicatorTrack {
+  width: 100%;
+  height: 3px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.24);
+  overflow: hidden;
+}
+
+.slideIndicatorBar {
+  height: 100%;
+  width: 0%;
+  background: var(--color-egyptian-gold);
+  border-radius: 9999px;
+}
+
+.slideIndicatorActive .slideIndicatorBar {
+  animation: slideProgressFill 6.5s linear forwards;
+}
+
+@media (max-width: 640px) {
+  .heroSection {
+    padding: 8.5rem 0 3.5rem;
+  }
+  .slideIndicatorBtn {
+    width: 68px;
+  }
+  .slideIndicatorLabel {
+    display: none;
+  }
 }
 
 .primaryBtn {

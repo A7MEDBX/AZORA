@@ -1,6 +1,4 @@
 import React from 'react';
-import { USE_MOCK_DATA } from '@/api/client';
-import { packages as mockPackages } from '@/lib/catalog';
 import { fetchPackages } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { Container, PageBanner, EmptyState, CardGridSkeleton } from '@/components/ui';
@@ -9,11 +7,7 @@ import { usePageMeta } from '@/hooks/usePageMeta';
 import styles from './Packages.module.css';
 
 export default function PackagesPage() {
-  const { data: packages, isLoading } = useAsyncData(
-    () => fetchPackages(),
-    [],
-    USE_MOCK_DATA ? mockPackages : []
-  );
+  const { data: packages, isLoading } = useAsyncData(() => fetchPackages(), [], []);
 
   usePageMeta({
     title: 'Luxury Travel Packages & All-Inclusive Itineraries',

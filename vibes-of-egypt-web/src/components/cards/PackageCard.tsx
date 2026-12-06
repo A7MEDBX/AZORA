@@ -16,14 +16,15 @@ export const PackageCard: React.FC<PackageCardProps> = ({
 }) => {
   const route =
     pkg.route ||
-    (Array.isArray(pkg.destinationsCovered)
+    (Array.isArray(pkg.destinationsCovered) && pkg.destinationsCovered.length > 0
       ? pkg.destinationsCovered.join(' • ')
       : 'Cairo • Luxor • Aswan');
   const duration = pkg.duration || `${pkg.durationDays || 8} Days`;
-  const highlights = Array.isArray(pkg.highlights) ? pkg.highlights : [];
+  const brief = pkg.overview || pkg.description || '';
+  const highlights = (Array.isArray(pkg.highlights) ? pkg.highlights : []).slice(0, 3);
 
   return (
-    <div className={`${styles.cardShell} ${className}`}>
+    <article className={`${styles.cardShell} ${className}`}>
       <div className={styles.imageWrap}>
         <img
           src={pkg.image}
@@ -32,31 +33,55 @@ export const PackageCard: React.FC<PackageCardProps> = ({
           loading="lazy"
           decoding="async"
         />
-        {pkg.badge && <span className={styles.badge}>{pkg.badge}</span>}
+        <div className={styles.imageTopBar}>
+          {pkg.badge ? <span className={styles.badge}>{pkg.badge}</span> : <span />}
+          <span className={styles.tagTopRight}>
+            <svg className={styles.tagIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            <span>{duration}</span>
+          </span>
+        </div>
         {pkg.discount && <span className={styles.discountBadge}>{pkg.discount}</span>}
-        <span className={styles.tagTopRight}>🗓️ {duration}</span>
       </div>
 
       <div className={styles.cardBody}>
         <div className={styles.metaRow}>
-          <span className={styles.categoryTag}>Comprehensive Package</span>
-          <span>•</span>
-          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            {route}
+          <span className={styles.categoryTag}>{pkg.category || 'Package'}</span>
+          <span className={styles.metaDot}>•</span>
+          <span className={styles.metaItem}>
+            <svg className={styles.metaSvg} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{route}</span>
           </span>
+          {pkg.rating ? (
+            <span className={styles.metaRating}>
+              <svg className={styles.metaSvg} viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              </svg>
+              <span>{pkg.rating}</span>
+            </span>
+          ) : null}
         </div>
 
         <h3 className={styles.title}>{pkg.title}</h3>
-        <p className={styles.description}>{pkg.description || pkg.overview}</p>
+        {brief && <p className={styles.description}>{brief}</p>}
 
         {highlights.length > 0 && (
           <div className={styles.highlightsBox}>
-            <span className={styles.highlightsLabel}>Package Inclusions:</span>
+            <span className={styles.highlightsLabel}>Curated Highlights</span>
             <ul className={styles.highlightsList}>
-              {highlights.slice(0, 2).map((h, i) => (
+              {highlights.map((h, i) => (
                 <li key={i} className={styles.highlightItem}>
-                  <span className={styles.highlightIcon}>✓</span>
-                  <span>{h}</span>
+                  <svg className={styles.highlightIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span className={styles.highlightText}>{h}</span>
                 </li>
               ))}
             </ul>
@@ -79,6 +104,6 @@ export const PackageCard: React.FC<PackageCardProps> = ({
           </Link>
         </div>
       </div>
-    </div>
+    </article>
   );
 };

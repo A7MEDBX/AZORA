@@ -23,6 +23,7 @@ import type {
   TourRow,
 } from '../types/database';
 import type { SearchQuery, SearchType } from '../validators/search.validator';
+import { sanitizePostgrestSearch } from '../utils/sanitize';
 
 export interface SearchResultsResponse {
   query: string;
@@ -38,18 +39,26 @@ export interface SearchResultsResponse {
   };
 }
 
-/**
- * Sanitizes search term for PostgREST ilike inside .or() filter strings.
- */
-function buildIlikePattern(raw: string): string {
-  const sanitized = raw.replace(/[,()]/g, ' ').replace(/[%_\\]/g, '\\$&').trim();
-  return `%${sanitized}%`;
-}
-
 export async function searchCatalog(params: SearchQuery): Promise<SearchResultsResponse> {
   const supabase = getSupabaseClient();
-  const pattern = buildIlikePattern(params.q);
+  const pattern = sanitizePostgrestSearch(params.q);
   const targetType = params.type;
+
+  if (!pattern) {
+    return {
+      query: params.q,
+      type: targetType,
+      total: 0,
+      results: {
+        destinations: [],
+        tours: [],
+        packages: [],
+        cruises: [],
+        experiences: [],
+        journal: [],
+      },
+    };
+  }
 
   const shouldSearch = (t: Exclude<SearchType, 'all'>): boolean =>
     targetType === 'all' || targetType === t;
