@@ -7,6 +7,10 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(4000),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   CORS_ORIGIN: z.string().min(1).default('http://localhost:3000'),
+  TRUST_PROXY: z.string().trim().optional().default('false'),
+  FORM_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(1000).default(5),
+  FORM_RATE_LIMIT_WINDOW_MINUTES: z.coerce.number().int().min(1).max(1440).default(15),
+  FORM_BURST_LIMIT_MAX: z.coerce.number().int().min(1).max(100).default(2),
   SUPABASE_URL: z
     .string()
     .url('SUPABASE_URL must be a valid URL')
@@ -40,11 +44,27 @@ if (
   process.exit(1);
 }
 
+const corsOrigins = parsed.data.CORS_ORIGIN.split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+if (parsed.data.NODE_ENV === 'production' && corsOrigins.includes('*')) {
+  console.error('FATAL: CORS_ORIGIN cannot include wildcard "*" in production.');
+  process.exit(1);
+}
+
+function parseTrustProxy(raw: string): boolean | number | string {
+  const normalized = raw.toLowerCase();
+  if (normalized === 'false' || normalized === '0' || normalized === '') return false;
+  if (normalized === 'true') return 1;
+  if (/^\d+$/.test(normalized)) return Number(normalized);
+  return raw;
+}
+
 export const env = {
   ...parsed.data,
-  CORS_ORIGINS: parsed.data.CORS_ORIGIN.split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean),
+  CORS_ORIGINS: corsOrigins,
+  TRUST_PROXY_SETTING: parseTrustProxy(parsed.data.TRUST_PROXY),
 };
 
 export type Env = typeof env;

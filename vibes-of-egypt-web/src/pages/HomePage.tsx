@@ -1,13 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/context/LanguageContext';
-import { USE_MOCK_DATA } from '@/api/client';
-import {
-  destinations as mockDestinations,
-  tours as mockTours,
-  packages as mockPackages,
-  cruises as mockCruises
-} from '@/lib/catalog';
 import {
   fetchDestinations,
   fetchTours,
@@ -40,31 +33,11 @@ export default function HomePage() {
   const [searchCategory, setSearchCategory] = useState('all');
   const [searchDuration, setSearchDuration] = useState('any');
 
-  const { data: destinations } = useAsyncData(
-    fetchDestinations,
-    [],
-    USE_MOCK_DATA ? mockDestinations : []
-  );
-  const { data: tours } = useAsyncData(
-    () => fetchTours(),
-    [],
-    USE_MOCK_DATA ? mockTours : []
-  );
-  const { data: packages } = useAsyncData(
-    () => fetchPackages(),
-    [],
-    USE_MOCK_DATA ? mockPackages : []
-  );
-  const { data: cruises } = useAsyncData(
-    () => fetchCruises(),
-    [],
-    USE_MOCK_DATA ? mockCruises : []
-  );
-  const { data: topReviews } = useAsyncData(
-    () => fetchReviews({ limit: 6 }),
-    [],
-    []
-  );
+  const { data: destinations } = useAsyncData(fetchDestinations, [], []);
+  const { data: tours } = useAsyncData(() => fetchTours(), [], []);
+  const { data: packages } = useAsyncData(() => fetchPackages(), [], []);
+  const { data: cruises } = useAsyncData(() => fetchCruises(), [], []);
+  const { data: topReviews } = useAsyncData(() => fetchReviews({ limit: 6 }), [], []);
 
   const featuredDestinations = (destinations || []).slice(0, 6);
   const featuredTours = (tours || []).slice(0, 4);

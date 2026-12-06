@@ -1,7 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { USE_MOCK_DATA } from '@/api/client';
-import { destinations as mockDestinations } from '@/lib/catalog';
 import { fetchDestinations } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { ApiClientError } from '@/api/client';
@@ -23,15 +21,12 @@ interface TripPlannerData {
   phone: string;
   country: string;
   specialRequests: string;
+  website: string; // Anti-bot honeypot
 }
 
 export const TripPlanner: React.FC = () => {
   const [searchParams] = useSearchParams();
-  const { data: destinations } = useAsyncData(
-    fetchDestinations,
-    [],
-    USE_MOCK_DATA ? mockDestinations : []
-  );
+  const { data: destinations } = useAsyncData(fetchDestinations, [], []);
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -55,7 +50,8 @@ export const TripPlanner: React.FC = () => {
     email: '',
     phone: '',
     country: '',
-    specialRequests: ''
+    specialRequests: '',
+    website: ''
   });
 
   // Read URL query params on mount to pre-fill
@@ -132,16 +128,16 @@ export const TripPlanner: React.FC = () => {
       }
     }
     if (currentStep === 6) {
-      if (!data.fullName.trim()) {
-        setErrorMsg('Please provide your full name.');
+      if (data.fullName.trim().length < 2) {
+        setErrorMsg('Please provide your full name (at least 2 characters).');
         return false;
       }
-      if (!data.email.trim() || !data.email.includes('@')) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim())) {
         setErrorMsg('Please enter a valid email address so our concierge can reach you.');
         return false;
       }
-      if (!data.phone.trim()) {
-        setErrorMsg('Please enter your contact phone or WhatsApp number.');
+      if (data.phone.trim().length < 6 || !/^[+\d\s().-]+$/.test(data.phone.trim())) {
+        setErrorMsg('Please enter a valid contact phone or WhatsApp number.');
         return false;
       }
     }
@@ -161,7 +157,7 @@ export const TripPlanner: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validateStep()) return;
+    if (isSubmitting || !validateStep()) return;
 
     setIsSubmitting(true);
     setErrorMsg('');
@@ -196,7 +192,8 @@ export const TripPlanner: React.FC = () => {
         interests: data.interests,
         accommodationPreference: data.travelStyle,
         budgetPerPerson: data.budgetPerPerson,
-        additionalNotes: noteParts.length > 0 ? noteParts.join(' | ') : undefined
+        additionalNotes: noteParts.length > 0 ? noteParts.join(' | ') : undefined,
+        ...(data.website ? { website: data.website } : {})
       });
 
       const shortRef = result.id.startsWith('mock-')
@@ -256,7 +253,7 @@ export const TripPlanner: React.FC = () => {
                 textAlign: 'center'
               }}
             >
-              🛠️ <strong>Dev Mode:</strong> Inquiry logged to console. In production, configure <code>VITE_FORM_ENDPOINT</code> in your environment variables.
+              🛠️ <strong>Mock Mode:</strong> Inquiry logged to console. Set <code>VITE_USE_MOCK_DATA=false</code> and <code>VITE_API_BASE_URL</code> to submit to the live API.
             </div>
           )}
 
@@ -540,10 +537,35 @@ export const TripPlanner: React.FC = () => {
               Your information is guarded under our strict client confidentiality charter.
             </p>
             <div className={styles.fieldsGrid}>
+              {/* Invisible honeypot field to trap automated spam bots */}
+              <div
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  left: '-10000px',
+                  width: '1px',
+                  height: '1px',
+                  overflow: 'hidden'
+                }}
+              >
+                <label htmlFor="planner-website">Website</label>
+                <input
+                  id="planner-website"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={data.website}
+                  onChange={e => setData(prev => ({ ...prev, website: e.target.value }))}
+                />
+              </div>
+
               <div className={styles.formGroup}>
                 <label>Full Name *</label>
                 <input
                   type="text"
+                  maxLength={120}
+                  autoComplete="name"
                   value={data.fullName}
                   onChange={e => setData(prev => ({ ...prev, fullName: e.target.value }))}
                   placeholder="e.g. Lord Charles Sterling"
@@ -556,6 +578,8 @@ export const TripPlanner: React.FC = () => {
                 <label>Email Address *</label>
                 <input
                   type="email"
+                  maxLength={254}
+                  autoComplete="email"
                   value={data.email}
                   onChange={e => setData(prev => ({ ...prev, email: e.target.value }))}
                   placeholder="e.g. sterling@luxuryvoyage.com"
@@ -568,6 +592,8 @@ export const TripPlanner: React.FC = () => {
                 <label>Phone / WhatsApp (with Country Code) *</label>
                 <input
                   type="tel"
+                  maxLength={30}
+                  autoComplete="tel"
                   value={data.phone}
                   onChange={e => setData(prev => ({ ...prev, phone: e.target.value }))}
                   placeholder="+44 7911 123456"
@@ -580,6 +606,8 @@ export const TripPlanner: React.FC = () => {
                 <label>Country of Residence</label>
                 <input
                   type="text"
+                  maxLength={100}
+                  autoComplete="country-name"
                   value={data.country}
                   onChange={e => setData(prev => ({ ...prev, country: e.target.value }))}
                   placeholder="United Kingdom / United States"
@@ -592,6 +620,7 @@ export const TripPlanner: React.FC = () => {
               <label>Special Curiosities, Milestones or Accessibility Notes</label>
               <textarea
                 rows={3}
+                maxLength={2500}
                 value={data.specialRequests}
                 onChange={e => setData(prev => ({ ...prev, specialRequests: e.target.value }))}
                 placeholder="Anniversary celebrations, interest in private tomb openings, dietary needs, or specific Egyptology topics..."

@@ -10,6 +10,7 @@ export interface ContactInquiryRequest {
   inquiryType?: string;
   targetType?: 'destination' | 'tour' | 'package' | 'cruise' | 'experience';
   targetId?: string;
+  website?: string;
 }
 
 export interface TripPlanRequest {
@@ -28,6 +29,7 @@ export interface TripPlanRequest {
   accommodationPreference?: string;
   budgetPerPerson?: string;
   additionalNotes?: string;
+  website?: string;
 }
 
 export interface SubmissionConfirmation {
@@ -73,6 +75,7 @@ export async function submitContactInquiry(
     ...(payload.targetType && payload.targetId
       ? { targetType: payload.targetType, targetId: payload.targetId }
       : {}),
+    ...(payload.website ? { website: payload.website } : {}),
   };
 
   const response = await apiPost<SubmissionApiResponse>('/inquiries', cleanPayload);
@@ -121,6 +124,7 @@ export async function submitTripPlan(
     ...(payload.additionalNotes?.trim()
       ? { additionalNotes: payload.additionalNotes.trim() }
       : {}),
+    ...(payload.website ? { website: payload.website } : {}),
   };
 
   const response = await apiPost<SubmissionApiResponse>('/trip-plans', cleanPayload);

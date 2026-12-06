@@ -13,13 +13,6 @@ import {
   Star,
   X,
 } from 'lucide-react';
-import { USE_MOCK_DATA } from '@/api/client';
-import {
-  tours as mockTours,
-  packages as mockPackages,
-  cruises as mockCruises,
-  experiences as mockExperiences,
-} from '@/lib/catalog';
 import {
   fetchTours,
   fetchPackages,
@@ -89,25 +82,13 @@ export default function FilterPage() {
   const initialQuery = searchParams.get('q') || '';
   const initialDest = searchParams.get('destination') || '';
 
-  const { data: tours, isLoading: loadingTours } = useAsyncData(
-    () => fetchTours(),
-    [],
-    USE_MOCK_DATA ? mockTours : []
-  );
-  const { data: packages, isLoading: loadingPackages } = useAsyncData(
-    () => fetchPackages(),
-    [],
-    USE_MOCK_DATA ? mockPackages : []
-  );
-  const { data: cruises, isLoading: loadingCruises } = useAsyncData(
-    () => fetchCruises(),
-    [],
-    USE_MOCK_DATA ? mockCruises : []
-  );
+  const { data: tours, isLoading: loadingTours } = useAsyncData(() => fetchTours(), [], []);
+  const { data: packages, isLoading: loadingPackages } = useAsyncData(() => fetchPackages(), [], []);
+  const { data: cruises, isLoading: loadingCruises } = useAsyncData(() => fetchCruises(), [], []);
   const { data: experiences, isLoading: loadingExperiences } = useAsyncData(
     () => fetchExperiences(),
     [],
-    USE_MOCK_DATA ? mockExperiences : []
+    []
   );
 
   const isLoading = loadingTours || loadingPackages || loadingCruises || loadingExperiences;

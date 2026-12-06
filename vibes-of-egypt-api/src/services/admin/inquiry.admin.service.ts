@@ -1,6 +1,7 @@
 import { getSupabaseClient } from '../../config/supabase';
 import { AppError } from '../../types/api';
 import { throwDbError } from '../../utils/dbError';
+import { sanitizePostgrestSearch } from '../../utils/sanitize';
 import type {
   AdminInquiriesQuery,
   InquiryStatus,
@@ -63,11 +64,6 @@ function mapAdminInquiry(row: InquiryRow): AdminInquiryDto {
   };
 }
 
-function sanitizeSearchPattern(raw: string): string {
-  const clean = raw.replace(/[,()]/g, ' ').replace(/[%_\\]/g, '\\$&').trim();
-  return `%${clean}%`;
-}
-
 export async function listAdminInquiries(
   query: AdminInquiriesQuery
 ): Promise<AdminInquiryDto[]> {
@@ -79,7 +75,8 @@ export async function listAdminInquiries(
   }
 
   if (query.q) {
-    const pattern = sanitizeSearchPattern(query.q);
+    const pattern = sanitizePostgrestSearch(query.q);
+    if (!pattern) return [];
     req = req.or(`full_name.ilike.${pattern},email.ilike.${pattern},subject.ilike.${pattern}`);
   }
 

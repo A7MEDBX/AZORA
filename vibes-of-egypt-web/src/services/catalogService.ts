@@ -1,27 +1,5 @@
 import { apiGet, USE_MOCK_DATA } from '@/api/client';
-import {
-  getArticles,
-  getArticleBySlug,
-  getCruises,
-  getCruiseBySlug,
-  getCruisesByType,
-  getDestinations,
-  getDestinationBySlug,
-  getExperiences,
-  getExperienceBySlug,
-  getExperiencesByCategory,
-  getPackages,
-  getPackageBySlug,
-  getPackagesByCategory,
-  getSpecialOffers,
-  getTours,
-  getTourBySlug,
-  getToursByCategory,
-  getToursByDestination,
-  getAboutData,
-  searchCatalog as searchMockCatalog,
-  type SearchResultItem,
-} from '@/lib/catalog';
+import type { SearchResultItem } from '@/lib/catalog';
 import type {
   Cruise,
   Destination,
@@ -32,6 +10,10 @@ import type {
   SpecialOffer,
   Tour,
 } from '@/types';
+
+// Dynamically loaded ONLY when VITE_USE_MOCK_DATA=true so 204 KB of static mock
+// data is completely excluded from the live API initial bundle.
+const loadMockCatalog = () => import('@/lib/catalog');
 
 interface ListResponse<T> {
   data: T[];
@@ -61,7 +43,10 @@ interface SearchApiResponse {
 }
 
 export async function fetchDestinations(): Promise<Destination[]> {
-  if (USE_MOCK_DATA) return getDestinations();
+  if (USE_MOCK_DATA) {
+    const mock = await loadMockCatalog();
+    return mock.getDestinations();
+  }
   const res = await apiGet<ListResponse<Destination>>('/destinations');
   return res.data;
 }
@@ -70,9 +55,10 @@ export async function fetchDestinationBySlug(
   slug: string
 ): Promise<{ destination: Destination; relatedTours: Tour[] } | null> {
   if (USE_MOCK_DATA) {
-    const dest = getDestinationBySlug(slug);
+    const mock = await loadMockCatalog();
+    const dest = mock.getDestinationBySlug(slug);
     if (!dest) return null;
-    return { destination: dest, relatedTours: getToursByDestination(dest.slug) };
+    return { destination: dest, relatedTours: mock.getToursByDestination(dest.slug) };
   }
 
   try {
@@ -90,12 +76,13 @@ export async function fetchTours(params?: {
   featured?: boolean;
 }): Promise<Tour[]> {
   if (USE_MOCK_DATA) {
-    let list = getTours();
+    const mock = await loadMockCatalog();
+    let list = mock.getTours();
     if (params?.category && params.category !== 'all') {
-      list = getToursByCategory(params.category);
+      list = mock.getToursByCategory(params.category);
     }
     if (params?.destination && params.destination !== 'all') {
-      const destMatches = new Set(getToursByDestination(params.destination).map((t) => t.id));
+      const destMatches = new Set(mock.getToursByDestination(params.destination).map((t) => t.id));
       list = list.filter((t) => destMatches.has(t.id));
     }
     if (params?.featured !== undefined) {
@@ -109,7 +96,10 @@ export async function fetchTours(params?: {
 }
 
 export async function fetchTourBySlug(slug: string): Promise<Tour | null> {
-  if (USE_MOCK_DATA) return getTourBySlug(slug) ?? null;
+  if (USE_MOCK_DATA) {
+    const mock = await loadMockCatalog();
+    return mock.getTourBySlug(slug) ?? null;
+  }
   try {
     const res = await apiGet<SingleResponse<Tour>>(`/tours/${slug}`);
     return res.data;
@@ -123,7 +113,8 @@ export async function fetchPackages(params?: {
   featured?: boolean;
 }): Promise<PackageTour[]> {
   if (USE_MOCK_DATA) {
-    let list = params?.category ? getPackagesByCategory(params.category) : getPackages();
+    const mock = await loadMockCatalog();
+    let list = params?.category ? mock.getPackagesByCategory(params.category) : mock.getPackages();
     if (params?.featured !== undefined) {
       list = list.filter((p) => Boolean(p.featured) === params.featured);
     }
@@ -135,7 +126,10 @@ export async function fetchPackages(params?: {
 }
 
 export async function fetchPackageBySlug(slug: string): Promise<PackageTour | null> {
-  if (USE_MOCK_DATA) return getPackageBySlug(slug) ?? null;
+  if (USE_MOCK_DATA) {
+    const mock = await loadMockCatalog();
+    return mock.getPackageBySlug(slug) ?? null;
+  }
   try {
     const res = await apiGet<SingleResponse<PackageTour>>(`/packages/${slug}`);
     return res.data;
@@ -149,7 +143,8 @@ export async function fetchCruises(params?: {
   featured?: boolean;
 }): Promise<Cruise[]> {
   if (USE_MOCK_DATA) {
-    let list = params?.type ? getCruisesByType(params.type) : getCruises();
+    const mock = await loadMockCatalog();
+    let list = params?.type ? mock.getCruisesByType(params.type) : mock.getCruises();
     if (params?.featured !== undefined) {
       list = list.filter((c) => Boolean(c.featured) === params.featured);
     }
@@ -161,7 +156,10 @@ export async function fetchCruises(params?: {
 }
 
 export async function fetchCruiseBySlug(slug: string): Promise<Cruise | null> {
-  if (USE_MOCK_DATA) return getCruiseBySlug(slug) ?? null;
+  if (USE_MOCK_DATA) {
+    const mock = await loadMockCatalog();
+    return mock.getCruiseBySlug(slug) ?? null;
+  }
   try {
     const res = await apiGet<SingleResponse<Cruise>>(`/cruises/${slug}`);
     return res.data;
@@ -176,7 +174,10 @@ export async function fetchExperiences(params?: {
   featured?: boolean;
 }): Promise<Experience[]> {
   if (USE_MOCK_DATA) {
-    let list = params?.category ? getExperiencesByCategory(params.category) : getExperiences();
+    const mock = await loadMockCatalog();
+    let list = params?.category
+      ? mock.getExperiencesByCategory(params.category)
+      : mock.getExperiences();
     if (params?.featured !== undefined) {
       list = list.filter((e) => Boolean(e.featured) === params.featured);
     }
@@ -188,7 +189,10 @@ export async function fetchExperiences(params?: {
 }
 
 export async function fetchExperienceBySlug(slug: string): Promise<Experience | null> {
-  if (USE_MOCK_DATA) return getExperienceBySlug(slug) ?? null;
+  if (USE_MOCK_DATA) {
+    const mock = await loadMockCatalog();
+    return mock.getExperienceBySlug(slug) ?? null;
+  }
   try {
     const res = await apiGet<SingleResponse<Experience>>(`/experiences/${slug}`);
     return res.data;
@@ -200,13 +204,19 @@ export async function fetchExperienceBySlug(slug: string): Promise<Experience | 
 export async function fetchJournalArticles(params?: {
   category?: string;
 }): Promise<JournalArticle[]> {
-  if (USE_MOCK_DATA) return getArticles();
+  if (USE_MOCK_DATA) {
+    const mock = await loadMockCatalog();
+    return mock.getArticles();
+  }
   const res = await apiGet<ListResponse<JournalArticle>>('/journal', params);
   return res.data;
 }
 
 export async function fetchJournalArticleBySlug(slug: string): Promise<JournalArticle | null> {
-  if (USE_MOCK_DATA) return getArticleBySlug(slug) ?? null;
+  if (USE_MOCK_DATA) {
+    const mock = await loadMockCatalog();
+    return mock.getArticleBySlug(slug) ?? null;
+  }
   try {
     const res = await apiGet<SingleResponse<JournalArticle>>(`/journal/${slug}`);
     return res.data;
@@ -216,7 +226,10 @@ export async function fetchJournalArticleBySlug(slug: string): Promise<JournalAr
 }
 
 export async function fetchSpecialOffers(): Promise<SpecialOffer[]> {
-  if (USE_MOCK_DATA) return getSpecialOffers();
+  if (USE_MOCK_DATA) {
+    const mock = await loadMockCatalog();
+    return mock.getSpecialOffers();
+  }
   const res = await apiGet<ListResponse<SpecialOffer>>('/special-offers');
   return res.data;
 }
@@ -227,7 +240,10 @@ export async function fetchReviews(params?: {
   featured?: boolean;
   limit?: number;
 }): Promise<Review[]> {
-  if (USE_MOCK_DATA) return getAboutData().reviews;
+  if (USE_MOCK_DATA) {
+    const mock = await loadMockCatalog();
+    return mock.getAboutData().reviews;
+  }
   const res = await apiGet<ListResponse<Review>>('/reviews', params);
   return res.data;
 }
@@ -240,7 +256,8 @@ export async function searchCatalogApi(
   if (!trimmed) return [];
 
   if (USE_MOCK_DATA) {
-    return searchMockCatalog(trimmed);
+    const mock = await loadMockCatalog();
+    return mock.searchCatalog(trimmed);
   }
 
   const res = await apiGet<SearchApiResponse>('/search', { q: trimmed, type });

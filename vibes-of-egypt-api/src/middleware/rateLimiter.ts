@@ -1,7 +1,18 @@
+import type { Request } from 'express';
 import rateLimit from 'express-rate-limit';
 import { env } from '../config/env';
 
 const isProd = env.NODE_ENV === 'production';
+
+/**
+ * Extracts and normalizes the client IP address for per-IP rate limiting.
+ * Relies on Express `req.ip` (which only honors `X-Forwarded-For` when `TRUST_PROXY` is enabled)
+ * and strips the IPv4-mapped IPv6 prefix (`::ffff:`) so IPv4/IPv6 dual-stack sockets share one bucket.
+ */
+export function getNormalizedClientIp(req: Request): string {
+  const raw = req.ip || req.socket.remoteAddress || 'unknown';
+  return raw.startsWith('::ffff:') ? raw.slice(7) : raw;
+}
 
 /**
  * General API rate limiter applied to /api/*
@@ -10,6 +21,7 @@ const isProd = env.NODE_ENV === 'production';
 export const apiRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: isProd ? 300 : 5000,
+  keyGenerator: getNormalizedClientIp,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
@@ -21,20 +33,41 @@ export const apiRateLimiter = rateLimit({
 });
 
 /**
- * Stricter rate limiter applied to customer submission endpoints
- * (POST /api/inquiries, POST /api/trip-plans).
- * Production: 5 requests / 15 min / IP. Dev/Test: 100 requests / 15 min / IP.
+ * Short-burst IP rate limiter for public customer forms
+ * (POST /api/inquiries and POST /api/trip-plans).
+ * Blocks rapid-fire bot bursts: default 2 submissions / 60 seconds / IP across all environments.
  */
-export const submissionRateLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: isProd ? 5 : 100,
+export const submissionBurstLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: env.FORM_BURST_LIMIT_MAX,
+  keyGenerator: getNormalizedClientIp,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
     error: {
       code: 'TOO_MANY_REQUESTS',
       message:
-        'Submission rate limit exceeded. Please wait 15 minutes before submitting another request.',
+        'You are submitting requests too quickly. Please wait 1 minute before trying again.',
+    },
+  },
+});
+
+/**
+ * Sustained per-IP rate limiter for public customer submission forms
+ * (POST /api/inquiries and POST /api/trip-plans share one per-IP quota).
+ * Strictly enforced in ALL environments: default 5 submissions / 15 minutes / IP
+ * (configurable via FORM_RATE_LIMIT_MAX & FORM_RATE_LIMIT_WINDOW_MINUTES).
+ */
+export const submissionRateLimiter = rateLimit({
+  windowMs: env.FORM_RATE_LIMIT_WINDOW_MINUTES * 60 * 1000,
+  max: env.FORM_RATE_LIMIT_MAX,
+  keyGenerator: getNormalizedClientIp,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    error: {
+      code: 'TOO_MANY_REQUESTS',
+      message: `Submission rate limit exceeded (${env.FORM_RATE_LIMIT_MAX} requests per ${env.FORM_RATE_LIMIT_WINDOW_MINUTES} minutes per IP). Please wait before submitting another request.`,
     },
   },
 });
@@ -46,6 +79,7 @@ export const submissionRateLimiter = rateLimit({
 export const adminLoginRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: isProd ? 10 : 100,
+  keyGenerator: getNormalizedClientIp,
   standardHeaders: true,
   legacyHeaders: false,
   message: {

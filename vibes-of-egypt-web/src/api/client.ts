@@ -82,9 +82,19 @@ async function parseErrorResponse(response: Response): Promise<ApiClientError> {
   const fieldErrors = extractFieldErrors(payload);
 
   if (response.status === 429) {
+    const retryAfterHeader =
+      response.headers.get('Retry-After') || response.headers.get('RateLimit-Reset');
+    const retrySeconds = retryAfterHeader ? Number.parseInt(retryAfterHeader, 10) : Number.NaN;
+    const waitHint =
+      !Number.isNaN(retrySeconds) && retrySeconds > 0
+        ? retrySeconds >= 60
+          ? ` Please try again in about ${Math.ceil(retrySeconds / 60)} minute(s).`
+          : ` Please try again in ${retrySeconds} second(s).`
+        : '';
+
     return new ApiClientError(
       payload?.error?.message ||
-        'Too many requests. Please wait a few minutes before trying again.',
+        `Too many requests.${waitHint || ' Please wait a few minutes before trying again.'}`,
       429,
       'TOO_MANY_REQUESTS',
       fieldErrors
@@ -103,29 +113,63 @@ async function parseErrorResponse(response: Response): Promise<ApiClientError> {
   return new ApiClientError(message, response.status, code, fieldErrors);
 }
 
+interface CachedGetEntry {
+  data: unknown;
+  expiresAt: number;
+}
+
+const GET_CACHE_TTL_MS = 15_000; // 15s SPA navigation cache (fresh page loads start clean)
+const getResponseCache = new Map<string, CachedGetEntry>();
+const inFlightGets = new Map<string, Promise<unknown>>();
+
+export function clearApiGetCache(): void {
+  getResponseCache.clear();
+}
+
 export async function apiGet<T>(
   path: string,
   params?: Record<string, string | number | boolean | undefined>
 ): Promise<T> {
-  let response: Response;
-  try {
-    response = await fetch(buildUrl(path, params), {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
-    });
-  } catch {
-    throw new ApiClientError(
-      'Unable to reach the server. Please check your internet connection and try again.',
-      0,
-      'NETWORK_ERROR'
-    );
+  const url = buildUrl(path, params);
+
+  const cached = getResponseCache.get(url);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.data as T;
   }
 
-  if (!response.ok) {
-    throw await parseErrorResponse(response);
+  const inflight = inFlightGets.get(url);
+  if (inflight) {
+    return inflight as Promise<T>;
   }
 
-  return (await response.json()) as T;
+  const requestPromise = (async (): Promise<T> => {
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+      });
+    } catch {
+      throw new ApiClientError(
+        'Unable to reach the server. Please check your internet connection and try again.',
+        0,
+        'NETWORK_ERROR'
+      );
+    }
+
+    if (!response.ok) {
+      throw await parseErrorResponse(response);
+    }
+
+    const data = (await response.json()) as T;
+    getResponseCache.set(url, { data, expiresAt: Date.now() + GET_CACHE_TTL_MS });
+    return data;
+  })().finally(() => {
+    inFlightGets.delete(url);
+  });
+
+  inFlightGets.set(url, requestPromise);
+  return requestPromise;
 }
 
 export async function apiPost<T>(path: string, body: unknown): Promise<T> {

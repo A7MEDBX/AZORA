@@ -2,8 +2,6 @@ import React from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { Container, PageBanner } from '@/components/ui';
 import { ArticleCard } from '@/components/cards';
-import { USE_MOCK_DATA } from '@/api/client';
-import { articles as mockArticles } from '@/lib/catalog';
 import { fetchJournalArticles } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { usePageMeta } from '@/hooks/usePageMeta';
@@ -11,11 +9,7 @@ import styles from './Journal.module.css';
 
 export default function JournalPage() {
   const { t } = useLanguage();
-  const { data: articles } = useAsyncData(
-    () => fetchJournalArticles(),
-    [],
-    USE_MOCK_DATA ? mockArticles : []
-  );
+  const { data: articles } = useAsyncData(() => fetchJournalArticles(), [], []);
 
   usePageMeta({
     title: 'The Egyptian Travel Journal — Insights & Travel Guides',

@@ -1,24 +1,17 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { USE_MOCK_DATA } from '@/api/client';
-import { getArticleBySlug, getArticles } from '@/lib/catalog';
 import { fetchJournalArticleBySlug, fetchJournalArticles } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { ArticleDetailTemplate } from '@/templates';
 
 export default function JournalDetailPage() {
   const { slug } = useParams<{ slug: string }>();
-  const fallbackArticle = USE_MOCK_DATA ? (getArticleBySlug(slug) ?? null) : null;
   const { data: article, isLoading } = useAsyncData(
     () => (slug ? fetchJournalArticleBySlug(slug) : Promise.resolve(null)),
     [slug],
-    fallbackArticle
+    null
   );
-  const { data: allArticles } = useAsyncData(
-    () => fetchJournalArticles(),
-    [],
-    USE_MOCK_DATA ? getArticles() : []
-  );
+  const { data: allArticles } = useAsyncData(() => fetchJournalArticles(), [], []);
 
   if (!article && !isLoading) {
     return (

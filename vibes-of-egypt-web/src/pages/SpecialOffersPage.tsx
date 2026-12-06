@@ -1,7 +1,5 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { USE_MOCK_DATA } from '@/api/client';
-import { specialOffers as mockOffers } from '@/lib/catalog';
 import { fetchSpecialOffers } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { Container, PageBanner, EmptyState } from '@/components/ui';
@@ -29,11 +27,7 @@ export default function SpecialOffersPage() {
       'Curated promotional opportunities for early bookings, seasonal Dahabiya charters, and complimentary domestic flights.'
   });
 
-  const { data: offers, isLoading } = useAsyncData(
-    fetchSpecialOffers,
-    [],
-    USE_MOCK_DATA ? mockOffers : []
-  );
+  const { data: offers, isLoading } = useAsyncData(fetchSpecialOffers, [], []);
 
   return (
     <div className={styles.pageWrap}>

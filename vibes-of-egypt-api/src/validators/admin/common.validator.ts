@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isSafeUrlOrPath } from '../../utils/sanitize';
 
 export const ADMIN_STATUSES = ['draft', 'published', 'archived'] as const;
 export type AdminStatus = (typeof ADMIN_STATUSES)[number];
@@ -23,6 +24,7 @@ export const optionalUrlOrPathSchema = z
   .trim()
   .min(1)
   .max(2048)
+  .refine(isSafeUrlOrPath, 'URL must use http(s):// or a root-relative / path')
   .optional()
   .nullable();
 

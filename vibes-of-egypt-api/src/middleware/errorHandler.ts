@@ -23,11 +23,23 @@ export function errorHandler(
   _next: NextFunction
 ): void {
   if (err instanceof AppError) {
+    const isServerError = err.statusCode >= 500;
+    if (isServerError && env.NODE_ENV !== 'test') {
+      console.error(`[AppError ${err.statusCode} ${err.code}]`, err.message);
+    }
+
+    const safeMessage =
+      isServerError && env.NODE_ENV === 'production'
+        ? 'An internal server error occurred'
+        : err.message;
+
     res.status(err.statusCode).json({
       error: {
         code: err.code,
-        message: err.message,
-        ...(err.details !== undefined ? { details: err.details } : {}),
+        message: safeMessage,
+        ...(err.details !== undefined && !(isServerError && env.NODE_ENV === 'production')
+          ? { details: err.details }
+          : {}),
       },
     });
     return;

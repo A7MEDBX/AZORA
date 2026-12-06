@@ -9,6 +9,10 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  optimizeDeps: {
+    // Pre-bundle lucide-react & react-router-dom in dev so Vite doesn't transform 2,000+ icon modules per load
+    include: ['react', 'react-dom', 'react-router-dom', 'lucide-react'],
+  },
   server: {
     host: '0.0.0.0',
     port: 3000,

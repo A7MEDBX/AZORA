@@ -1,84 +1,97 @@
 import { getSupabaseClient } from '../config/supabase';
 import { mapExperience } from '../mappers/experience.mapper';
-import { applyActiveOffer, getActiveOffersMap } from './offer.service';
 import { AppError } from '../types/api';
 import type { ExperienceDto } from '../types/catalog';
 import type { ExperienceRow } from '../types/database';
+import { cachedCatalogQuery } from '../utils/catalogCache';
 import type { ExperiencesQuery } from '../validators/catalog.validator';
+import { applyActiveOffer, getActiveOffersMap } from './offer.service';
 
 export async function listExperiences(filters: ExperiencesQuery): Promise<ExperienceDto[]> {
-  const supabase = getSupabaseClient();
+  const cacheKey = `experiences:list:${filters.category ?? ''}:${filters.destination ?? ''}:${String(filters.featured ?? '')}`;
 
-  let destinationIdFilter: string | undefined;
+  return cachedCatalogQuery(cacheKey, async () => {
+    const supabase = getSupabaseClient();
 
-  if (filters.destination && filters.destination.toLowerCase() !== 'all') {
-    const { data: dest, error: destError } = await supabase
-      .from('destinations')
-      .select('id')
-      .eq('slug', filters.destination.toLowerCase())
-      .eq('is_published', true)
-      .maybeSingle();
+    let destinationIdFilter: string | undefined;
 
-    if (destError) {
-      throw new AppError(`Failed to resolve destination filter: ${destError.message}`, 500, 'DATABASE_ERROR');
+    if (filters.destination && filters.destination.toLowerCase() !== 'all') {
+      const { data: dest, error: destError } = await supabase
+        .from('destinations')
+        .select('id')
+        .eq('slug', filters.destination.toLowerCase())
+        .eq('is_published', true)
+        .maybeSingle();
+
+      if (destError) {
+        throw new AppError(
+          `Failed to resolve destination filter: ${destError.message}`,
+          500,
+          'DATABASE_ERROR'
+        );
+      }
+
+      if (!dest) {
+        return [];
+      }
+
+      destinationIdFilter = (dest as { id: string }).id;
     }
 
-    if (!dest) {
-      return [];
+    let query = supabase
+      .from('experiences')
+      .select('*, destination:destinations(id, slug, name, category, image_url)')
+      .eq('is_published', true);
+
+    if (filters.category && filters.category.toLowerCase() !== 'all') {
+      query = query.ilike('category', `%${filters.category}%`);
     }
 
-    destinationIdFilter = (dest as { id: string }).id;
-  }
+    if (destinationIdFilter) {
+      query = query.eq('destination_id', destinationIdFilter);
+    }
 
-  let query = supabase
-    .from('experiences')
-    .select('*, destination:destinations(id, slug, name, category, image_url)')
-    .eq('is_published', true);
+    if (filters.featured !== undefined) {
+      query = query.eq('is_featured', filters.featured);
+    }
 
-  if (filters.category && filters.category.toLowerCase() !== 'all') {
-    query = query.ilike('category', `%${filters.category}%`);
-  }
+    const [{ data, error }, offersMap] = await Promise.all([
+      query.order('sort_order', { ascending: true }).order('created_at', { ascending: false }),
+      getActiveOffersMap(),
+    ]);
 
-  if (destinationIdFilter) {
-    query = query.eq('destination_id', destinationIdFilter);
-  }
+    if (error) {
+      throw new AppError(`Failed to fetch experiences: ${error.message}`, 500, 'DATABASE_ERROR');
+    }
 
-  if (filters.featured !== undefined) {
-    query = query.eq('is_featured', filters.featured);
-  }
-
-  const { data, error } = await query
-    .order('sort_order', { ascending: true })
-    .order('created_at', { ascending: false });
-
-  if (error) {
-    throw new AppError(`Failed to fetch experiences: ${error.message}`, 500, 'DATABASE_ERROR');
-  }
-
-  const offersMap = await getActiveOffersMap();
-  return ((data ?? []) as ExperienceRow[]).map((row) =>
-    applyActiveOffer(mapExperience(row), 'experience', offersMap)
-  );
+    return ((data ?? []) as ExperienceRow[]).map((row) =>
+      applyActiveOffer(mapExperience(row), 'experience', offersMap)
+    );
+  });
 }
 
 export async function getExperienceBySlug(slug: string): Promise<ExperienceDto> {
-  const supabase = getSupabaseClient();
+  return cachedCatalogQuery(`experiences:slug:${slug}`, async () => {
+    const supabase = getSupabaseClient();
 
-  const { data, error } = await supabase
-    .from('experiences')
-    .select('*, destination:destinations(id, slug, name, category, image_url)')
-    .eq('slug', slug)
-    .eq('is_published', true)
-    .maybeSingle();
+    const [{ data, error }, offersMap] = await Promise.all([
+      supabase
+        .from('experiences')
+        .select('*, destination:destinations(id, slug, name, category, image_url)')
+        .eq('slug', slug)
+        .eq('is_published', true)
+        .maybeSingle(),
+      getActiveOffersMap(),
+    ]);
 
-  if (error) {
-    throw new AppError(`Failed to fetch experience: ${error.message}`, 500, 'DATABASE_ERROR');
-  }
+    if (error) {
+      throw new AppError(`Failed to fetch experience: ${error.message}`, 500, 'DATABASE_ERROR');
+    }
 
-  if (!data) {
-    throw new AppError(`Experience "${slug}" not found`, 404, 'NOT_FOUND');
-  }
+    if (!data) {
+      throw new AppError(`Experience "${slug}" not found`, 404, 'NOT_FOUND');
+    }
 
-  const offersMap = await getActiveOffersMap();
-  return applyActiveOffer(mapExperience(data as ExperienceRow), 'experience', offersMap);
+    return applyActiveOffer(mapExperience(data as ExperienceRow), 'experience', offersMap);
+  });
 }

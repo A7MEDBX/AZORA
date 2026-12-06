@@ -1,6 +1,4 @@
 import React from 'react';
-import { USE_MOCK_DATA } from '@/api/client';
-import { tours as mockTours } from '@/lib/catalog';
 import { fetchTours } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { Container, PageBanner, EmptyState } from '@/components/ui';
@@ -9,11 +7,7 @@ import { usePageMeta } from '@/hooks/usePageMeta';
 import styles from './Tours.module.css';
 
 export default function ToursPage() {
-  const { data: tours } = useAsyncData(
-    () => fetchTours(),
-    [],
-    USE_MOCK_DATA ? mockTours : []
-  );
+  const { data: tours } = useAsyncData(() => fetchTours(), [], []);
 
   usePageMeta({
     title: 'Curated Private Tours & Expeditions',

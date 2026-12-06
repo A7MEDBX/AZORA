@@ -1,6 +1,4 @@
 import React from 'react';
-import { USE_MOCK_DATA } from '@/api/client';
-import { cruises as mockCruises } from '@/lib/catalog';
 import { fetchCruises } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { Container, PageBanner, EmptyState } from '@/components/ui';
@@ -9,11 +7,7 @@ import { usePageMeta } from '@/hooks/usePageMeta';
 import styles from './Cruises.module.css';
 
 export default function NileCruisesPage() {
-  const { data: cruises } = useAsyncData(
-    () => fetchCruises(),
-    [],
-    USE_MOCK_DATA ? mockCruises : []
-  );
+  const { data: cruises } = useAsyncData(() => fetchCruises(), [], []);
 
   usePageMeta({
     title: 'Luxury Nile Cruises & Boutique Dahabiya Charters',

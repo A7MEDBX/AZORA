@@ -2,8 +2,6 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Container, PageBanner, SectionHeading } from '@/components/ui';
 import { ArticleCard } from '@/components/cards';
-import { USE_MOCK_DATA } from '@/api/client';
-import { articles as mockArticles } from '@/lib/catalog';
 import { fetchJournalArticles } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { usePageMeta } from '@/hooks/usePageMeta';
@@ -85,11 +83,7 @@ const ESSENTIAL_TIPS = [
 ];
 
 export default function TravelTipsPage() {
-  const { data: articles } = useAsyncData(
-    () => fetchJournalArticles(),
-    [],
-    USE_MOCK_DATA ? mockArticles : []
-  );
+  const { data: articles } = useAsyncData(() => fetchJournalArticles(), [], []);
 
   usePageMeta({
     title: 'Egypt Travel & Tips — Insider Advice & Curated Guides',
