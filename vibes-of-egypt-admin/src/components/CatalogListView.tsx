@@ -132,8 +132,22 @@ export const CatalogListView: React.FC<CatalogListViewProps> = ({
 
         <div className="table-wrap">
           {isLoading ? (
-            <div style={{ padding: '2.5rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-              Loading records...
+            <div aria-busy="true" aria-label="Loading records">
+              {Array.from({ length: 6 }).map((_, idx) => (
+                <div key={idx} className="skeleton-table-row">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                    <div className="skeleton-bar" style={{ width: 44, height: 44, borderRadius: 10, flexShrink: 0 }} />
+                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                      <div className="skeleton-bar" style={{ width: '72%', height: 14 }} />
+                      <div className="skeleton-bar" style={{ width: '48%', height: 11 }} />
+                    </div>
+                  </div>
+                  <div className="skeleton-bar" style={{ width: '75%', height: 13 }} />
+                  <div className="skeleton-bar" style={{ width: '65%', height: 13 }} />
+                  <div className="skeleton-bar" style={{ width: 72, height: 24, borderRadius: 999 }} />
+                  <div className="skeleton-bar" style={{ width: '90%', height: 28, marginLeft: 'auto' }} />
+                </div>
+              ))}
             </div>
           ) : filtered.length === 0 ? (
             <div style={{ padding: '2.5rem', textAlign: 'center', color: 'var(--text-muted)' }}>
@@ -156,7 +170,7 @@ export const CatalogListView: React.FC<CatalogListViewProps> = ({
                     <td>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                         {item.image && (
-                          <img src={item.image} alt={item.title} className="table-thumb" />
+                          <img src={item.image} alt={item.title} className="table-thumb" loading="lazy" decoding="async" />
                         )}
                         <div>
                           <div style={{ fontWeight: 600 }}>{item.title}</div>

@@ -22,15 +22,17 @@ export async function listCruises(filters: CruisesQuery): Promise<CruiseDto[]> {
     query = query.eq('is_featured', filters.featured);
   }
 
-  const { data, error } = await query
-    .order('sort_order', { ascending: true })
-    .order('created_at', { ascending: false });
+  const [{ data, error }, offersMap] = await Promise.all([
+    query
+      .order('sort_order', { ascending: true })
+      .order('created_at', { ascending: false }),
+    getActiveOffersMap(),
+  ]);
 
   if (error) {
     throw new AppError(`Failed to fetch cruises: ${error.message}`, 500, 'DATABASE_ERROR');
   }
 
-  const offersMap = await getActiveOffersMap();
   return ((data ?? []) as CruiseRow[]).map((row) =>
     applyActiveOffer(mapCruise(row), 'cruise', offersMap)
   );
@@ -39,12 +41,15 @@ export async function listCruises(filters: CruisesQuery): Promise<CruiseDto[]> {
 export async function getCruiseBySlug(slug: string): Promise<CruiseDto> {
   const supabase = getSupabaseClient();
 
-  const { data, error } = await supabase
-    .from('cruises')
-    .select('*')
-    .eq('slug', slug)
-    .eq('is_published', true)
-    .maybeSingle();
+  const [{ data, error }, offersMap] = await Promise.all([
+    supabase
+      .from('cruises')
+      .select('*')
+      .eq('slug', slug)
+      .eq('is_published', true)
+      .maybeSingle(),
+    getActiveOffersMap(),
+  ]);
 
   if (error) {
     throw new AppError(`Failed to fetch cruise: ${error.message}`, 500, 'DATABASE_ERROR');
@@ -54,6 +59,5 @@ export async function getCruiseBySlug(slug: string): Promise<CruiseDto> {
     throw new AppError(`Cruise "${slug}" not found`, 404, 'NOT_FOUND');
   }
 
-  const offersMap = await getActiveOffersMap();
   return applyActiveOffer(mapCruise(data as CruiseRow), 'cruise', offersMap);
 }

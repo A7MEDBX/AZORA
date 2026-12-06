@@ -48,7 +48,17 @@ export function setStoredAdminToken(token: string): void {
   window.localStorage.setItem(ADMIN_TOKEN_STORAGE_KEY, token);
 }
 
+const ADMIN_CACHE_TTL_MS = 30_000;
+const adminGetCache = new Map<string, { data: unknown; timestamp: number }>();
+const adminInFlight = new Map<string, Promise<unknown>>();
+
+export function invalidateAdminCache(): void {
+  adminGetCache.clear();
+  adminInFlight.clear();
+}
+
 export function clearStoredAdminToken(): void {
+  invalidateAdminCache();
   window.localStorage.removeItem(ADMIN_TOKEN_STORAGE_KEY);
 }
 
@@ -167,16 +177,62 @@ async function request<T>(
 }
 
 export const adminClient = {
-  login: (email: string, password: string) =>
-    request<{ data: { token: string; user: AdminUser } }>('POST', '/auth/login', {
+  login: (email: string, password: string) => {
+    invalidateAdminCache();
+    return request<{ data: { token: string; user: AdminUser } }>('POST', '/auth/login', {
       body: { email, password },
       skipAuth: true,
-    }),
-  get: <T>(path: string, params?: Record<string, string | number | boolean | undefined>) =>
-    request<T>('GET', path, { params }),
-  post: <T>(path: string, body: unknown) => request<T>('POST', path, { body }),
-  patch: <T>(path: string, body: unknown) => request<T>('PATCH', path, { body }),
-  delete: <T = void>(path: string, body?: unknown) => request<T>('DELETE', path, { body }),
-  upload: <T>(path: string, formData: FormData, params?: Record<string, string>) =>
-    request<T>('POST', path, { formData, params }),
+    });
+  },
+  get: async <T>(
+    path: string,
+    params?: Record<string, string | number | boolean | undefined>
+  ): Promise<T> => {
+    const cacheKey = buildAdminUrl(path, params);
+    const cached = adminGetCache.get(cacheKey);
+    if (cached && Date.now() - cached.timestamp < ADMIN_CACHE_TTL_MS) {
+      return cached.data as T;
+    }
+
+    const pending = adminInFlight.get(cacheKey);
+    if (pending) {
+      return pending as Promise<T>;
+    }
+
+    const promise = request<T>('GET', path, { params }).then((res) => {
+      adminGetCache.set(cacheKey, { data: res, timestamp: Date.now() });
+      return res;
+    });
+
+    adminInFlight.set(cacheKey, promise);
+    try {
+      return await promise;
+    } finally {
+      adminInFlight.delete(cacheKey);
+    }
+  },
+  post: async <T>(path: string, body: unknown): Promise<T> => {
+    const res = await request<T>('POST', path, { body });
+    invalidateAdminCache();
+    return res;
+  },
+  patch: async <T>(path: string, body: unknown): Promise<T> => {
+    const res = await request<T>('PATCH', path, { body });
+    invalidateAdminCache();
+    return res;
+  },
+  delete: async <T = void>(path: string, body?: unknown): Promise<T> => {
+    const res = await request<T>('DELETE', path, { body });
+    invalidateAdminCache();
+    return res;
+  },
+  upload: async <T>(
+    path: string,
+    formData: FormData,
+    params?: Record<string, string>
+  ): Promise<T> => {
+    const res = await request<T>('POST', path, { formData, params });
+    invalidateAdminCache();
+    return res;
+  },
 };

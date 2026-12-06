@@ -47,15 +47,17 @@ export async function listTours(filters: ToursQuery): Promise<TourDto[]> {
     query = query.eq('is_featured', filters.featured);
   }
 
-  const { data, error } = await query
-    .order('sort_order', { ascending: true })
-    .order('created_at', { ascending: false });
+  const [{ data, error }, offersMap] = await Promise.all([
+    query
+      .order('sort_order', { ascending: true })
+      .order('created_at', { ascending: false }),
+    getActiveOffersMap(),
+  ]);
 
   if (error) {
     throw new AppError(`Failed to fetch tours: ${error.message}`, 500, 'DATABASE_ERROR');
   }
 
-  const offersMap = await getActiveOffersMap();
   return ((data ?? []) as TourRow[]).map((row) =>
     applyActiveOffer(mapTour(row), 'tour', offersMap)
   );
@@ -64,12 +66,15 @@ export async function listTours(filters: ToursQuery): Promise<TourDto[]> {
 export async function getTourBySlug(slug: string): Promise<TourDto> {
   const supabase = getSupabaseClient();
 
-  const { data, error } = await supabase
-    .from('tours')
-    .select('*, destination:destinations(id, slug, name, category, image_url)')
-    .eq('slug', slug)
-    .eq('is_published', true)
-    .maybeSingle();
+  const [{ data, error }, offersMap] = await Promise.all([
+    supabase
+      .from('tours')
+      .select('*, destination:destinations(id, slug, name, category, image_url)')
+      .eq('slug', slug)
+      .eq('is_published', true)
+      .maybeSingle(),
+    getActiveOffersMap(),
+  ]);
 
   if (error) {
     throw new AppError(`Failed to fetch tour: ${error.message}`, 500, 'DATABASE_ERROR');
@@ -79,6 +84,5 @@ export async function getTourBySlug(slug: string): Promise<TourDto> {
     throw new AppError(`Tour "${slug}" not found`, 404, 'NOT_FOUND');
   }
 
-  const offersMap = await getActiveOffersMap();
   return applyActiveOffer(mapTour(data as TourRow), 'tour', offersMap);
 }

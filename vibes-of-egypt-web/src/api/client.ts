@@ -103,29 +103,75 @@ async function parseErrorResponse(response: Response): Promise<ApiClientError> {
   return new ApiClientError(message, response.status, code, fieldErrors);
 }
 
+const FRESH_TTL_MS = 60_000;
+const STALE_TTL_MS = 300_000;
+const getCache = new Map<string, { data: unknown; timestamp: number }>();
+const inFlightGet = new Map<string, Promise<unknown>>();
+
+async function fetchJsonGet<T>(url: string): Promise<T> {
+  const existing = inFlightGet.get(url);
+  if (existing) {
+    return existing as Promise<T>;
+  }
+
+  const req = (async () => {
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+      });
+    } catch {
+      throw new ApiClientError(
+        'Unable to reach the server. Please check your internet connection and try again.',
+        0,
+        'NETWORK_ERROR'
+      );
+    }
+
+    if (!response.ok) {
+      throw await parseErrorResponse(response);
+    }
+
+    const parsed = (await response.json()) as T;
+    getCache.set(url, { data: parsed, timestamp: Date.now() });
+    return parsed;
+  })();
+
+  inFlightGet.set(url, req);
+  try {
+    return await req;
+  } finally {
+    inFlightGet.delete(url);
+  }
+}
+
+export function clearApiCache(): void {
+  getCache.clear();
+  inFlightGet.clear();
+}
+
 export async function apiGet<T>(
   path: string,
   params?: Record<string, string | number | boolean | undefined>
 ): Promise<T> {
-  let response: Response;
-  try {
-    response = await fetch(buildUrl(path, params), {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
-    });
-  } catch {
-    throw new ApiClientError(
-      'Unable to reach the server. Please check your internet connection and try again.',
-      0,
-      'NETWORK_ERROR'
-    );
+  const url = buildUrl(path, params);
+  const cached = getCache.get(url);
+  const now = Date.now();
+
+  if (cached) {
+    const age = now - cached.timestamp;
+    if (age < FRESH_TTL_MS) {
+      return cached.data as T;
+    }
+    if (age < STALE_TTL_MS) {
+      // Stale-while-revalidate: return cached immediately & refresh quietly
+      void fetchJsonGet<T>(url).catch(() => undefined);
+      return cached.data as T;
+    }
   }
 
-  if (!response.ok) {
-    throw await parseErrorResponse(response);
-  }
-
-  return (await response.json()) as T;
+  return fetchJsonGet<T>(url);
 }
 
 export async function apiPost<T>(path: string, body: unknown): Promise<T> {

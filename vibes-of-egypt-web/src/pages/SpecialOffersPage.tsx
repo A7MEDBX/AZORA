@@ -4,7 +4,7 @@ import { USE_MOCK_DATA } from '@/api/client';
 import { specialOffers as mockOffers } from '@/lib/catalog';
 import { fetchSpecialOffers } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
-import { Container, PageBanner, EmptyState } from '@/components/ui';
+import { Container, PageBanner, EmptyState, CardGridSkeleton } from '@/components/ui';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import type { SpecialOffer } from '@/types';
 import styles from './SpecialOffers.module.css';
@@ -46,7 +46,9 @@ export default function SpecialOffersPage() {
       {/* Offers Grid */}
       <section className={styles.catalogSection}>
         <Container size="standard">
-          {offers.length > 0 ? (
+          {isLoading && offers.length === 0 ? (
+            <CardGridSkeleton count={3} columns={3} />
+          ) : offers.length > 0 ? (
             <div className={styles.grid}>
               {offers.map(offer => (
                 <article key={offer.id} className={styles.card}>
@@ -70,9 +72,17 @@ export default function SpecialOffersPage() {
                         <span className={styles.originalPrice}>${offer.originalPrice}</span>
                         <span className={styles.currentPrice}>${offer.discountedPrice}</span>
                       </div>
-                      <Link to={getOfferTargetUrl(offer)} className={styles.btn}>
-                        Claim Offer
-                      </Link>
+                      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                        <Link to={getOfferTargetUrl(offer)} className={styles.btn} style={{ background: 'transparent', border: '1px solid var(--color-gray-300)', color: 'var(--color-midnight-black)' }}>
+                          Details
+                        </Link>
+                        <Link
+                          to={`/plan-your-trip?type=${encodeURIComponent(offer.targetType)}&slug=${encodeURIComponent(offer.slug)}`}
+                          className={styles.btn}
+                        >
+                          Claim Offer
+                        </Link>
+                      </div>
                     </div>
                   </div>
                 </article>

@@ -227,7 +227,7 @@ export const CruiseDetailTemplate: React.FC<CruiseDetailTemplateProps> = ({
                 </div>
 
                 <Link
-                  to={`/plan-your-trip?cruise=${encodeURIComponent(cruise.slug || cruise.id)}`}
+                  to={`/plan-your-trip?type=cruise&slug=${encodeURIComponent(cruise.slug || cruise.id)}`}
                   className={styles.bookBtn}
                 >
                   Reserve Cabin on this Cruise

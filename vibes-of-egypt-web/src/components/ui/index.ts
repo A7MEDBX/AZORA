@@ -11,3 +11,4 @@ export * from './ImageGallery';
 export * from './EmptyState';
 export * from './ReviewsSection';
 export * from './LinkedDestinationsSection';
+export * from './Skeleton';

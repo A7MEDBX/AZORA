@@ -218,7 +218,7 @@ export const ExperienceDetailTemplate: React.FC<ExperienceDetailTemplateProps> =
                 </div>
 
                 <Link
-                  to={`/plan-your-trip?experience=${encodeURIComponent(experience.slug || experience.id)}`}
+                  to={`/plan-your-trip?type=experience&slug=${encodeURIComponent(experience.slug || experience.id)}`}
                   className={styles.bookBtn}
                 >
                   {experience.inquiryCta || 'Reserve Experience'}

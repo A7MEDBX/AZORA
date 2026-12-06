@@ -41,7 +41,7 @@ export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({
     )
   );
 
-  const reservationUrl = `/plan-your-trip?tour=${encodeURIComponent(tour.slug || tour.id)}${
+  const reservationUrl = `/plan-your-trip?type=tour&slug=${encodeURIComponent(tour.slug || tour.id)}${
     preferredDate ? `&date=${encodeURIComponent(preferredDate)}` : ''
   }&travelers=${encodeURIComponent(partySize)}`;
 

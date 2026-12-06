@@ -10,7 +10,7 @@
   left: 0;
   right: 0;
   z-index: 100;
-  padding: 1.25rem 0;
+  padding: 0 0 1rem;
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   background: transparent;
 }
@@ -21,8 +21,130 @@
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid rgba(201, 154, 67, 0.25);
-  padding: 0.85rem 0;
+  padding: 0.75rem 0;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+/* ── Top Contact & Trust Utility Bar ── */
+.topBar {
+  background: #0d2b24;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 0.42rem 0;
+  margin-bottom: 0.85rem;
+  transition: opacity 0.25s ease;
+}
+
+.topBarHidden {
+  display: none;
+}
+
+.topBarInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.topBarLeft {
+  display: flex;
+  align-items: center;
+  gap: 1.35rem;
+  flex-wrap: wrap;
+}
+
+.topBarLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-size: 0.77rem;
+  font-weight: 500;
+  color: rgba(245, 240, 230, 0.9);
+  transition: color 0.18s ease;
+  white-space: nowrap;
+}
+
+.topBarLink:hover {
+  color: var(--color-egyptian-gold);
+}
+
+.topBarIcon {
+  width: 14px;
+  height: 14px;
+  color: var(--color-egyptian-gold);
+  flex-shrink: 0;
+}
+
+.topBarRight {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.topBarSocials {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.socialCircle {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(245, 240, 230, 0.88);
+  transition: all 0.2s ease;
+}
+
+.socialCircle svg {
+  width: 12px;
+  height: 12px;
+}
+
+.socialCircle:hover {
+  border-color: var(--color-egyptian-gold);
+  color: var(--color-egyptian-gold);
+  background: rgba(201, 154, 67, 0.12);
+}
+
+.topBarDivider {
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.tripadvisorBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-size: 0.77rem;
+  font-weight: 600;
+  color: rgba(245, 240, 230, 0.92);
+  transition: color 0.18s ease;
+  white-space: nowrap;
+}
+
+.tripadvisorBadge:hover {
+  color: var(--color-egyptian-gold);
+}
+
+@media (max-width: 900px) {
+  .topBarEmail,
+  .topBarSocials,
+  .topBarDivider {
+    display: none;
+  }
+}
+
+@media (max-width: 540px) {
+  .topBarLeft {
+    gap: 0.85rem;
+  }
+  .tripadvisorBadge span {
+    display: none;
+  }
 }
 
 .headerInner {

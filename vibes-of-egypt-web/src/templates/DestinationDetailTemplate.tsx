@@ -229,7 +229,7 @@ export const DestinationDetailTemplate: React.FC<DestinationDetailTemplateProps>
                 </div>
 
                 <Link
-                  to={`/plan-your-trip?destination=${encodeURIComponent(destination.slug)}`}
+                  to={`/plan-your-trip?type=destination&slug=${encodeURIComponent(destination.slug)}`}
                   className={styles.customPlanBtn}
                 >
                   Plan Bespoke {destination.name} Journey

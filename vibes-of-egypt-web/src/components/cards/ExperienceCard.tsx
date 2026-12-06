@@ -27,6 +27,7 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
           alt={experience.title}
           className={styles.cardImg}
           loading="lazy"
+          decoding="async"
         />
         {experience.badge && <span className={styles.badge}>{experience.badge}</span>}
         {experience.discount && <span className={styles.discountBadge}>{experience.discount}</span>}

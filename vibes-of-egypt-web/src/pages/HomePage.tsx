@@ -16,7 +16,7 @@ import {
   fetchReviews
 } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
-import { Container, Button, SectionHeading, ReviewsSection } from '@/components/ui';
+import { Container, Button, SectionHeading, ReviewsSection, CardGridSkeleton } from '@/components/ui';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import {
   DestinationCard,
@@ -40,22 +40,22 @@ export default function HomePage() {
   const [searchCategory, setSearchCategory] = useState('all');
   const [searchDuration, setSearchDuration] = useState('any');
 
-  const { data: destinations } = useAsyncData(
+  const { data: destinations, isLoading: loadingDestinations } = useAsyncData(
     fetchDestinations,
     [],
     USE_MOCK_DATA ? mockDestinations : []
   );
-  const { data: tours } = useAsyncData(
+  const { data: tours, isLoading: loadingTours } = useAsyncData(
     () => fetchTours(),
     [],
     USE_MOCK_DATA ? mockTours : []
   );
-  const { data: packages } = useAsyncData(
+  const { data: packages, isLoading: loadingPackages } = useAsyncData(
     () => fetchPackages(),
     [],
     USE_MOCK_DATA ? mockPackages : []
   );
-  const { data: cruises } = useAsyncData(
+  const { data: cruises, isLoading: loadingCruises } = useAsyncData(
     () => fetchCruises(),
     [],
     USE_MOCK_DATA ? mockCruises : []
@@ -191,11 +191,15 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className={styles.destinationsGrid}>
-            {featuredDestinations.map(dest => (
-              <DestinationCard key={dest.id} destination={dest} variant="atlas" />
-            ))}
-          </div>
+          {loadingDestinations && featuredDestinations.length === 0 ? (
+            <CardGridSkeleton count={3} columns={3} />
+          ) : (
+            <div className={styles.destinationsGrid}>
+              {featuredDestinations.map(dest => (
+                <DestinationCard key={dest.id} destination={dest} variant="atlas" />
+              ))}
+            </div>
+          )}
         </Container>
       </section>
 
@@ -212,11 +216,15 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className={styles.toursGrid}>
-            {featuredTours.map(tour => (
-              <TourCard key={tour.id} tour={tour} />
-            ))}
-          </div>
+          {loadingTours && featuredTours.length === 0 ? (
+            <CardGridSkeleton count={4} columns={4} />
+          ) : (
+            <div className={styles.toursGrid}>
+              {featuredTours.map(tour => (
+                <TourCard key={tour.id} tour={tour} />
+              ))}
+            </div>
+          )}
         </Container>
       </section>
 
@@ -233,11 +241,15 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className={styles.packagesGrid}>
-            {featuredPackages.map(pkg => (
-              <PackageCard key={pkg.id} pkg={pkg} />
-            ))}
-          </div>
+          {loadingPackages && featuredPackages.length === 0 ? (
+            <CardGridSkeleton count={3} columns={3} />
+          ) : (
+            <div className={styles.packagesGrid}>
+              {featuredPackages.map(pkg => (
+                <PackageCard key={pkg.id} pkg={pkg} />
+              ))}
+            </div>
+          )}
         </Container>
       </section>
 
@@ -254,11 +266,15 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className={styles.cruisesGrid}>
-            {featuredCruises.map(cruise => (
-              <CruiseCard key={cruise.id} cruise={cruise} />
-            ))}
-          </div>
+          {loadingCruises && featuredCruises.length === 0 ? (
+            <CardGridSkeleton count={3} columns={3} />
+          ) : (
+            <div className={styles.cruisesGrid}>
+              {featuredCruises.map(cruise => (
+                <CruiseCard key={cruise.id} cruise={cruise} />
+              ))}
+            </div>
+          )}
         </Container>
       </section>
 

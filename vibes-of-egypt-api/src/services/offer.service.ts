@@ -4,32 +4,58 @@ import { AppError } from '../types/api';
 import type { SpecialOfferDto } from '../types/catalog';
 import type { SpecialOfferRow } from '../types/database';
 
+const OFFERS_CACHE_TTL_MS = 30_000;
+let cachedOffers: { data: SpecialOfferDto[]; expiresAt: number } | null = null;
+let inFlightOffers: Promise<SpecialOfferDto[]> | null = null;
+
+export function invalidateActiveOffersCache(): void {
+  cachedOffers = null;
+  inFlightOffers = null;
+}
+
 export async function listActiveSpecialOffers(): Promise<SpecialOfferDto[]> {
-  const supabase = getSupabaseClient();
   const nowMs = Date.now();
-
-  const { data, error } = await supabase
-    .from('special_offers')
-    .select('*')
-    .eq('is_active', true)
-    .order('sort_order', { ascending: true })
-    .order('created_at', { ascending: false });
-
-  if (error) {
-    throw new AppError(`Failed to fetch special offers: ${error.message}`, 500, 'DATABASE_ERROR');
+  if (cachedOffers && cachedOffers.expiresAt > nowMs) {
+    return cachedOffers.data;
   }
 
-  const activeRows = ((data ?? []) as SpecialOfferRow[]).filter((offer) => {
-    if (offer.starts_at && new Date(offer.starts_at).getTime() > nowMs) {
-      return false;
-    }
-    if (offer.ends_at && new Date(offer.ends_at).getTime() <= nowMs) {
-      return false;
-    }
-    return true;
-  });
+  if (inFlightOffers) {
+    return inFlightOffers;
+  }
 
-  return activeRows.map(mapSpecialOffer);
+  const supabase = getSupabaseClient();
+  inFlightOffers = (async () => {
+    const { data, error } = await supabase
+      .from('special_offers')
+      .select('*')
+      .eq('is_active', true)
+      .order('sort_order', { ascending: true })
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      throw new AppError(`Failed to fetch special offers: ${error.message}`, 500, 'DATABASE_ERROR');
+    }
+
+    const activeRows = ((data ?? []) as SpecialOfferRow[]).filter((offer) => {
+      if (offer.starts_at && new Date(offer.starts_at).getTime() > nowMs) {
+        return false;
+      }
+      if (offer.ends_at && new Date(offer.ends_at).getTime() <= nowMs) {
+        return false;
+      }
+      return true;
+    });
+
+    const mapped = activeRows.map(mapSpecialOffer);
+    cachedOffers = { data: mapped, expiresAt: Date.now() + OFFERS_CACHE_TTL_MS };
+    return mapped;
+  })();
+
+  try {
+    return await inFlightOffers;
+  } finally {
+    inFlightOffers = null;
+  }
 }
 
 export async function getActiveOffersMap(): Promise<Map<string, SpecialOfferDto>> {

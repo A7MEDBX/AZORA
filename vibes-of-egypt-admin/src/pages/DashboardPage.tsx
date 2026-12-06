@@ -195,9 +195,29 @@ export const DashboardPage: React.FC = () => {
       {error && <div className="alert alert-danger">{error}</div>}
 
       {isLoading ? (
-        <div className="card">
-          <div className="card-body" style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '3rem' }}>
-            Loading dashboard KPIs...
+        <div aria-busy="true" aria-label="Loading dashboard analytics">
+          <div className="kpi-grid">
+            {Array.from({ length: 4 }).map((_, idx) => (
+              <div key={idx} className="skeleton-kpi-card">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div className="skeleton-bar" style={{ width: 38, height: 38, borderRadius: 10 }} />
+                  <div className="skeleton-bar" style={{ width: 64, height: 22, borderRadius: 999 }} />
+                </div>
+                <div className="skeleton-bar" style={{ width: '55%', height: 12 }} />
+                <div className="skeleton-bar" style={{ width: '35%', height: 30 }} />
+                <div className="skeleton-bar" style={{ width: '75%', height: 12 }} />
+              </div>
+            ))}
+          </div>
+          <div className="charts-grid">
+            <div className="chart-card">
+              <div className="skeleton-bar" style={{ width: '40%', height: 18, marginBottom: 10 }} />
+              <div className="skeleton-bar" style={{ width: '100%', height: 240 }} />
+            </div>
+            <div className="chart-card">
+              <div className="skeleton-bar" style={{ width: '45%', height: 18, marginBottom: 10 }} />
+              <div className="skeleton-bar" style={{ width: '100%', height: 240 }} />
+            </div>
           </div>
         </div>
       ) : stats ? (

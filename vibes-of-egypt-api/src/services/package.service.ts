@@ -71,15 +71,17 @@ export async function listPackages(filters: PackagesQuery): Promise<PackageDto[]
     query = query.eq('is_featured', filters.featured);
   }
 
-  const { data, error } = await query
-    .order('sort_order', { ascending: true })
-    .order('created_at', { ascending: false });
+  const [{ data, error }, offersMap] = await Promise.all([
+    query
+      .order('sort_order', { ascending: true })
+      .order('created_at', { ascending: false }),
+    getActiveOffersMap(),
+  ]);
 
   if (error) {
     throw new AppError(`Failed to fetch packages: ${error.message}`, 500, 'DATABASE_ERROR');
   }
 
-  const offersMap = await getActiveOffersMap();
   return ((data ?? []) as PackageRow[]).map((row) =>
     applyActiveOffer(mapPackage(row), 'package', offersMap)
   );
@@ -88,12 +90,15 @@ export async function listPackages(filters: PackagesQuery): Promise<PackageDto[]
 export async function getPackageBySlug(slug: string): Promise<PackageDto> {
   const supabase = getSupabaseClient();
 
-  const { data, error } = await supabase
-    .from('packages')
-    .select(PACKAGE_DETAIL_SELECT)
-    .eq('slug', slug)
-    .eq('is_published', true)
-    .maybeSingle();
+  const [{ data, error }, offersMap] = await Promise.all([
+    supabase
+      .from('packages')
+      .select(PACKAGE_DETAIL_SELECT)
+      .eq('slug', slug)
+      .eq('is_published', true)
+      .maybeSingle(),
+    getActiveOffersMap(),
+  ]);
 
   if (error) {
     throw new AppError(`Failed to fetch package: ${error.message}`, 500, 'DATABASE_ERROR');
@@ -103,6 +108,5 @@ export async function getPackageBySlug(slug: string): Promise<PackageDto> {
     throw new AppError(`Package "${slug}" not found`, 404, 'NOT_FOUND');
   }
 
-  const offersMap = await getActiveOffersMap();
   return applyActiveOffer(mapPackage(data as PackageRow), 'package', offersMap);
 }

@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect, useDeferredValue } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowRight,
@@ -27,7 +27,7 @@ import {
   fetchExperiences,
 } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
-import { Container, EmptyState } from '@/components/ui';
+import { Container, EmptyState, HorizontalCardSkeleton } from '@/components/ui';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import styles from './Filter.module.css';
 
@@ -279,6 +279,7 @@ export default function FilterPage() {
   const [priceTouched, setPriceTouched] = useState(false);
   const [offersOnly, setOffersOnly] = useState(false);
   const [searchQuery, setSearchQuery] = useState(initialQuery);
+  const deferredSearchQuery = useDeferredValue(searchQuery);
   const [sortBy, setSortBy] = useState<SortOption>('recommended');
   const [pageSize, setPageSize] = useState(8);
   const [currentPage, setCurrentPage] = useState(1);
@@ -331,7 +332,7 @@ export default function FilterPage() {
   );
 
   const filteredItems = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = deferredSearchQuery.trim().toLowerCase();
 
     const matched = allItems.filter((item) => {
       if (selectedKinds.length > 0 && !selectedKinds.includes(item.kind)) {
@@ -406,7 +407,7 @@ export default function FilterPage() {
     priceTouched,
     maxPrice,
     offersOnly,
-    searchQuery,
+    deferredSearchQuery,
     sortBy,
   ]);
 
@@ -420,7 +421,7 @@ export default function FilterPage() {
     maxPrice,
     priceTouched,
     offersOnly,
-    searchQuery,
+    deferredSearchQuery,
     sortBy,
   ]);
 
@@ -844,9 +845,7 @@ export default function FilterPage() {
               </div>
 
               {isLoading && allItems.length === 0 ? (
-                <div className={styles.resultsTopBar} style={{ justifyContent: 'center', padding: '3rem' }}>
-                  Loading Egypt journeys...
-                </div>
+                <HorizontalCardSkeleton count={4} />
               ) : paginatedItems.length > 0 ? (
                 <div className={styles.cardsList}>
                   {paginatedItems.map((item) => (

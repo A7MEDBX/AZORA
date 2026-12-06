@@ -281,7 +281,7 @@ export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({
                 </div>
 
                 <Link
-                  to={`/plan-your-trip?package=${encodeURIComponent(packageData.slug || packageData.id)}`}
+                  to={`/plan-your-trip?type=package&slug=${encodeURIComponent(packageData.slug || packageData.id)}`}
                   className={styles.quoteBtn}
                 >
                   Request Bespoke Quotation

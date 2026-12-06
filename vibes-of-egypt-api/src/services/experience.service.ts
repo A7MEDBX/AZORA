@@ -47,15 +47,17 @@ export async function listExperiences(filters: ExperiencesQuery): Promise<Experi
     query = query.eq('is_featured', filters.featured);
   }
 
-  const { data, error } = await query
-    .order('sort_order', { ascending: true })
-    .order('created_at', { ascending: false });
+  const [{ data, error }, offersMap] = await Promise.all([
+    query
+      .order('sort_order', { ascending: true })
+      .order('created_at', { ascending: false }),
+    getActiveOffersMap(),
+  ]);
 
   if (error) {
     throw new AppError(`Failed to fetch experiences: ${error.message}`, 500, 'DATABASE_ERROR');
   }
 
-  const offersMap = await getActiveOffersMap();
   return ((data ?? []) as ExperienceRow[]).map((row) =>
     applyActiveOffer(mapExperience(row), 'experience', offersMap)
   );
@@ -64,12 +66,15 @@ export async function listExperiences(filters: ExperiencesQuery): Promise<Experi
 export async function getExperienceBySlug(slug: string): Promise<ExperienceDto> {
   const supabase = getSupabaseClient();
 
-  const { data, error } = await supabase
-    .from('experiences')
-    .select('*, destination:destinations(id, slug, name, category, image_url)')
-    .eq('slug', slug)
-    .eq('is_published', true)
-    .maybeSingle();
+  const [{ data, error }, offersMap] = await Promise.all([
+    supabase
+      .from('experiences')
+      .select('*, destination:destinations(id, slug, name, category, image_url)')
+      .eq('slug', slug)
+      .eq('is_published', true)
+      .maybeSingle(),
+    getActiveOffersMap(),
+  ]);
 
   if (error) {
     throw new AppError(`Failed to fetch experience: ${error.message}`, 500, 'DATABASE_ERROR');
@@ -79,6 +84,5 @@ export async function getExperienceBySlug(slug: string): Promise<ExperienceDto> 
     throw new AppError(`Experience "${slug}" not found`, 404, 'NOT_FOUND');
   }
 
-  const offersMap = await getActiveOffersMap();
   return applyActiveOffer(mapExperience(data as ExperienceRow), 'experience', offersMap);
 }

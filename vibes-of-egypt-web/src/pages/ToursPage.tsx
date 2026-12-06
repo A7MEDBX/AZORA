@@ -3,13 +3,13 @@ import { USE_MOCK_DATA } from '@/api/client';
 import { tours as mockTours } from '@/lib/catalog';
 import { fetchTours } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
-import { Container, PageBanner, EmptyState } from '@/components/ui';
+import { Container, PageBanner, EmptyState, CardGridSkeleton } from '@/components/ui';
 import { TourCard } from '@/components/cards';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import styles from './Tours.module.css';
 
 export default function ToursPage() {
-  const { data: tours } = useAsyncData(
+  const { data: tours, isLoading } = useAsyncData(
     () => fetchTours(),
     [],
     USE_MOCK_DATA ? mockTours : []
@@ -33,7 +33,9 @@ export default function ToursPage() {
 
       <section className={styles.catalogSection}>
         <Container size="standard">
-          {list.length > 0 ? (
+          {isLoading && list.length === 0 ? (
+            <CardGridSkeleton count={6} columns={3} />
+          ) : list.length > 0 ? (
             <div className={styles.toursGrid}>
               {list.map(tour => (
                 <TourCard key={tour.id} tour={tour} />

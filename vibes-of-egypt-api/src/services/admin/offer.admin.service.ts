@@ -1,4 +1,5 @@
 import { getSupabaseClient } from '../../config/supabase';
+import { invalidateActiveOffersCache } from '../offer.service';
 import { mapSpecialOffer } from '../../mappers/offer.mapper';
 import { AppError } from '../../types/api';
 import type { SpecialOfferDto } from '../../types/catalog';
@@ -95,6 +96,7 @@ export async function createAdminOffer(input: CreateOfferInput): Promise<AdminOf
     throwDbError(error ?? { message: 'Insert failed' }, 'Failed to create special offer');
   }
 
+  invalidateActiveOffersCache();
   return toAdminDto(data as SpecialOfferRow);
 }
 
@@ -154,6 +156,7 @@ export async function updateAdminOffer(
   if (error) throwDbError(error, 'Failed to update special offer');
   if (!data) throw new AppError(`Special offer "${id}" not found`, 404, 'NOT_FOUND');
 
+  invalidateActiveOffersCache();
   return toAdminDto(data as SpecialOfferRow);
 }
 

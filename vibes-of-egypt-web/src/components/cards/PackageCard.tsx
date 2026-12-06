@@ -30,6 +30,7 @@ export const PackageCard: React.FC<PackageCardProps> = ({
           alt={pkg.title}
           className={styles.cardImg}
           loading="lazy"
+          decoding="async"
         />
         {pkg.badge && <span className={styles.badge}>{pkg.badge}</span>}
         {pkg.discount && <span className={styles.discountBadge}>{pkg.discount}</span>}

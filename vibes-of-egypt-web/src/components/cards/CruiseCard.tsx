@@ -33,6 +33,7 @@ export const CruiseCard: React.FC<CruiseCardProps> = ({
           alt={cruise.title}
           className={styles.cardImg}
           loading="lazy"
+          decoding="async"
         />
         <span className={styles.badge}>{vesselType}</span>
         {cruise.discount && <span className={styles.discountBadge}>{cruise.discount}</span>}

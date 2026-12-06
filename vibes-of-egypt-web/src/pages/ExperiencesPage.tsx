@@ -3,13 +3,13 @@ import { USE_MOCK_DATA } from '@/api/client';
 import { experiences as mockExperiences } from '@/lib/catalog';
 import { fetchExperiences } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
-import { Container, PageBanner, EmptyState } from '@/components/ui';
+import { Container, PageBanner, EmptyState, CardGridSkeleton } from '@/components/ui';
 import { ExperienceCard } from '@/components/cards';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import styles from './Experiences.module.css';
 
 export default function ExperiencesPage() {
-  const { data: experiences } = useAsyncData(
+  const { data: experiences, isLoading } = useAsyncData(
     () => fetchExperiences(),
     [],
     USE_MOCK_DATA ? mockExperiences : []
@@ -33,7 +33,9 @@ export default function ExperiencesPage() {
 
       <section className={styles.catalogSection}>
         <Container size="standard">
-          {list.length > 0 ? (
+          {isLoading && list.length === 0 ? (
+            <CardGridSkeleton count={6} columns={3} />
+          ) : list.length > 0 ? (
             <div className={styles.experiencesGrid}>
               {list.map(exp => (
                 <ExperienceCard key={exp.id} experience={exp} />

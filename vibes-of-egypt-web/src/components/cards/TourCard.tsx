@@ -30,6 +30,7 @@ export const TourCard: React.FC<TourCardProps> = ({
           alt={tour.title}
           className={styles.cardImg}
           loading="lazy"
+          decoding="async"
         />
         {tour.badge && <span className={styles.badge}>{tour.badge}</span>}
         {tour.discount && <span className={styles.discountBadge}>{tour.discount}</span>}
