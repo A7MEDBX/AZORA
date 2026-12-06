@@ -1,5 +1,6 @@
 import { getSupabaseClient } from '../config/supabase';
 import { mapPackage } from '../mappers/package.mapper';
+import { applyActiveOffer, getActiveOffersMap } from './offer.service';
 import { AppError } from '../types/api';
 import type { PackageDto } from '../types/catalog';
 import type { PackageRow } from '../types/database';
@@ -42,6 +43,7 @@ const PACKAGE_DETAIL_SELECT = `
     description,
     meals,
     accommodation,
+    image_url,
     created_at,
     destination:destinations (
       id,
@@ -77,7 +79,10 @@ export async function listPackages(filters: PackagesQuery): Promise<PackageDto[]
     throw new AppError(`Failed to fetch packages: ${error.message}`, 500, 'DATABASE_ERROR');
   }
 
-  return ((data ?? []) as PackageRow[]).map(mapPackage);
+  const offersMap = await getActiveOffersMap();
+  return ((data ?? []) as PackageRow[]).map((row) =>
+    applyActiveOffer(mapPackage(row), 'package', offersMap)
+  );
 }
 
 export async function getPackageBySlug(slug: string): Promise<PackageDto> {
@@ -98,5 +103,6 @@ export async function getPackageBySlug(slug: string): Promise<PackageDto> {
     throw new AppError(`Package "${slug}" not found`, 404, 'NOT_FOUND');
   }
 
-  return mapPackage(data as PackageRow);
+  const offersMap = await getActiveOffersMap();
+  return applyActiveOffer(mapPackage(data as PackageRow), 'package', offersMap);
 }

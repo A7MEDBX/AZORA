@@ -29,6 +29,7 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
           loading="lazy"
         />
         {experience.badge && <span className={styles.badge}>{experience.badge}</span>}
+        {experience.discount && <span className={styles.discountBadge}>{experience.discount}</span>}
         <span className={styles.tagTopRight}>⏱️ {duration}</span>
       </div>
 
@@ -60,6 +61,9 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
           <div className={styles.priceGroup}>
             <span className={styles.priceFrom}>From</span>
             <div>
+              {experience.originalPrice && experience.originalPrice > experience.price && (
+                <span className={styles.originalPrice}>${experience.originalPrice}</span>
+              )}
               <span className={styles.priceVal}>${experience.price}</span>
               <span className={styles.pricePer}> / person</span>
             </div>

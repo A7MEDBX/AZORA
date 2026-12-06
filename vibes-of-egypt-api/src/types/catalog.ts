@@ -37,6 +37,8 @@ export interface DestinationDto {
 
 export interface DestinationDetailDto extends DestinationDto {
   tours: TourDto[];
+  packages?: PackageDto[];
+  experiences?: ExperienceDto[];
 }
 
 export interface TourItineraryDayDto {
@@ -60,11 +62,15 @@ export interface TourDto {
   destination?: DestinationSummaryDto;
   duration: string;
   price: number;
+  originalPrice?: number;
+  discount?: string;
+  offerSlug?: string;
   rating: number;
   reviewsCount: number;
   badge?: string;
   image: string;
   images: string[];
+  gallery?: string[];
   overview?: string;
   description: string;
   highlights: string[];
@@ -82,6 +88,7 @@ export interface PackageItineraryDayDto {
   desc: string;
   meals?: string;
   accommodation?: string;
+  image?: string;
   destination?: DestinationSummaryDto;
 }
 
@@ -94,11 +101,15 @@ export interface PackageDto {
   durationNights: number;
   category: string;
   price: number;
+  originalPrice?: number;
+  discount?: string;
+  offerSlug?: string;
   rating: number;
   reviewsCount: number;
   badge?: string;
   image: string;
   images: string[];
+  gallery?: string[];
   route: string;
   hotels: string;
   destinationsCovered: string[];
@@ -145,11 +156,15 @@ export interface CruiseDto {
   duration: string;
   durationNights: number;
   price: number;
+  originalPrice?: number;
+  discount?: string;
+  offerSlug?: string;
   rating: number;
   reviewsCount: number;
   badge?: string;
   image: string;
   images: string[];
+  gallery?: string[];
   lead?: string;
   description: string;
   highlights: string[];
@@ -177,6 +192,9 @@ export interface ExperienceDto {
   destination?: DestinationSummaryDto;
   duration: string;
   price: number;
+  originalPrice?: number;
+  discount?: string;
+  offerSlug?: string;
   rating: number;
   reviewsCount: number;
   image: string;

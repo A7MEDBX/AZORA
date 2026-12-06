@@ -43,6 +43,8 @@ export const journalQuerySchema = z.object({
 export const reviewsQuerySchema = z.object({
   targetType: z.enum(['tour', 'package', 'cruise', 'experience', 'general']).optional(),
   targetId: z.string().trim().min(1).max(150).optional(),
+  featured: booleanQueryParam,
+  limit: z.coerce.number().int().min(1).max(50).optional(),
 });
 
 export type SlugParams = z.infer<typeof slugParamSchema>;

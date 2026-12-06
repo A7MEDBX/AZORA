@@ -21,6 +21,7 @@ export function mapCruise(row: CruiseRow): CruiseDto {
     ...(row.badge ? { badge: row.badge } : {}),
     image: row.image_url,
     images: Array.isArray(row.gallery) ? row.gallery : [],
+    gallery: Array.isArray(row.gallery) ? row.gallery : [],
     ...(row.lead ? { lead: row.lead } : {}),
     description: row.description,
     highlights: Array.isArray(row.highlights) ? row.highlights : [],

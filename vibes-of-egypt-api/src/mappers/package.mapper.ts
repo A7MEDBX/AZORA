@@ -2,13 +2,17 @@ import type { DestinationSummaryDto, PackageDto, PackageItineraryDayDto } from '
 import type { PackageRow } from '../types/database';
 import { mapDestinationSummary, unwrapRelation } from './destination.mapper';
 
-export function mapPackage(row: PackageRow): PackageDto {
+export function mapPackage(
+  row: PackageRow,
+  options?: { includeUnpublishedDestinations?: boolean }
+): PackageDto {
   const joinedDestinations = Array.isArray(row.package_destinations)
     ? [...row.package_destinations]
         .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
         .map((link) => unwrapRelation(link.destination))
         .filter((dest): dest is NonNullable<typeof dest> => {
           if (!dest) return false;
+          if (options?.includeUnpublishedDestinations) return true;
           return dest.is_published !== false;
         })
     : [];
@@ -34,6 +38,7 @@ export function mapPackage(row: PackageRow): PackageDto {
             desc: day.description,
             ...(day.meals ? { meals: day.meals } : {}),
             ...(day.accommodation ? { accommodation: day.accommodation } : {}),
+            ...(day.image_url ? { image: day.image_url } : {}),
             ...(dayDestination ? { destination: dayDestination } : {}),
           };
         })
@@ -53,6 +58,7 @@ export function mapPackage(row: PackageRow): PackageDto {
     ...(row.badge ? { badge: row.badge } : {}),
     image: row.image_url,
     images: Array.isArray(row.gallery) ? row.gallery : [],
+    gallery: Array.isArray(row.gallery) ? row.gallery : [],
     route: row.route,
     hotels: row.hotels ?? '',
     destinationsCovered: destinationNames,

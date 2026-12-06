@@ -4,11 +4,10 @@
         {
             "label": "Start Vibes of Egypt Localhost",
             "type": "shell",
-            "command": "cmd.exe",
-            "args": [
-                "/c",
-                "cd /d d:\\vibes_of_egypt2222222222222\\vibes-of-egypt-web && .\\node_modules\\.bin\\vite.cmd --host 127.0.0.1 --port 3000"
-            ],
+            "command": "npm run dev",
+            "options": {
+                "cwd": "${workspaceFolder}/vibes-of-egypt-web"
+            },
             "isBackground": true,
             "problemMatcher": {
                 "owner": "custom",
@@ -17,8 +16,8 @@
                 },
                 "background": {
                     "activeOnStart": true,
-                    "beginsPattern": ".*VITE.*",
-                    "endsPattern": ".*Local:.*http://127.0.0.1:3000/.*"
+                    "beginsPattern": ".*(VITE|vite).*",
+                    "endsPattern": ".*(ready in|Local:).*"
                 }
             }
         }

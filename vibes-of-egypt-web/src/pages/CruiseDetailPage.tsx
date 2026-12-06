@@ -2,7 +2,7 @@ import React from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { USE_MOCK_DATA } from '@/api/client';
 import { getCruiseBySlug, getCruisesByType } from '@/lib/catalog';
-import { fetchCruiseBySlug, fetchCruises } from '@/services/catalogService';
+import { fetchCruiseBySlug, fetchCruises, fetchReviews } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { CruiseDetailTemplate } from '@/templates';
 
@@ -18,6 +18,11 @@ export default function CruiseDetailPage() {
     () => (cruise ? fetchCruises({ type: cruise.cruiseType }) : Promise.resolve([])),
     [cruise?.cruiseType],
     USE_MOCK_DATA && cruise ? getCruisesByType(cruise.cruiseType) : []
+  );
+  const { data: reviews } = useAsyncData(
+    () => (slug ? fetchReviews({ targetType: 'cruise', targetId: slug }) : Promise.resolve([])),
+    [slug],
+    []
   );
 
   if (!cruise && !isLoading) {
@@ -50,5 +55,5 @@ export default function CruiseDetailPage() {
 
   const relatedCruises = relatedList.filter(c => c.id !== cruise.id);
 
-  return <CruiseDetailTemplate cruise={cruise} relatedCruises={relatedCruises} />;
+  return <CruiseDetailTemplate cruise={cruise} relatedCruises={relatedCruises} reviews={reviews} />;
 }

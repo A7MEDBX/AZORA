@@ -9,6 +9,14 @@ export interface PracticalInfo {
   localTips?: string[];
 }
 
+export interface DestinationSummary {
+  id: string;
+  slug: string;
+  name: string;
+  category?: string;
+  image?: string;
+}
+
 export interface Destination {
   id: string;
   slug: string;
@@ -27,6 +35,9 @@ export interface Destination {
   bestTimeToVisit: string;
   practicalInfo?: PracticalInfo;
   featured?: boolean;
+  tours?: Tour[];
+  packages?: PackageTour[];
+  experiences?: Experience[];
 }
 
 export interface TourItineraryDay {
@@ -46,13 +57,18 @@ export interface Tour {
   city?: string;
   destinationSlug?: string;
   destinationName?: string;
+  destination?: DestinationSummary;
   duration: string;
   price: number;
+  originalPrice?: number;
+  discount?: string;
+  offerSlug?: string;
   rating: number;
   reviewsCount?: number;
   badge?: string;
   image: string;
   images?: string[];
+  gallery?: string[];
   overview?: string;
   description: string;
   highlights: string[];
@@ -70,6 +86,8 @@ export interface PackageItineraryDay {
   desc: string;
   meals?: string;
   accommodation?: string;
+  image?: string;
+  destination?: DestinationSummary;
 }
 
 export interface PackageTour {
@@ -81,15 +99,20 @@ export interface PackageTour {
   durationNights: number;
   category: string;
   price: number;
+  originalPrice?: number;
+  discount?: string;
+  offerSlug?: string;
   rating: number;
   reviewsCount?: number;
   badge?: string;
   image: string;
   images?: string[];
+  gallery?: string[];
   route: string;
   hotels: string;
   destinationsCovered: string[];
   destinations?: string[];
+  destinationDetails?: DestinationSummary[];
   overview?: string;
   description: string;
   highlights: string[];
@@ -133,11 +156,15 @@ export interface Cruise {
   duration: string;
   durationNights: number;
   price: number;
+  originalPrice?: number;
+  discount?: string;
+  offerSlug?: string;
   rating: number;
   reviewsCount?: number;
   badge?: string;
   image: string;
   images?: string[];
+  gallery?: string[];
   lead?: string;
   description: string;
   highlights: string[];
@@ -161,8 +188,13 @@ export interface Experience {
   title: string;
   location: string;
   category: string;
+  destinationId?: string;
+  destination?: DestinationSummary;
   duration: string;
   price: number;
+  originalPrice?: number;
+  discount?: string;
+  offerSlug?: string;
   rating?: number;
   reviewsCount?: number;
   image: string;
@@ -212,7 +244,7 @@ export interface SpecialOffer {
   category: string;
   badge: string;
   slug: string;
-  targetType: 'tour' | 'package' | 'cruise';
+  targetType: 'tour' | 'package' | 'cruise' | 'experience';
 }
 
 export interface TeamMember {
@@ -233,6 +265,9 @@ export interface Review {
   text: string;
   tourOrCruiseName: string;
   avatar?: string;
+  targetType?: string;
+  targetId?: string;
+  featured?: boolean;
 }
 
 export interface TripInquiryPayload {

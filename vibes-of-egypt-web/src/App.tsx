@@ -21,6 +21,8 @@ import ExperienceDetailPage from '@/pages/ExperienceDetailPage';
 import AboutPage from '@/pages/AboutPage';
 import JournalPage from '@/pages/JournalPage';
 import JournalDetailPage from '@/pages/JournalDetailPage';
+import TravelTipsPage from '@/pages/TravelTipsPage';
+import FilterPage from '@/pages/FilterPage';
 import PlanYourTripPage from '@/pages/PlanYourTripPage';
 import ContactPage from '@/pages/ContactPage';
 import FaqPage from '@/pages/FaqPage';
@@ -53,6 +55,8 @@ export default function App() {
             <Route path="/about" element={<AboutPage />} />
             <Route path="/journal" element={<JournalPage />} />
             <Route path="/journal/:slug" element={<JournalDetailPage />} />
+            <Route path="/travel-tips" element={<TravelTipsPage />} />
+            <Route path="/filter" element={<FilterPage />} />
             <Route path="/plan-your-trip" element={<PlanYourTripPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/faq" element={<FaqPage />} />

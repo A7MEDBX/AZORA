@@ -9,3 +9,5 @@ export * from './Modal';
 export * from './FormField';
 export * from './ImageGallery';
 export * from './EmptyState';
+export * from './ReviewsSection';
+export * from './LinkedDestinationsSection';

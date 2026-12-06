@@ -116,7 +116,7 @@ export async function searchCatalog(params: SearchQuery): Promise<SearchResultsR
           if (error) {
             throw new AppError(`Search packages failed: ${error.message}`, 500, 'DATABASE_ERROR');
           }
-          return ((data ?? []) as PackageRow[]).map(mapPackage);
+          return ((data ?? []) as PackageRow[]).map((row) => mapPackage(row));
         })()
       : Promise.resolve<PackageDto[]>([]),
 

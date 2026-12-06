@@ -1,11 +1,20 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Container, Breadcrumbs, ImageGallery } from '@/components/ui';
+import {
+  Container,
+  Breadcrumbs,
+  ImageGallery,
+  LinkedDestinationsSection,
+  ReviewsSection,
+} from '@/components/ui';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import type { TourDetailTemplateProps } from './types';
 import styles from './TourDetailTemplate.module.css';
 
-export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({ tour }) => {
+export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({
+  tour,
+  reviews = [],
+}) => {
   const desc = tour.description || tour.overview || tour.subheadline || '';
 
   usePageMeta({
@@ -22,9 +31,15 @@ export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({ tour }) 
   const exclusionsList = tour.excluded || [];
   const highlightsList = tour.highlights || [];
   const itineraryList = tour.itinerary || [];
-  const gallery = Array.isArray(tour.images) && tour.images.length > 0
-    ? tour.images
-    : [tour.image];
+  const gallery = Array.from(
+    new Set(
+      [
+        ...(Array.isArray(tour.images) ? tour.images : []),
+        ...(Array.isArray(tour.gallery) ? tour.gallery : []),
+        tour.image,
+      ].filter((url): url is string => Boolean(url && url.trim()))
+    )
+  );
 
   const reservationUrl = `/plan-your-trip?tour=${encodeURIComponent(tour.slug || tour.id)}${
     preferredDate ? `&date=${encodeURIComponent(preferredDate)}` : ''
@@ -50,6 +65,22 @@ export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({ tour }) 
           <div className={styles.metaBadges}>
             <span className={styles.categoryBadge}>{tour.category}</span>
             {tour.badge && <span className={styles.featuredBadge}>{tour.badge}</span>}
+            {tour.discount && (
+              <span
+                style={{
+                  background: 'linear-gradient(135deg, #b91c1c, #dc2626)',
+                  color: '#fff',
+                  padding: '0.35rem 0.85rem',
+                  borderRadius: '9999px',
+                  fontSize: '0.78rem',
+                  fontWeight: 800,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.06em',
+                }}
+              >
+                {tour.discount}
+              </span>
+            )}
             <span className={styles.ratingBadge}>
               ⭐ {tour.rating} ({tour.reviewsCount || 640} reviews)
             </span>
@@ -89,6 +120,12 @@ export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({ tour }) 
                     </div>
                   </>
                 )}
+
+                {/* Linked Destination */}
+                <LinkedDestinationsSection
+                  destinations={tour.destination ? [tour.destination] : undefined}
+                  title="Featured Destination"
+                />
 
                 {/* Visual Gallery */}
                 {gallery.length > 0 && (
@@ -145,6 +182,13 @@ export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({ tour }) 
                     </div>
                   </>
                 )}
+
+                {/* Reviews */}
+                <ReviewsSection
+                  reviews={reviews}
+                  title="Traveler Reviews for This Tour"
+                  compact
+                />
               </div>
             </div>
 
@@ -154,8 +198,39 @@ export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({ tour }) 
                 <div className={styles.priceRow}>
                   <div>
                     <span className={styles.priceFrom}>From</span>
-                    <span className={styles.priceVal}>${tour.price}</span>
-                    <span className={styles.pricePer}> / person</span>
+                    {tour.discount && (
+                      <span
+                        style={{
+                          display: 'inline-block',
+                          marginLeft: '0.45rem',
+                          padding: '0.15rem 0.55rem',
+                          borderRadius: '9999px',
+                          background: 'rgba(220, 38, 38, 0.12)',
+                          color: '#b91c1c',
+                          fontSize: '0.72rem',
+                          fontWeight: 800,
+                          textTransform: 'uppercase',
+                        }}
+                      >
+                        {tour.discount}
+                      </span>
+                    )}
+                    <div>
+                      {tour.originalPrice && tour.originalPrice > tour.price && (
+                        <span
+                          style={{
+                            textDecoration: 'line-through',
+                            color: 'var(--color-gray-400)',
+                            fontSize: '1rem',
+                            marginRight: '0.5rem',
+                          }}
+                        >
+                          ${tour.originalPrice}
+                        </span>
+                      )}
+                      <span className={styles.priceVal}>${tour.price}</span>
+                      <span className={styles.pricePer}> / person</span>
+                    </div>
                   </div>
                   <span className={styles.guaranteeTag}>Best Price Guarantee</span>
                 </div>

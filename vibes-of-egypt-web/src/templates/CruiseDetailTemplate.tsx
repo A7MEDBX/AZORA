@@ -1,11 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Container, Breadcrumbs, ImageGallery } from '@/components/ui';
+import { Container, Breadcrumbs, ImageGallery, ReviewsSection } from '@/components/ui';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import type { CruiseDetailTemplateProps } from './types';
 import styles from './CruiseDetailTemplate.module.css';
 
-export const CruiseDetailTemplate: React.FC<CruiseDetailTemplateProps> = ({ cruise }) => {
+export const CruiseDetailTemplate: React.FC<CruiseDetailTemplateProps> = ({
+  cruise,
+  reviews = [],
+}) => {
   usePageMeta({
     title: `${cruise.title} — Luxury Nile Charter`,
     description: cruise.lead || cruise.description,
@@ -15,9 +18,15 @@ export const CruiseDetailTemplate: React.FC<CruiseDetailTemplateProps> = ({ crui
   const highlightsList = cruise.highlights || [];
   const amenitiesList = cruise.amenities || [];
   const itineraryList = cruise.itinerary || [];
-  const gallery = Array.isArray(cruise.images) && cruise.images.length > 0
-    ? cruise.images
-    : [cruise.image];
+  const gallery = Array.from(
+    new Set(
+      [
+        ...(Array.isArray(cruise.images) ? cruise.images : []),
+        ...(Array.isArray(cruise.gallery) ? cruise.gallery : []),
+        cruise.image,
+      ].filter((url): url is string => Boolean(url && url.trim()))
+    )
+  );
 
   return (
     <div className={styles.pageWrap}>
@@ -38,6 +47,22 @@ export const CruiseDetailTemplate: React.FC<CruiseDetailTemplateProps> = ({ crui
 
           <div className={styles.metaBadges}>
             <span className={styles.vesselBadge}>{cruise.vesselType || cruise.cruiseType}</span>
+            {cruise.discount && (
+              <span
+                style={{
+                  background: 'linear-gradient(135deg, #b91c1c, #dc2626)',
+                  color: '#fff',
+                  padding: '0.35rem 0.85rem',
+                  borderRadius: '9999px',
+                  fontSize: '0.78rem',
+                  fontWeight: 800,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.06em',
+                }}
+              >
+                {cruise.discount}
+              </span>
+            )}
             <span className={styles.durationBadge}>
               ⛵ {cruise.duration || `${cruise.durationNights} Nights`}
             </span>
@@ -118,6 +143,13 @@ export const CruiseDetailTemplate: React.FC<CruiseDetailTemplateProps> = ({ crui
                     </div>
                   </>
                 )}
+
+                {/* Reviews */}
+                <ReviewsSection
+                  reviews={reviews}
+                  title="Traveler Reviews for This Cruise"
+                  compact
+                />
               </div>
             </div>
 
@@ -127,8 +159,39 @@ export const CruiseDetailTemplate: React.FC<CruiseDetailTemplateProps> = ({ crui
                 <div className={styles.priceRow}>
                   <div>
                     <span className={styles.priceFrom}>From</span>
-                    <span className={styles.priceVal}>${cruise.price}</span>
-                    <span className={styles.pricePer}> / cabin</span>
+                    {cruise.discount && (
+                      <span
+                        style={{
+                          display: 'inline-block',
+                          marginLeft: '0.45rem',
+                          padding: '0.15rem 0.55rem',
+                          borderRadius: '9999px',
+                          background: 'rgba(220, 38, 38, 0.12)',
+                          color: '#b91c1c',
+                          fontSize: '0.72rem',
+                          fontWeight: 800,
+                          textTransform: 'uppercase',
+                        }}
+                      >
+                        {cruise.discount}
+                      </span>
+                    )}
+                    <div>
+                      {cruise.originalPrice && cruise.originalPrice > cruise.price && (
+                        <span
+                          style={{
+                            textDecoration: 'line-through',
+                            color: 'var(--color-gray-400)',
+                            fontSize: '1rem',
+                            marginRight: '0.5rem',
+                          }}
+                        >
+                          ${cruise.originalPrice}
+                        </span>
+                      )}
+                      <span className={styles.priceVal}>${cruise.price}</span>
+                      <span className={styles.pricePer}> / cabin</span>
+                    </div>
                   </div>
                 </div>
 

@@ -74,6 +74,7 @@ export interface PackageItineraryDayRow {
   description: string;
   meals: string | null;
   accommodation: string | null;
+  image_url?: string | null;
   created_at: string;
   destination?: DestinationSummaryRow | DestinationSummaryRow[] | null;
 }

@@ -31,3 +31,44 @@ export async function listActiveSpecialOffers(): Promise<SpecialOfferDto[]> {
 
   return activeRows.map(mapSpecialOffer);
 }
+
+export async function getActiveOffersMap(): Promise<Map<string, SpecialOfferDto>> {
+  const offers = await listActiveSpecialOffers();
+  const map = new Map<string, SpecialOfferDto>();
+  for (const offer of offers) {
+    const key = `${offer.targetType}:${offer.slug.toLowerCase()}`;
+    const existing = map.get(key);
+    if (!existing || offer.discountedPrice < existing.discountedPrice) {
+      map.set(key, offer);
+    }
+  }
+  return map;
+}
+
+export function applyActiveOffer<T extends { slug: string; price: number }>(
+  item: T,
+  targetType: SpecialOfferDto['targetType'],
+  offersMap: Map<string, SpecialOfferDto>
+): T & { originalPrice?: number; discount?: string; offerSlug?: string } {
+  const offer = offersMap.get(`${targetType}:${item.slug.toLowerCase()}`);
+  if (!offer) return item;
+
+  const baseOriginal = Math.max(offer.originalPrice, item.price);
+  const discounted = offer.discountedPrice;
+
+  if (discounted >= baseOriginal) {
+    return item;
+  }
+
+  const computedDiscount =
+    offer.discount?.trim() ||
+    `${Math.round(((baseOriginal - discounted) / baseOriginal) * 100)}% Off`;
+
+  return {
+    ...item,
+    price: discounted,
+    originalPrice: baseOriginal,
+    discount: computedDiscount,
+    offerSlug: offer.offerSlug,
+  };
+}

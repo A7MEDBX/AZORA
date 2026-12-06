@@ -2,7 +2,7 @@ import React from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { USE_MOCK_DATA } from '@/api/client';
 import { getTourBySlug, getToursByCategory } from '@/lib/catalog';
-import { fetchTourBySlug, fetchTours } from '@/services/catalogService';
+import { fetchTourBySlug, fetchTours, fetchReviews } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { TourDetailTemplate } from '@/templates';
 
@@ -18,6 +18,11 @@ export default function TourDetailPage() {
     () => (tour ? fetchTours({ category: tour.category }) : Promise.resolve([])),
     [tour?.category],
     USE_MOCK_DATA && tour ? getToursByCategory(tour.category) : []
+  );
+  const { data: reviews } = useAsyncData(
+    () => (slug ? fetchReviews({ targetType: 'tour', targetId: slug }) : Promise.resolve([])),
+    [slug],
+    []
   );
 
   if (!tour && !isLoading) {
@@ -50,5 +55,5 @@ export default function TourDetailPage() {
 
   const relatedTours = categoryTours.filter(t => t.id !== tour.id);
 
-  return <TourDetailTemplate tour={tour} relatedTours={relatedTours} />;
+  return <TourDetailTemplate tour={tour} relatedTours={relatedTours} reviews={reviews} />;
 }

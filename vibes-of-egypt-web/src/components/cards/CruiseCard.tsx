@@ -35,6 +35,7 @@ export const CruiseCard: React.FC<CruiseCardProps> = ({
           loading="lazy"
         />
         <span className={styles.badge}>{vesselType}</span>
+        {cruise.discount && <span className={styles.discountBadge}>{cruise.discount}</span>}
         {cruise.badge && <span className={styles.tagTopRight}>{cruise.badge}</span>}
       </div>
 
@@ -66,6 +67,9 @@ export const CruiseCard: React.FC<CruiseCardProps> = ({
           <div className={styles.priceGroup}>
             <span className={styles.priceFrom}>From</span>
             <div>
+              {cruise.originalPrice && cruise.originalPrice > cruise.price && (
+                <span className={styles.originalPrice}>${cruise.originalPrice}</span>
+              )}
               <span className={styles.priceVal}>${cruise.price}</span>
               <span className={styles.pricePer}> / cabin</span>
             </div>

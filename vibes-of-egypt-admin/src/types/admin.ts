@@ -123,6 +123,7 @@ export interface AdminPackage {
     desc: string;
     meals?: string;
     accommodation?: string;
+    image?: string;
     destination?: DestinationSummary;
   }[];
   accommodation: string;

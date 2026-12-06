@@ -1,5 +1,6 @@
 import { getSupabaseClient } from '../config/supabase';
 import { mapTour } from '../mappers/tour.mapper';
+import { applyActiveOffer, getActiveOffersMap } from './offer.service';
 import { AppError } from '../types/api';
 import type { TourDto } from '../types/catalog';
 import type { TourRow } from '../types/database';
@@ -54,7 +55,10 @@ export async function listTours(filters: ToursQuery): Promise<TourDto[]> {
     throw new AppError(`Failed to fetch tours: ${error.message}`, 500, 'DATABASE_ERROR');
   }
 
-  return ((data ?? []) as TourRow[]).map(mapTour);
+  const offersMap = await getActiveOffersMap();
+  return ((data ?? []) as TourRow[]).map((row) =>
+    applyActiveOffer(mapTour(row), 'tour', offersMap)
+  );
 }
 
 export async function getTourBySlug(slug: string): Promise<TourDto> {
@@ -75,5 +79,6 @@ export async function getTourBySlug(slug: string): Promise<TourDto> {
     throw new AppError(`Tour "${slug}" not found`, 404, 'NOT_FOUND');
   }
 
-  return mapTour(data as TourRow);
+  const offersMap = await getActiveOffersMap();
+  return applyActiveOffer(mapTour(data as TourRow), 'tour', offersMap);
 }

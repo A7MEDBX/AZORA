@@ -2,7 +2,7 @@ import React from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { USE_MOCK_DATA } from '@/api/client';
 import { getPackageBySlug, getPackagesByCategory } from '@/lib/catalog';
-import { fetchPackageBySlug, fetchPackages } from '@/services/catalogService';
+import { fetchPackageBySlug, fetchPackages, fetchReviews } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { PackageDetailTemplate } from '@/templates';
 
@@ -18,6 +18,11 @@ export default function PackageDetailPage() {
     () => (pkg ? fetchPackages({ category: pkg.category }) : Promise.resolve([])),
     [pkg?.category],
     USE_MOCK_DATA && pkg ? getPackagesByCategory(pkg.category) : []
+  );
+  const { data: reviews } = useAsyncData(
+    () => (slug ? fetchReviews({ targetType: 'package', targetId: slug }) : Promise.resolve([])),
+    [slug],
+    []
   );
 
   if (!pkg && !isLoading) {
@@ -50,5 +55,5 @@ export default function PackageDetailPage() {
 
   const relatedPackages = categoryPackages.filter(p => p.id !== pkg.id);
 
-  return <PackageDetailTemplate packageData={pkg} relatedPackages={relatedPackages} />;
+  return <PackageDetailTemplate packageData={pkg} relatedPackages={relatedPackages} reviews={reviews} />;
 }

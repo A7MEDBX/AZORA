@@ -21,7 +21,20 @@ export async function listApprovedReviews(filters: ReviewsQuery): Promise<Review
     query = query.eq('entity_slug', filters.targetId);
   }
 
-  const { data, error } = await query.order('created_at', { ascending: false });
+  if (filters.featured !== undefined) {
+    query = query.eq('is_featured', filters.featured);
+  }
+
+  query = query
+    .order('is_featured', { ascending: false })
+    .order('rating', { ascending: false })
+    .order('created_at', { ascending: false });
+
+  if (filters.limit) {
+    query = query.limit(filters.limit);
+  }
+
+  const { data, error } = await query;
 
   if (error) {
     throw new AppError(`Failed to fetch reviews: ${error.message}`, 500, 'DATABASE_ERROR');

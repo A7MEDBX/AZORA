@@ -27,6 +27,7 @@ export function mapTour(row: TourRow): TourDto {
     ...(row.badge ? { badge: row.badge } : {}),
     image: row.image_url,
     images: gallery,
+    gallery,
     ...(row.overview ? { overview: row.overview } : {}),
     description: row.description,
     highlights: Array.isArray(row.highlights) ? row.highlights : [],

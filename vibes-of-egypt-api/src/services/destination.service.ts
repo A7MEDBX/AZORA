@@ -1,9 +1,12 @@
 import { getSupabaseClient } from '../config/supabase';
 import { mapDestination } from '../mappers/destination.mapper';
+import { mapExperience } from '../mappers/experience.mapper';
+import { mapPackage } from '../mappers/package.mapper';
 import { mapTour } from '../mappers/tour.mapper';
 import { AppError } from '../types/api';
 import type { DestinationDetailDto, DestinationDto } from '../types/catalog';
-import type { DestinationRow, TourRow } from '../types/database';
+import type { DestinationRow, ExperienceRow, PackageRow, TourRow } from '../types/database';
+import { applyActiveOffer, getActiveOffersMap } from './offer.service';
 
 export async function listDestinations(): Promise<DestinationDto[]> {
   const supabase = getSupabaseClient();
@@ -71,10 +74,57 @@ export async function getDestinationBySlug(slug: string): Promise<DestinationDet
     throw new AppError(`Failed to fetch destination tours: ${toursError.message}`, 500, 'DATABASE_ERROR');
   }
 
-  const tours = ((tourRows ?? []) as TourRow[]).map(mapTour);
+  const offersMap = await getActiveOffersMap();
+  const tours = ((tourRows ?? []) as TourRow[]).map((row) =>
+    applyActiveOffer(mapTour(row), 'tour', offersMap)
+  );
+
+  // Fetch linked packages via package_destinations
+  const { data: pkgLinks } = await supabase
+    .from('package_destinations')
+    .select('package_id')
+    .eq('destination_id', destination.id);
+
+  const packageIds = Array.from(
+    new Set((pkgLinks ?? []).map((r) => (r as { package_id: string }).package_id).filter(Boolean))
+  );
+
+  let packages: ReturnType<typeof mapPackage>[] = [];
+  if (packageIds.length > 0) {
+    const { data: pkgRows } = await supabase
+      .from('packages')
+      .select(`
+        *,
+        package_destinations (
+          sort_order,
+          destination:destinations (id, slug, name, category, image_url, is_published)
+        )
+      `)
+      .in('id', packageIds)
+      .eq('is_published', true)
+      .order('sort_order', { ascending: true });
+
+    packages = ((pkgRows ?? []) as PackageRow[]).map((row) =>
+      applyActiveOffer(mapPackage(row), 'package', offersMap)
+    );
+  }
+
+  // Fetch linked experiences
+  const { data: expRows } = await supabase
+    .from('experiences')
+    .select('*, destination:destinations(id, slug, name, category, image_url)')
+    .eq('destination_id', destination.id)
+    .eq('is_published', true)
+    .order('sort_order', { ascending: true });
+
+  const experiences = ((expRows ?? []) as ExperienceRow[]).map((row) =>
+    applyActiveOffer(mapExperience(row), 'experience', offersMap)
+  );
 
   return {
     ...mapDestination(destination, tours.length),
     tours,
+    packages,
+    experiences,
   };
 }

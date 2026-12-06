@@ -1,45 +1,64 @@
 :root {
-  /* Brand Palette — Dark Slate & Warm Egyptian Gold/Sand */
-  --bg-sidebar: #0f172a;
-  --bg-sidebar-hover: #1e293b;
+  color-scheme: dark;
+
+  /* Cohesive Dark Navy Blue Executive Palette */
+  --bg-page: #0b1120;
+  --bg-sidebar: #070c17;
+  --bg-sidebar-elevated: #0f172a;
+  --bg-sidebar-hover: rgba(148, 163, 184, 0.09);
   --bg-sidebar-active: rgba(201, 154, 67, 0.16);
-  --bg-page: #f8f7f4;
-  --bg-surface: #ffffff;
-  --bg-subtle: #f3f1ec;
 
-  --gold: #c99a43;
-  --gold-hover: #b38431;
-  --gold-soft: rgba(201, 154, 67, 0.14);
-  --sand: #a66c46;
+  --bg-surface: #131c31;
+  --bg-surface-elevated: #19243d;
+  --bg-subtle: #0f172a;
+  --bg-input: #0b1120;
+  --bg-hover: rgba(148, 163, 184, 0.08);
 
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
+  --gold: #d4a74f;
+  --gold-hover: #e0b865;
+  --gold-soft: rgba(212, 167, 79, 0.18);
+  --gold-border: rgba(212, 167, 79, 0.35);
+  --sand: #c08457;
+
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
   --text-sidebar: #cbd5e1;
   --text-sidebar-muted: #64748b;
 
-  --border: #e2e8f0;
-  --border-strong: #cbd5e1;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-subtle: rgba(255, 255, 255, 0.05);
+  --border-strong: rgba(255, 255, 255, 0.16);
 
-  --success-bg: #dcfce7;
-  --success-text: #166534;
-  --warning-bg: #fef3c7;
-  --warning-text: #92400e;
-  --danger-bg: #fee2e2;
-  --danger-text: #991b1b;
-  --danger: #dc2626;
-  --danger-hover: #b91c1c;
-  --info-bg: #e0f2fe;
-  --info-text: #075985;
+  /* Dark-Mode Luminous Semantic Pills */
+  --success-bg: rgba(16, 185, 129, 0.14);
+  --success-text: #34d399;
+  --success-border: rgba(52, 211, 153, 0.28);
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.08);
-  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.16);
+  --warning-bg: rgba(245, 158, 11, 0.14);
+  --warning-text: #fbbf24;
+  --warning-border: rgba(251, 191, 36, 0.28);
 
-  --sidebar-width: 260px;
+  --danger-bg: rgba(239, 68, 68, 0.14);
+  --danger-text: #f87171;
+  --danger-border: rgba(248, 113, 113, 0.3);
+  --danger: #ef4444;
+  --danger-hover: #dc2626;
+
+  --info-bg: rgba(56, 189, 248, 0.14);
+  --info-text: #38bdf8;
+  --info-border: rgba(56, 189, 248, 0.28);
+
+  /* Radii & Elevation */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-xs: 0 1px 2px rgba(2, 6, 23, 0.35);
+  --shadow-sm: 0 4px 12px rgba(2, 6, 23, 0.35), 0 1px 3px rgba(2, 6, 23, 0.25);
+  --shadow-md: 0 10px 28px rgba(2, 6, 23, 0.45), 0 4px 10px rgba(2, 6, 23, 0.3);
+  --shadow-lg: 0 20px 50px rgba(2, 6, 23, 0.65);
+
+  --sidebar-width: 264px;
   --header-height: 64px;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }

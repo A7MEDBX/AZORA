@@ -155,7 +155,7 @@ export const PackageFormPage: React.FC = () => {
               title: day.title,
               description: day.desc,
               destinationId: day.destination?.id ?? '',
-              imageUrl: '',
+              imageUrl: day.image ?? '',
               meals: day.meals ?? '',
               overnightLocation: day.accommodation ?? '',
             }))

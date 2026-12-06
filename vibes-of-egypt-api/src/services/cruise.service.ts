@@ -1,5 +1,6 @@
 import { getSupabaseClient } from '../config/supabase';
 import { mapCruise } from '../mappers/cruise.mapper';
+import { applyActiveOffer, getActiveOffersMap } from './offer.service';
 import { AppError } from '../types/api';
 import type { CruiseDto } from '../types/catalog';
 import type { CruiseRow } from '../types/database';
@@ -29,7 +30,10 @@ export async function listCruises(filters: CruisesQuery): Promise<CruiseDto[]> {
     throw new AppError(`Failed to fetch cruises: ${error.message}`, 500, 'DATABASE_ERROR');
   }
 
-  return ((data ?? []) as CruiseRow[]).map(mapCruise);
+  const offersMap = await getActiveOffersMap();
+  return ((data ?? []) as CruiseRow[]).map((row) =>
+    applyActiveOffer(mapCruise(row), 'cruise', offersMap)
+  );
 }
 
 export async function getCruiseBySlug(slug: string): Promise<CruiseDto> {
@@ -50,5 +54,6 @@ export async function getCruiseBySlug(slug: string): Promise<CruiseDto> {
     throw new AppError(`Cruise "${slug}" not found`, 404, 'NOT_FOUND');
   }
 
-  return mapCruise(data as CruiseRow);
+  const offersMap = await getActiveOffersMap();
+  return applyActiveOffer(mapCruise(data as CruiseRow), 'cruise', offersMap);
 }

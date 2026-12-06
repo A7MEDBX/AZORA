@@ -12,10 +12,11 @@ import {
   fetchDestinations,
   fetchTours,
   fetchPackages,
-  fetchCruises
+  fetchCruises,
+  fetchReviews
 } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
-import { Container, Button, SectionHeading } from '@/components/ui';
+import { Container, Button, SectionHeading, ReviewsSection } from '@/components/ui';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import {
   DestinationCard,
@@ -59,6 +60,11 @@ export default function HomePage() {
     [],
     USE_MOCK_DATA ? mockCruises : []
   );
+  const { data: topReviews } = useAsyncData(
+    () => fetchReviews({ limit: 6 }),
+    [],
+    []
+  );
 
   const featuredDestinations = (destinations || []).slice(0, 6);
   const featuredTours = (tours || []).slice(0, 4);
@@ -67,20 +73,24 @@ export default function HomePage() {
 
   const handleQuickSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    if (searchCategory === 'cruises') {
-      navigate('/nile-cruises');
-      return;
-    }
-    if (searchCategory === 'packages') {
-      navigate('/packages');
-      return;
-    }
+    const params = new URLSearchParams();
     if (searchCity !== 'all') {
-      navigate(`/search?q=${encodeURIComponent(searchCity)}`);
-      return;
+      params.set('q', searchCity);
     }
-    if (searchCategory === 'private-tours') {
-      navigate('/tours');
+    const typeMap: Record<string, string> = {
+      'private-tours': 'tour',
+      packages: 'package',
+      cruises: 'cruise',
+    };
+    if (searchCategory !== 'all' && typeMap[searchCategory]) {
+      params.set('type', typeMap[searchCategory]);
+    }
+    if (searchDuration !== 'any') {
+      params.set('duration', searchDuration);
+    }
+    const qs = params.toString();
+    if (qs) {
+      navigate(`/search?${qs}`);
       return;
     }
     navigate('/search');
@@ -109,6 +119,9 @@ export default function HomePage() {
           <div className={styles.heroCtaGroup}>
             <Button to="/plan-your-trip" variant="primary" size="lg">
               {t('btn_plan_trip', 'Plan Your Journey')}
+            </Button>
+            <Button to="/packages" variant="secondary" size="lg">
+              {t('btn_explore_packages', 'Explore Packages')}
             </Button>
             <Button to="/tours" variant="secondary" size="lg">
               {t('btn_explore_tours', 'Explore Tours')}
@@ -248,6 +261,19 @@ export default function HomePage() {
           </div>
         </Container>
       </section>
+
+      {/* Top Traveler Reviews */}
+      {topReviews && topReviews.length > 0 && (
+        <section className={styles.section}>
+          <Container size="standard">
+            <ReviewsSection
+              reviews={topReviews}
+              title="Top Traveler Reviews"
+              subtitle="Authentic reflections from guests who explored Egypt with our private Egyptologists."
+            />
+          </Container>
+        </section>
+      )}
 
       {/* Why Choose Us */}
       <section className={`${styles.section} ${styles.whySection}`}>

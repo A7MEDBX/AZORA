@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Container, Breadcrumbs, ImageGallery } from '@/components/ui';
+import { PackageCard, ExperienceCard } from '@/components/cards';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import type { DestinationDetailTemplateProps } from './types';
 import styles from './DestinationDetailTemplate.module.css';
@@ -102,8 +103,36 @@ export const DestinationDetailTemplate: React.FC<DestinationDetailTemplateProps>
                             <div className={styles.tourFooter}>
                               <div>
                                 <span className={styles.priceLabel}>From</span>
+                                {tour.originalPrice && tour.originalPrice > tour.price && (
+                                  <span
+                                    style={{
+                                      textDecoration: 'line-through',
+                                      color: 'var(--color-gray-400)',
+                                      fontSize: '0.88rem',
+                                      marginRight: '0.4rem',
+                                    }}
+                                  >
+                                    ${tour.originalPrice}
+                                  </span>
+                                )}
                                 <span className={styles.priceVal}>${tour.price}</span>
                                 <span className={styles.pricePer}> / person</span>
+                                {tour.discount && (
+                                  <span
+                                    style={{
+                                      marginLeft: '0.45rem',
+                                      padding: '0.15rem 0.5rem',
+                                      borderRadius: '9999px',
+                                      background: 'rgba(220, 38, 38, 0.12)',
+                                      color: '#b91c1c',
+                                      fontSize: '0.7rem',
+                                      fontWeight: 800,
+                                      textTransform: 'uppercase',
+                                    }}
+                                  >
+                                    {tour.discount}
+                                  </span>
+                                )}
                               </div>
                               <Link to={`/tours/${tour.slug || tour.id}`} className={styles.bookBtn}>
                                 Explore Tour
@@ -116,9 +145,34 @@ export const DestinationDetailTemplate: React.FC<DestinationDetailTemplateProps>
                   </div>
                 </div>
               )}
-            </div>
+              {/* Linked Packages */}
+              {Array.isArray(destination.packages) && destination.packages.length > 0 && (
+                <div className={styles.toursSection}>
+                  <h2 className={styles.sectionHeading}>
+                    Multi-Day Packages Including {destination.name} ({destination.packages.length})
+                  </h2>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1.5rem' }}>
+                    {destination.packages.map((pkg) => (
+                      <PackageCard key={pkg.id} pkg={pkg} />
+                    ))}
+                  </div>
+                </div>
+              )}
 
-            {/* Right Column: Destination Intelligence */}
+              {/* Linked Experiences */}
+              {Array.isArray(destination.experiences) && destination.experiences.length > 0 && (
+                <div className={styles.toursSection}>
+                  <h2 className={styles.sectionHeading}>
+                    Curated Experiences in {destination.name} ({destination.experiences.length})
+                  </h2>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1.5rem' }}>
+                    {destination.experiences.map((exp) => (
+                      <ExperienceCard key={exp.id} experience={exp} />
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
             <aside className={styles.sidebarCol}>
               <div className={styles.factsCard}>
                 <h3 className={styles.factsHeading}>Destination Intelligence</h3>

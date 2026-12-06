@@ -1,11 +1,20 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Container, Breadcrumbs, ImageGallery } from '@/components/ui';
+import {
+  Container,
+  Breadcrumbs,
+  ImageGallery,
+  LinkedDestinationsSection,
+  ReviewsSection,
+} from '@/components/ui';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import type { PackageDetailTemplateProps } from './types';
 import styles from './PackageDetailTemplate.module.css';
 
-export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({ packageData }) => {
+export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({
+  packageData,
+  reviews = [],
+}) => {
   usePageMeta({
     title: `${packageData.title} — Luxury Package`,
     description: packageData.overview || packageData.description,
@@ -16,9 +25,15 @@ export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({ pa
   const dailyItinerary = packageData.dailyItinerary || packageData.itinerary || [];
   const inclusionsList = packageData.inclusions || [];
   const exclusionsList = packageData.exclusions || [];
-  const gallery = Array.isArray(packageData.images) && packageData.images.length > 0
-    ? packageData.images
-    : [packageData.image];
+  const gallery = Array.from(
+    new Set(
+      [
+        ...(Array.isArray(packageData.images) ? packageData.images : []),
+        ...(Array.isArray(packageData.gallery) ? packageData.gallery : []),
+        packageData.image,
+      ].filter((url): url is string => Boolean(url && url.trim()))
+    )
+  );
 
   return (
     <div className={styles.pageWrap}>
@@ -42,6 +57,22 @@ export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({ pa
               ⏳ {packageData.duration || `${packageData.durationDays} Days / ${packageData.durationNights} Nights`}
             </span>
             {packageData.badge && <span className={styles.badge}>{packageData.badge}</span>}
+            {packageData.discount && (
+              <span
+                style={{
+                  background: 'linear-gradient(135deg, #b91c1c, #dc2626)',
+                  color: '#fff',
+                  padding: '0.35rem 0.85rem',
+                  borderRadius: '9999px',
+                  fontSize: '0.78rem',
+                  fontWeight: 800,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.06em',
+                }}
+              >
+                {packageData.discount}
+              </span>
+            )}
             <span className={styles.ratingBadge}>
               ⭐ {packageData.rating} ({packageData.reviewsCount || 420} verified reviews)
             </span>
@@ -76,6 +107,13 @@ export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({ pa
                   </>
                 )}
 
+                {/* Linked Destinations */}
+                <LinkedDestinationsSection
+                  destinations={packageData.destinationDetails}
+                  fallbackNames={packageData.destinationsCovered || packageData.destinations}
+                  title="Destinations Covered"
+                />
+
                 {/* Gallery */}
                 {gallery.length > 0 && (
                   <div className={styles.gallerySection}>
@@ -95,9 +133,36 @@ export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({ pa
                             <span className={styles.dayBadge}>Day {step.day || idx + 1}</span>
                             <h4 className={styles.dayTitle}>{step.title}</h4>
                           </div>
+                          {step.image && (
+                            <div style={{ margin: '0.85rem 0', borderRadius: '0.65rem', overflow: 'hidden' }}>
+                              <img
+                                src={step.image}
+                                alt={`Day ${step.day || idx + 1}: ${step.title}`}
+                                loading="lazy"
+                                style={{
+                                  width: '100%',
+                                  maxHeight: '280px',
+                                  objectFit: 'cover',
+                                  display: 'block',
+                                }}
+                              />
+                            </div>
+                          )}
                           <p className={styles.dayDesc}>{step.desc}</p>
-                          {(step.meals || step.accommodation) && (
+                          {(step.meals || step.accommodation || step.destination) && (
                             <div className={styles.dayMeta}>
+                              {step.destination && (
+                                <Link
+                                  to={`/destinations/${step.destination.slug}`}
+                                  style={{
+                                    color: 'var(--color-egyptian-gold)',
+                                    fontWeight: 600,
+                                    textDecoration: 'none',
+                                  }}
+                                >
+                                  📍 {step.destination.name}
+                                </Link>
+                              )}
                               {step.meals && <span>🍽️ Meals: {step.meals}</span>}
                               {step.accommodation && <span>🏨 Stay: {step.accommodation}</span>}
                             </div>
@@ -137,6 +202,13 @@ export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({ pa
                     </div>
                   </>
                 )}
+
+                {/* Reviews */}
+                <ReviewsSection
+                  reviews={reviews}
+                  title="Traveler Reviews for This Package"
+                  compact
+                />
               </div>
             </div>
 
@@ -146,8 +218,39 @@ export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({ pa
                 <div className={styles.priceRow}>
                   <div>
                     <span className={styles.priceFrom}>Starting from</span>
-                    <span className={styles.priceVal}>${packageData.price}</span>
-                    <span className={styles.pricePer}> / person</span>
+                    {packageData.discount && (
+                      <span
+                        style={{
+                          display: 'inline-block',
+                          marginLeft: '0.5rem',
+                          padding: '0.15rem 0.55rem',
+                          borderRadius: '9999px',
+                          background: 'rgba(220, 38, 38, 0.12)',
+                          color: '#b91c1c',
+                          fontSize: '0.72rem',
+                          fontWeight: 800,
+                          textTransform: 'uppercase',
+                        }}
+                      >
+                        {packageData.discount}
+                      </span>
+                    )}
+                    <div>
+                      {packageData.originalPrice && packageData.originalPrice > packageData.price && (
+                        <span
+                          style={{
+                            textDecoration: 'line-through',
+                            color: 'var(--color-gray-400)',
+                            fontSize: '1rem',
+                            marginRight: '0.5rem',
+                          }}
+                        >
+                          ${packageData.originalPrice}
+                        </span>
+                      )}
+                      <span className={styles.priceVal}>${packageData.price}</span>
+                      <span className={styles.pricePer}> / person</span>
+                    </div>
                   </div>
                 </div>
 

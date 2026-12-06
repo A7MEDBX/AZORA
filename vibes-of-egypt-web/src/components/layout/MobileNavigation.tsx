@@ -146,12 +146,28 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
             )}
           </div>
 
+          <Link to="/packages" className={styles.drawerLink} onClick={onClose}>
+            {t('nav_packages', 'Packages')}
+          </Link>
+
           <Link to="/nile-cruises" className={styles.drawerLink} onClick={onClose}>
             {t('nav_cruises', 'Nile Cruises')}
           </Link>
 
           <Link to="/experiences" className={styles.drawerLink} onClick={onClose}>
             {t('nav_experiences', 'Experiences')}
+          </Link>
+
+          <Link to="/filter" className={styles.drawerLink} onClick={onClose}>
+            {t('nav_filter', 'Filter')}
+          </Link>
+
+          <Link to="/special-offers" className={styles.drawerLink} onClick={onClose}>
+            {t('nav_offers', 'Special Offers')}
+          </Link>
+
+          <Link to="/travel-tips" className={styles.drawerLink} onClick={onClose}>
+            {t('nav_travel_tips', 'Travel & Tips')}
           </Link>
 
           <Link to="/about" className={styles.drawerLink} onClick={onClose}>

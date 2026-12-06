@@ -1,0 +1,136 @@
+.reviewsWrap {
+  margin-top: 2.5rem;
+}
+
+.compact {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--color-gray-200);
+}
+
+.header {
+  margin-bottom: 1.5rem;
+}
+
+.overline {
+  display: inline-block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--color-egyptian-gold);
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+}
+
+.heading {
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--color-midnight-black);
+  margin: 0;
+}
+
+.subtitle {
+  margin-top: 0.45rem;
+  font-size: 0.94rem;
+  color: var(--color-gray-600);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.25rem;
+}
+
+.card {
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-gray-200);
+  border-radius: 0.9rem;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.05);
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.stars {
+  color: var(--color-egyptian-gold);
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+}
+
+.date {
+  font-size: 0.78rem;
+  color: var(--color-gray-500);
+}
+
+.quote {
+  font-size: 0.93rem;
+  line-height: 1.65;
+  color: var(--color-gray-700);
+  margin: 0;
+  font-style: italic;
+}
+
+.authorRow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-gray-200);
+}
+
+.avatar {
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.avatarFallback {
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--color-egyptian-gold), #b08030);
+  color: var(--color-midnight-black);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.authorMeta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.authorName {
+  font-size: 0.9rem;
+  color: var(--color-midnight-black);
+  font-weight: 700;
+}
+
+.authorSub {
+  font-size: 0.78rem;
+  color: var(--color-gray-500);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

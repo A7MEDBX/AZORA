@@ -224,6 +224,8 @@ export async function fetchSpecialOffers(): Promise<SpecialOffer[]> {
 export async function fetchReviews(params?: {
   targetType?: string;
   targetId?: string;
+  featured?: boolean;
+  limit?: number;
 }): Promise<Review[]> {
   if (USE_MOCK_DATA) return getAboutData().reviews;
   const res = await apiGet<ListResponse<Review>>('/reviews', params);

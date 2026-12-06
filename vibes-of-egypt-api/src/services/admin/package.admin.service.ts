@@ -46,6 +46,7 @@ const PACKAGE_FULL_SELECT = `
     description,
     meals,
     accommodation,
+    image_url,
     created_at,
     destination:destinations (
       id,
@@ -59,7 +60,7 @@ const PACKAGE_FULL_SELECT = `
 
 function toAdminDto(row: PackageRow): AdminPackageDto {
   return {
-    ...mapPackage(row),
+    ...mapPackage(row, { includeUnpublishedDestinations: true }),
     status: row.is_published ? 'published' : 'draft',
     isPublished: row.is_published,
     displayOrder: row.sort_order,
@@ -129,6 +130,7 @@ async function syncPackageItineraryDays(
     description: day.description,
     meals: day.meals ?? null,
     accommodation: day.accommodation ?? day.overnightLocation ?? null,
+    image_url: day.imageUrl ?? null,
   }));
 
   const { error: insertError } = await supabase.from('package_itinerary_days').insert(rows);

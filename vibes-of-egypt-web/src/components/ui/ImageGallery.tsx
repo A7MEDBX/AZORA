@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Modal } from './Modal';
 import styles from './UI.module.css';
 
@@ -11,39 +11,116 @@ export interface ImageGalleryProps {
 }
 
 export const ImageGallery: React.FC<ImageGalleryProps> = ({ images, className = '', alt: defaultAlt }) => {
-  const [activeImage, setActiveImage] = useState<string | null>(null);
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
-  if (!images || images.length === 0) return null;
+  const normalizedImages = (images || [])
+    .map((img) =>
+      typeof img === 'string'
+        ? { src: img.trim(), alt: defaultAlt || 'Gallery photo' }
+        : { ...img, src: img.src.trim() }
+    )
+    .filter((img) => Boolean(img.src));
 
-  const normalizedImages = images.map((img) =>
-    typeof img === 'string' ? { src: img, alt: defaultAlt || 'Gallery photo' } : img
-  );
+  useEffect(() => {
+    if (activeIndex === null) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight') {
+        setActiveIndex((prev) => (prev === null ? null : (prev + 1) % normalizedImages.length));
+      } else if (e.key === 'ArrowLeft') {
+        setActiveIndex((prev) =>
+          prev === null ? null : (prev - 1 + normalizedImages.length) % normalizedImages.length
+        );
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [activeIndex, normalizedImages.length]);
+
+  if (normalizedImages.length === 0) return null;
+
+  const activeImg = activeIndex !== null ? normalizedImages[activeIndex] : null;
 
   return (
     <>
       <div className={`${styles.galleryGrid} ${className}`}>
         {normalizedImages.map((img, idx) => (
           <div
-            key={idx}
+            key={`${img.src}-${idx}`}
             className={styles.galleryItem}
-            onClick={() => setActiveImage(img.src)}
+            onClick={() => setActiveIndex(idx)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setActiveIndex(idx);
+              }
+            }}
             role="button"
             tabIndex={0}
-            aria-label={`View image: ${img.alt || 'Gallery photo'}`}
+            aria-label={`View image ${idx + 1} of ${normalizedImages.length}: ${img.alt || 'Gallery photo'}`}
           >
-            <img src={img.src} alt={img.alt || defaultAlt || 'Egypt antiquity photo'} className={styles.galleryImage} />
+            <img
+              src={img.src}
+              alt={img.alt || defaultAlt || 'Egypt antiquity photo'}
+              className={styles.galleryImage}
+              loading="lazy"
+            />
           </div>
         ))}
       </div>
 
-      <Modal isOpen={!!activeImage} onClose={() => setActiveImage(null)}>
-        {activeImage && (
-          <div style={{ textAlign: 'center' }}>
+      <Modal isOpen={activeImg !== null} onClose={() => setActiveIndex(null)}>
+        {activeImg && activeIndex !== null && (
+          <div style={{ textAlign: 'center', position: 'relative' }}>
             <img
-              src={activeImage}
-              alt="Expanded preview"
-              style={{ width: '100%', maxHeight: '75vh', objectFit: 'contain', borderRadius: '0.5rem' }}
+              src={activeImg.src}
+              alt={activeImg.alt || 'Expanded preview'}
+              style={{ width: '100%', maxHeight: '72vh', objectFit: 'contain', borderRadius: '0.5rem' }}
             />
+            {normalizedImages.length > 1 && (
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  marginTop: '1rem',
+                  gap: '1rem',
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveIndex((activeIndex - 1 + normalizedImages.length) % normalizedImages.length)
+                  }
+                  style={{
+                    padding: '0.45rem 1rem',
+                    borderRadius: '9999px',
+                    border: '1px solid var(--color-gray-300)',
+                    background: 'var(--color-bg-secondary)',
+                    cursor: 'pointer',
+                    fontWeight: 600,
+                  }}
+                >
+                  ← Prev
+                </button>
+                <span style={{ fontSize: '0.85rem', color: 'var(--color-gray-600)', fontWeight: 600 }}>
+                  {activeIndex + 1} / {normalizedImages.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setActiveIndex((activeIndex + 1) % normalizedImages.length)}
+                  style={{
+                    padding: '0.45rem 1rem',
+                    borderRadius: '9999px',
+                    border: '1px solid var(--color-gray-300)',
+                    background: 'var(--color-bg-secondary)',
+                    cursor: 'pointer',
+                    fontWeight: 600,
+                  }}
+                >
+                  Next →
+                </button>
+              </div>
+            )}
           </div>
         )}
       </Modal>

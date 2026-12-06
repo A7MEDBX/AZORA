@@ -32,6 +32,7 @@ export const TourCard: React.FC<TourCardProps> = ({
           loading="lazy"
         />
         {tour.badge && <span className={styles.badge}>{tour.badge}</span>}
+        {tour.discount && <span className={styles.discountBadge}>{tour.discount}</span>}
         <span className={styles.tagTopRight}>⏱️ {tour.duration}</span>
       </div>
 
@@ -69,6 +70,9 @@ export const TourCard: React.FC<TourCardProps> = ({
           <div className={styles.priceGroup}>
             <span className={styles.priceFrom}>From</span>
             <div>
+              {tour.originalPrice && tour.originalPrice > tour.price && (
+                <span className={styles.originalPrice}>${tour.originalPrice}</span>
+              )}
               <span className={styles.priceVal}>${tour.price}</span>
               <span className={styles.pricePer}> / person</span>
             </div>

@@ -25,12 +25,19 @@ export const AdminLayout: React.FC = () => {
     navigate('/login', { replace: true });
   };
 
+  const userInitial = (adminUser?.email || 'A').charAt(0).toUpperCase();
+
   return (
     <div className="admin-shell">
       <aside className="admin-sidebar">
         <div className="sidebar-brand">
-          <div className="sidebar-brand-title">VIBES OF EGYPT</div>
-          <div className="sidebar-brand-badge">Admin Portal</div>
+          <div className="sidebar-brand-mark" aria-hidden="true">
+            VE
+          </div>
+          <div>
+            <div className="sidebar-brand-title">VIBES OF EGYPT</div>
+            <div className="sidebar-brand-badge">Executive Portal</div>
+          </div>
         </div>
 
         <nav className="sidebar-nav">
@@ -122,9 +129,20 @@ export const AdminLayout: React.FC = () => {
 
       <div className="admin-main">
         <header className="admin-header">
-          <div className="admin-header-title">Vibes of Egypt Content Management</div>
+          <div className="admin-header-left">
+            <div className="admin-header-title">Vibes of Egypt Content Management</div>
+            <span className="admin-header-pill">
+              <span className="admin-header-dot" />
+              Live Workspace
+            </span>
+          </div>
           <div className="admin-header-user">
-            <span>{adminUser?.email}</span>
+            <div className="admin-user-chip">
+              <span className="admin-user-avatar" aria-hidden="true">
+                {userInitial}
+              </span>
+              <span className="admin-user-email">{adminUser?.email}</span>
+            </div>
             <button type="button" className="btn btn-secondary btn-sm" onClick={handleSignOut}>
               <LogOut size={15} />
               <span>Sign Out</span>

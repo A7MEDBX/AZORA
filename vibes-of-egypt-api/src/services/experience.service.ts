@@ -1,5 +1,6 @@
 import { getSupabaseClient } from '../config/supabase';
 import { mapExperience } from '../mappers/experience.mapper';
+import { applyActiveOffer, getActiveOffersMap } from './offer.service';
 import { AppError } from '../types/api';
 import type { ExperienceDto } from '../types/catalog';
 import type { ExperienceRow } from '../types/database';
@@ -54,7 +55,10 @@ export async function listExperiences(filters: ExperiencesQuery): Promise<Experi
     throw new AppError(`Failed to fetch experiences: ${error.message}`, 500, 'DATABASE_ERROR');
   }
 
-  return ((data ?? []) as ExperienceRow[]).map(mapExperience);
+  const offersMap = await getActiveOffersMap();
+  return ((data ?? []) as ExperienceRow[]).map((row) =>
+    applyActiveOffer(mapExperience(row), 'experience', offersMap)
+  );
 }
 
 export async function getExperienceBySlug(slug: string): Promise<ExperienceDto> {
@@ -75,5 +79,6 @@ export async function getExperienceBySlug(slug: string): Promise<ExperienceDto> 
     throw new AppError(`Experience "${slug}" not found`, 404, 'NOT_FOUND');
   }
 
-  return mapExperience(data as ExperienceRow);
+  const offersMap = await getActiveOffersMap();
+  return applyActiveOffer(mapExperience(data as ExperienceRow), 'experience', offersMap);
 }

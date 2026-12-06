@@ -34,10 +34,13 @@ export const MAIN_NAV_ITEMS: {
 }[] = [
   { id: 'home', labelKey: 'nav_home', defaultLabel: 'Home', href: '/' },
   { id: 'destinations', labelKey: 'nav_destinations', defaultLabel: 'Destinations', href: '/destinations', hasDropdown: true },
-  { id: 'tours', labelKey: 'nav_tours', defaultLabel: 'Tours & Packages', href: '/tours', hasDropdown: true },
+  { id: 'tours', labelKey: 'nav_tours', defaultLabel: 'Tours', href: '/tours', hasDropdown: true },
+  { id: 'packages', labelKey: 'nav_packages', defaultLabel: 'Packages', href: '/packages' },
   { id: 'cruises', labelKey: 'nav_cruises', defaultLabel: 'Nile Cruises', href: '/nile-cruises' },
   { id: 'experiences', labelKey: 'nav_experiences', defaultLabel: 'Experiences', href: '/experiences' },
-  { id: 'about', labelKey: 'nav_about', defaultLabel: 'About Us', href: '/about' },
+  { id: 'filter', labelKey: 'nav_filter', defaultLabel: 'Filter', href: '/filter' },
+  { id: 'offers', labelKey: 'nav_offers', defaultLabel: 'Offers', href: '/special-offers' },
+  { id: 'travel-tips', labelKey: 'nav_travel_tips', defaultLabel: 'Travel & Tips', href: '/travel-tips' },
 ];
 
 export const DESTINATIONS_MEGA_MENU: MegaMenuConfig = {
@@ -81,6 +84,7 @@ export const TOURS_MEGA_MENU: MegaMenuConfig = {
     {
       heading: 'Multi-Day Bespoke Packages',
       items: [
+        { label: 'View All Signature Packages', href: '/packages', description: 'Complete multi-day Cairo, Nile & Red Sea itineraries' },
         { label: 'Classic Egypt Wonders (8 Days)', href: '/packages/classic-egypt-wonders-8-days', description: 'Cairo, Luxor, Aswan & 5-Star Nile Cruise' },
         { label: 'Luxury Pharaohs Dahabiya (10 Days)', href: '/packages/luxury-pharaohs-dahabiya-10-days', description: 'Cairo & Private Dahabiya River Voyage' },
         { label: 'Nile & Red Sea Escape (11 Days)', href: '/packages/nile-and-red-sea-escape-11-days', description: 'Cairo, Nile Cruise & Hurghada Coral Retreat' },
@@ -125,6 +129,7 @@ export const FOOTER_SECTIONS = [
     titleDefault: 'Concierge & Trust',
     links: [
       { label: 'About Us & Heritage', href: '/about' },
+      { label: 'Travel & Tips Guide', href: '/travel-tips' },
       { label: 'Travel Journal & Stories', href: '/journal' },
       { label: 'Frequently Asked Questions', href: '/faq' },
       { label: 'Contact Private Concierge', href: '/contact' },

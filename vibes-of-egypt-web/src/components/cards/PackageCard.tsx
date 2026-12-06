@@ -32,6 +32,7 @@ export const PackageCard: React.FC<PackageCardProps> = ({
           loading="lazy"
         />
         {pkg.badge && <span className={styles.badge}>{pkg.badge}</span>}
+        {pkg.discount && <span className={styles.discountBadge}>{pkg.discount}</span>}
         <span className={styles.tagTopRight}>🗓️ {duration}</span>
       </div>
 
@@ -65,6 +66,9 @@ export const PackageCard: React.FC<PackageCardProps> = ({
           <div className={styles.priceGroup}>
             <span className={styles.priceFrom}>From</span>
             <div>
+              {pkg.originalPrice && pkg.originalPrice > pkg.price && (
+                <span className={styles.originalPrice}>${pkg.originalPrice}</span>
+              )}
               <span className={styles.priceVal}>${pkg.price}</span>
               <span className={styles.pricePer}> / person</span>
             </div>
