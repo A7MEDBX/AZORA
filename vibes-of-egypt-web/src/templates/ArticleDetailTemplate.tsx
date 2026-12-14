@@ -2,6 +2,8 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Container, Breadcrumbs } from '@/components/ui';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { useLanguage } from '@/context/LanguageContext';
+import { getLocalizedList, getLocalizedValue } from '@/utils/localize';
 import type { ArticleDetailTemplateProps } from './types';
 import styles from './ArticleDetailTemplate.module.css';
 
@@ -9,9 +11,14 @@ export const ArticleDetailTemplate: React.FC<ArticleDetailTemplateProps> = ({
   article,
   relatedArticles = []
 }) => {
+  const { language } = useLanguage();
+  const displayTitle = getLocalizedValue(article, 'title', language);
+  const displayExcerpt = getLocalizedValue(article, 'excerpt', language);
+  const displayContent = getLocalizedList(article, 'content', language);
+
   usePageMeta({
-    title: `${article.title} — The Egyptian Travel Journal`,
-    description: article.excerpt,
+    title: `${displayTitle} — The Egyptian Travel Journal`,
+    description: displayExcerpt,
     image: article.image,
     type: 'article'
   });
@@ -28,12 +35,12 @@ export const ArticleDetailTemplate: React.FC<ArticleDetailTemplateProps> = ({
             items={[
               { label: 'Journal', href: '/journal' },
               { label: article.category, href: '/journal' },
-              { label: article.title }
+              { label: displayTitle }
             ]}
           />
 
           <span className={styles.categoryBadge}>{article.category}</span>
-          <h1 className={styles.articleTitle}>{article.title}</h1>
+          <h1 className={styles.articleTitle}>{displayTitle}</h1>
           <div className={styles.metaRow}>
             <span>By {article.author}</span>
             <span>•</span>
@@ -51,9 +58,9 @@ export const ArticleDetailTemplate: React.FC<ArticleDetailTemplateProps> = ({
             {/* Left Column: Article Body */}
             <article className={styles.mainCol}>
               <div className={styles.articleCard}>
-                <p className={styles.excerpt}>{article.excerpt}</p>
+                <p className={styles.excerpt}>{displayExcerpt}</p>
 
-                {article.content.map((paragraph, idx) => (
+                {displayContent.map((paragraph, idx) => (
                   <p key={idx} className={styles.bodyParagraph}>
                     {paragraph}
                   </p>

@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AdminLayout } from '@/components/AdminLayout';
 import { RequireAdmin } from '@/components/RequireAdmin';
 import { AuthProvider } from '@/context/AuthContext';
+import { NotificationsProvider } from '@/context/NotificationsContext';
 import { ToastProvider } from '@/context/ToastContext';
 
 // Lazy-loaded routes so Recharts and heavy CRUD forms only load when visited
@@ -86,7 +87,8 @@ export default function App() {
     <BrowserRouter>
       <ToastProvider>
         <AuthProvider>
-          <Suspense fallback={<AdminRouteFallback />}>
+          <NotificationsProvider>
+            <Suspense fallback={<AdminRouteFallback />}>
             <Routes>
               <Route path="/login" element={<LoginPage />} />
 
@@ -136,7 +138,8 @@ export default function App() {
 
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
-          </Suspense>
+            </Suspense>
+          </NotificationsProvider>
         </AuthProvider>
       </ToastProvider>
     </BrowserRouter>

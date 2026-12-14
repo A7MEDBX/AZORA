@@ -29,6 +29,11 @@ export interface TripPlanRequest {
   accommodationPreference?: string;
   budgetPerPerson?: string;
   additionalNotes?: string;
+  preferredLanguage?: string;
+  request_mode?: 'custom' | 'specific';
+  target_type?: 'tour' | 'package' | 'cruise' | 'experience' | 'destination' | 'offer' | null;
+  target_slug?: string | null;
+  target_title?: string | null;
   website?: string;
 }
 
@@ -124,6 +129,11 @@ export async function submitTripPlan(
     ...(payload.additionalNotes?.trim()
       ? { additionalNotes: payload.additionalNotes.trim() }
       : {}),
+    ...(payload.preferredLanguage ? { preferredLanguage: payload.preferredLanguage } : {}),
+    request_mode: payload.request_mode ?? 'custom',
+    ...(payload.target_type ? { target_type: payload.target_type } : {}),
+    ...(payload.target_slug?.trim() ? { target_slug: payload.target_slug.trim() } : {}),
+    ...(payload.target_title?.trim() ? { target_title: payload.target_title.trim() } : {}),
     ...(payload.website ? { website: payload.website } : {}),
   };
 

@@ -33,6 +33,7 @@ export function mapJournalArticle(row: JournalArticleRow): JournalArticleDto {
     ...(row.author_avatar_url ? { authorAvatar: row.author_avatar_url } : {}),
     content,
     tags: Array.isArray(row.tags) ? row.tags : [],
+    translations: row.translations ?? {},
     featured: Boolean(row.is_featured),
   };
 }

@@ -5,10 +5,21 @@ import { adminClient, AdminApiError } from '@/api/adminClient';
 import { CatalogListView, type CatalogListItem } from '@/components/CatalogListView';
 import { GalleryUploadField } from '@/components/GalleryUploadField';
 import { ImageUploadField } from '@/components/ImageUploadField';
+import {
+  cleanTranslations,
+  getTransList,
+  getTransText,
+  LanguageTabs,
+  resolvePrimaryText,
+  resolveSafeSlug,
+  setTransList,
+  setTransText,
+  type AdminLanguageCode,
+} from '@/components/LanguageTabs';
 import { SlugField, slugify } from '@/components/SlugField';
 import { StringListInput } from '@/components/StringListInput';
 import { useToast } from '@/context/ToastContext';
-import type { AdminDestination, AdminPackage, AdminStatus } from '@/types/admin';
+import type { AdminDestination, AdminPackage, AdminStatus, TranslationsMap } from '@/types/admin';
 
 interface ItineraryDayDraft {
   dayNumber: number;
@@ -18,6 +29,7 @@ interface ItineraryDayDraft {
   imageUrl: string;
   meals: string;
   overnightLocation: string;
+  translations: TranslationsMap;
 }
 
 export const PackagesListPage: React.FC = () => {
@@ -109,6 +121,8 @@ export const PackageFormPage: React.FC = () => {
   const [featured, setFeatured] = useState(false);
   const [status, setStatus] = useState<AdminStatus>('draft');
   const [displayOrder, setDisplayOrder] = useState('0');
+  const [activeLang, setActiveLang] = useState<AdminLanguageCode>('en');
+  const [translations, setTranslations] = useState<TranslationsMap>({});
 
   // Ordered linked destinations
   const [selectedDestIds, setSelectedDestIds] = useState<string[]>([]);
@@ -148,6 +162,7 @@ export const PackageFormPage: React.FC = () => {
           setFeatured(p.featured);
           setStatus(p.status);
           setDisplayOrder(String(p.displayOrder));
+          setTranslations(p.translations ?? {});
           setSelectedDestIds((p.destinationDetails ?? []).map((d) => d.id));
           setItineraryDays(
             (p.dailyItinerary ?? []).map((day, idx) => ({
@@ -158,6 +173,7 @@ export const PackageFormPage: React.FC = () => {
               imageUrl: day.image ?? '',
               meals: day.meals ?? '',
               overnightLocation: day.accommodation ?? '',
+              translations: day.translations ?? {},
             }))
           );
         }
@@ -193,6 +209,7 @@ export const PackageFormPage: React.FC = () => {
           imageUrl: '',
           meals: '',
           overnightLocation: '',
+          translations: {},
         },
       ])
     );
@@ -220,9 +237,19 @@ export const PackageFormPage: React.FC = () => {
     setFormError(null);
     setFieldErrors({});
 
+    const resolvedTitle = resolvePrimaryText(title, translations, 'title', activeLang);
+    const resolvedOverview = resolvePrimaryText(overview, translations, 'overview', activeLang);
+    const resolvedDescription = resolvePrimaryText(
+      description,
+      translations,
+      'description',
+      activeLang
+    );
+    const resolvedSlug = resolveSafeSlug(slug, 'package', resolvedTitle);
+
     const payload = {
-      title: title.trim(),
-      slug: slug.trim(),
+      title: resolvedTitle,
+      slug: resolvedSlug,
       category: category.trim() || null,
       duration: duration.trim(),
       durationDays: Number(durationDays) || 1,
@@ -234,11 +261,12 @@ export const PackageFormPage: React.FC = () => {
       accommodation: accommodation.trim() || null,
       image: image.trim(),
       images,
-      overview: overview.trim() || null,
-      description: description.trim(),
+      overview: resolvedOverview || null,
+      description: resolvedDescription,
       highlights,
       inclusions,
       exclusions,
+      translations: cleanTranslations(translations),
       featured,
       status,
       displayOrder: Number(displayOrder) || 0,
@@ -248,12 +276,15 @@ export const PackageFormPage: React.FC = () => {
       })),
       packageItineraryDays: itineraryDays.map((day, idx) => ({
         dayNumber: idx + 1,
-        title: day.title.trim(),
-        description: day.description.trim(),
+        title: resolvePrimaryText(day.title, day.translations, 'title', activeLang),
+        description: resolvePrimaryText(day.description, day.translations, 'desc', activeLang),
         destinationId: day.destinationId || null,
         imageUrl: day.imageUrl.trim() || null,
-        meals: day.meals.trim() || null,
-        overnightLocation: day.overnightLocation.trim() || null,
+        meals: resolvePrimaryText(day.meals, day.translations, 'meals', activeLang) || null,
+        overnightLocation:
+          resolvePrimaryText(day.overnightLocation, day.translations, 'accommodation', activeLang) ||
+          null,
+        translations: cleanTranslations(day.translations),
       })),
     };
 
@@ -297,21 +328,37 @@ export const PackageFormPage: React.FC = () => {
         <div className="card">
           <div className="card-body">
             <h2 className="form-section-title">Core Details</h2>
-            <div className="form-grid">
+            <LanguageTabs
+              activeLang={activeLang}
+              onChange={setActiveLang}
+              translations={translations}
+            />
+            <div className="form-grid" dir={activeLang === 'ar' ? 'rtl' : 'ltr'}>
               <div className="field">
                 <label className="field-label">
-                  Title <span className="field-required">*</span>
+                  Title {activeLang === 'en' ? <span className="field-required">*</span> : `(${activeLang.toUpperCase()})`}
                 </label>
-                <input
-                  className={`input${fieldErrors.title ? ' input-error' : ''}`}
-                  value={title}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setTitle(val);
-                    if (!isEdit && !slugTouched) setSlug(slugify(val));
-                  }}
-                  required
-                />
+                {activeLang === 'en' ? (
+                  <input
+                    className={`input${fieldErrors.title ? ' input-error' : ''}`}
+                    value={title}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setTitle(val);
+                      if (!isEdit && !slugTouched) setSlug(slugify(val));
+                    }}
+                    required
+                  />
+                ) : (
+                  <input
+                    className="input"
+                    value={getTransText(translations, activeLang, 'title')}
+                    onChange={(e) =>
+                      setTranslations((prev) => setTransText(prev, activeLang, 'title', e.target.value))
+                    }
+                    placeholder={title || 'Translated package title...'}
+                  />
+                )}
                 {fieldErrors.title && <span className="field-error">{fieldErrors.title}</span>}
               </div>
 
@@ -469,33 +516,84 @@ export const PackageFormPage: React.FC = () => {
               </div>
 
               <div className="field form-col-full">
-                <label className="field-label">Overview</label>
-                <textarea
-                  rows={2}
-                  className="textarea"
-                  value={overview}
-                  onChange={(e) => setOverview(e.target.value)}
-                />
+                <label className="field-label">
+                  Overview {activeLang !== 'en' && `(${activeLang.toUpperCase()})`}
+                </label>
+                {activeLang === 'en' ? (
+                  <textarea
+                    rows={2}
+                    className="textarea"
+                    value={overview}
+                    onChange={(e) => setOverview(e.target.value)}
+                  />
+                ) : (
+                  <textarea
+                    rows={2}
+                    className="textarea"
+                    value={getTransText(translations, activeLang, 'overview')}
+                    onChange={(e) =>
+                      setTranslations((prev) =>
+                        setTransText(prev, activeLang, 'overview', e.target.value)
+                      )
+                    }
+                    placeholder={overview || 'Translated overview...'}
+                  />
+                )}
               </div>
 
               <div className="field form-col-full">
                 <label className="field-label">
-                  Description <span className="field-required">*</span>
+                  Description {activeLang === 'en' ? <span className="field-required">*</span> : `(${activeLang.toUpperCase()})`}
                 </label>
-                <textarea
-                  rows={4}
-                  className="textarea"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  required
-                />
+                {activeLang === 'en' ? (
+                  <textarea
+                    rows={4}
+                    className="textarea"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    required
+                  />
+                ) : (
+                  <textarea
+                    rows={4}
+                    className="textarea"
+                    value={getTransText(translations, activeLang, 'description')}
+                    onChange={(e) =>
+                      setTranslations((prev) =>
+                        setTransText(prev, activeLang, 'description', e.target.value)
+                      )
+                    }
+                    placeholder={description || 'Translated description...'}
+                  />
+                )}
               </div>
 
               <div className="form-col-full">
-                <StringListInput label="Highlights" values={highlights} onChange={setHighlights} />
+                <StringListInput
+                  label={activeLang === 'en' ? 'Highlights' : `Highlights (${activeLang.toUpperCase()})`}
+                  values={activeLang === 'en' ? highlights : getTransList(translations, activeLang, 'highlights')}
+                  onChange={(vals) => {
+                    if (activeLang === 'en') setHighlights(vals);
+                    else setTranslations((prev) => setTransList(prev, activeLang, 'highlights', vals));
+                  }}
+                />
               </div>
-              <StringListInput label="Inclusions" values={inclusions} onChange={setInclusions} />
-              <StringListInput label="Exclusions" values={exclusions} onChange={setExclusions} />
+              <StringListInput
+                label={activeLang === 'en' ? 'Inclusions' : `Inclusions (${activeLang.toUpperCase()})`}
+                values={activeLang === 'en' ? inclusions : getTransList(translations, activeLang, 'inclusions')}
+                onChange={(vals) => {
+                  if (activeLang === 'en') setInclusions(vals);
+                  else setTranslations((prev) => setTransList(prev, activeLang, 'inclusions', vals));
+                }}
+              />
+              <StringListInput
+                label={activeLang === 'en' ? 'Exclusions' : `Exclusions (${activeLang.toUpperCase()})`}
+                values={activeLang === 'en' ? exclusions : getTransList(translations, activeLang, 'exclusions')}
+                onChange={(vals) => {
+                  if (activeLang === 'en') setExclusions(vals);
+                  else setTranslations((prev) => setTransList(prev, activeLang, 'exclusions', vals));
+                }}
+              />
             </div>
           </div>
         </div>
@@ -658,17 +756,30 @@ export const PackageFormPage: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="form-grid">
+                    <div className="form-grid" dir={activeLang === 'ar' ? 'rtl' : 'ltr'}>
                       <div className="field">
                         <label className="field-label">
-                          Day Title <span className="field-required">*</span>
+                          Day Title {activeLang === 'en' ? <span className="field-required">*</span> : `(${activeLang.toUpperCase()})`}
                         </label>
-                        <input
-                          className="input"
-                          value={day.title}
-                          onChange={(e) => updateDay(idx, { title: e.target.value })}
-                          required
-                        />
+                        {activeLang === 'en' ? (
+                          <input
+                            className="input"
+                            value={day.title}
+                            onChange={(e) => updateDay(idx, { title: e.target.value })}
+                            required
+                          />
+                        ) : (
+                          <input
+                            className="input"
+                            value={getTransText(day.translations, activeLang, 'title')}
+                            onChange={(e) =>
+                              updateDay(idx, {
+                                translations: setTransText(day.translations, activeLang, 'title', e.target.value),
+                              })
+                            }
+                            placeholder={day.title || 'Translated day title...'}
+                          />
+                        )}
                       </div>
 
                       <div className="field">
@@ -689,35 +800,84 @@ export const PackageFormPage: React.FC = () => {
 
                       <div className="field form-col-full">
                         <label className="field-label">
-                          Description <span className="field-required">*</span>
+                          Description {activeLang === 'en' ? <span className="field-required">*</span> : `(${activeLang.toUpperCase()})`}
                         </label>
-                        <textarea
-                          rows={2}
-                          className="textarea"
-                          value={day.description}
-                          onChange={(e) => updateDay(idx, { description: e.target.value })}
-                          required
-                        />
+                        {activeLang === 'en' ? (
+                          <textarea
+                            rows={2}
+                            className="textarea"
+                            value={day.description}
+                            onChange={(e) => updateDay(idx, { description: e.target.value })}
+                            required
+                          />
+                        ) : (
+                          <textarea
+                            rows={2}
+                            className="textarea"
+                            value={getTransText(day.translations, activeLang, 'desc')}
+                            onChange={(e) =>
+                              updateDay(idx, {
+                                translations: setTransText(day.translations, activeLang, 'desc', e.target.value),
+                              })
+                            }
+                            placeholder={day.description || 'Translated day description...'}
+                          />
+                        )}
                       </div>
 
                       <div className="field">
-                        <label className="field-label">Meals</label>
-                        <input
-                          className="input"
-                          value={day.meals}
-                          onChange={(e) => updateDay(idx, { meals: e.target.value })}
-                          placeholder="Breakfast, Lunch & Dinner"
-                        />
+                        <label className="field-label">
+                          Meals {activeLang !== 'en' && `(${activeLang.toUpperCase()})`}
+                        </label>
+                        {activeLang === 'en' ? (
+                          <input
+                            className="input"
+                            value={day.meals}
+                            onChange={(e) => updateDay(idx, { meals: e.target.value })}
+                            placeholder="Breakfast, Lunch & Dinner"
+                          />
+                        ) : (
+                          <input
+                            className="input"
+                            value={getTransText(day.translations, activeLang, 'meals')}
+                            onChange={(e) =>
+                              updateDay(idx, {
+                                translations: setTransText(day.translations, activeLang, 'meals', e.target.value),
+                              })
+                            }
+                            placeholder={day.meals || 'Translated meals...'}
+                          />
+                        )}
                       </div>
 
                       <div className="field">
-                        <label className="field-label">Overnight Location / Accommodation</label>
-                        <input
-                          className="input"
-                          value={day.overnightLocation}
-                          onChange={(e) => updateDay(idx, { overnightLocation: e.target.value })}
-                          placeholder="Marriott Mena House / Nile Cruiser"
-                        />
+                        <label className="field-label">
+                          Overnight Location / Accommodation {activeLang !== 'en' && `(${activeLang.toUpperCase()})`}
+                        </label>
+                        {activeLang === 'en' ? (
+                          <input
+                            className="input"
+                            value={day.overnightLocation}
+                            onChange={(e) => updateDay(idx, { overnightLocation: e.target.value })}
+                            placeholder="Marriott Mena House / Nile Cruiser"
+                          />
+                        ) : (
+                          <input
+                            className="input"
+                            value={getTransText(day.translations, activeLang, 'accommodation')}
+                            onChange={(e) =>
+                              updateDay(idx, {
+                                translations: setTransText(
+                                  day.translations,
+                                  activeLang,
+                                  'accommodation',
+                                  e.target.value
+                                ),
+                              })
+                            }
+                            placeholder={day.overnightLocation || 'Translated accommodation...'}
+                          />
+                        )}
                       </div>
 
                       <div className="form-col-full">

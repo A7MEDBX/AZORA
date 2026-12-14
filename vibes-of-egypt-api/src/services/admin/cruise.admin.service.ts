@@ -88,6 +88,7 @@ export async function createAdminCruise(input: CreateCruiseInput): Promise<Admin
       amenities: input.amenities,
       ship_info: input.shipInfo ?? {},
       itinerary: input.itinerary,
+      translations: input.translations ?? {},
       is_featured: input.featured,
       is_published: isPublished,
       sort_order: input.displayOrder,
@@ -132,6 +133,7 @@ export async function updateAdminCruise(
   if (input.amenities !== undefined) updates.amenities = input.amenities;
   if (input.shipInfo !== undefined) updates.ship_info = input.shipInfo;
   if (input.itinerary !== undefined) updates.itinerary = input.itinerary;
+  if (input.translations !== undefined) updates.translations = input.translations;
   if (input.featured !== undefined) updates.is_featured = input.featured;
   if (input.displayOrder !== undefined) updates.sort_order = input.displayOrder;
 

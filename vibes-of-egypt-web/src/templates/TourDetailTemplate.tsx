@@ -8,6 +8,8 @@ import {
   ReviewsSection,
 } from '@/components/ui';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { useLanguage } from '@/context/LanguageContext';
+import { getLocalizedList, getLocalizedValue } from '@/utils/localize';
 import type { TourDetailTemplateProps } from './types';
 import styles from './TourDetailTemplate.module.css';
 
@@ -15,10 +17,15 @@ export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({
   tour,
   reviews = [],
 }) => {
-  const desc = tour.description || tour.overview || tour.subheadline || '';
+  const { language } = useLanguage();
+  const displayTitle = getLocalizedValue(tour, 'title', language);
+  const desc =
+    getLocalizedValue(tour, 'description', language) ||
+    getLocalizedValue(tour, 'overview', language) ||
+    getLocalizedValue(tour, 'subheadline', language);
 
   usePageMeta({
-    title: `${tour.title} — Private Luxury Tour`,
+    title: `${displayTitle} — Private Luxury Tour`,
     description: desc,
     image: tour.image
   });
@@ -27,9 +34,10 @@ export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({
   const [preferredDate, setPreferredDate] = useState('');
 
   const cityName = tour.destinationName || tour.city || 'Egypt';
-  const inclusionsList = tour.inclusions || tour.included || [];
-  const exclusionsList = tour.excluded || [];
-  const highlightsList = tour.highlights || [];
+  const localizedIncluded = getLocalizedList(tour, 'included', language);
+  const inclusionsList = localizedIncluded.length > 0 ? localizedIncluded : (tour.inclusions || tour.included || []);
+  const exclusionsList = getLocalizedList(tour, 'excluded', language);
+  const highlightsList = getLocalizedList(tour, 'highlights', language);
   const itineraryList = tour.itinerary || [];
   const gallery = Array.from(
     new Set(
@@ -58,7 +66,7 @@ export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({
             items={[
               { label: 'Tours', path: '/tours' },
               { label: cityName, path: tour.destinationSlug ? `/destinations/${tour.destinationSlug}` : undefined },
-              { label: tour.title }
+              { label: displayTitle }
             ]}
           />
 
@@ -86,7 +94,7 @@ export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({
             </span>
           </div>
 
-          <h1 className={styles.tourTitle}>{tour.title}</h1>
+          <h1 className={styles.tourTitle}>{displayTitle}</h1>
           <p className={styles.quickDetails}>
             <span>📍 {cityName}</span>
             <span>•</span>

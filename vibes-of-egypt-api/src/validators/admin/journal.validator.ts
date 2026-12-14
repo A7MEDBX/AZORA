@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ADMIN_STATUSES, slugSchema } from './common.validator';
+import { ADMIN_STATUSES, slugSchema, translationsSchema } from './common.validator';
 
 const isoDateSchema = z
   .string()
@@ -22,6 +22,7 @@ export const createJournalSchema = z
     authorAvatar: z.string().trim().max(2048).optional().nullable(),
     content: z.array(z.string().trim().min(1)).min(1, 'At least one content paragraph is required'),
     tags: z.array(z.string().trim().min(1)).default([]),
+    translations: translationsSchema,
     featured: z.boolean().default(false),
     status: z.enum(ADMIN_STATUSES).optional(),
     isPublished: z.boolean().optional(),

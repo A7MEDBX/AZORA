@@ -31,6 +31,7 @@ export function mapCruise(row: CruiseRow): CruiseDto {
     itinerary: Array.isArray(row.itinerary)
       ? (row.itinerary as CruiseItineraryDayDto[])
       : [],
+    translations: row.translations ?? {},
     featured: Boolean(row.is_featured),
   };
 }

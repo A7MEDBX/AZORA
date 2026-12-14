@@ -1,0 +1,188 @@
+/* ============================================================
+   VIBES OF EGYPT — Floating WhatsApp & Luxury Back-to-Top
+   LTR & RTL safe using logical inset-inline-end
+   ============================================================ */
+
+@keyframes whatsappPulseRing {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  70% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+
+.whatsappBtn {
+  position: fixed;
+  bottom: 24px;
+  inset-inline-end: 24px;
+  z-index: 50;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #25d366;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 24px rgba(37, 211, 102, 0.38), 0 4px 12px rgba(0, 0, 0, 0.25);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease;
+  text-decoration: none;
+}
+
+.whatsappBtn:hover {
+  transform: translateY(-2px) scale(1.06);
+  box-shadow: 0 12px 30px rgba(37, 211, 102, 0.48), 0 6px 16px rgba(0, 0, 0, 0.3);
+}
+
+.whatsappBtn:focus-visible {
+  outline: 2px solid #c99a43;
+  outline-offset: 3px;
+}
+
+.whatsappPulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid #25d366;
+  pointer-events: none;
+  animation: whatsappPulseRing 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.whatsappIcon {
+  width: 28px;
+  height: 28px;
+  position: relative;
+  z-index: 2;
+}
+
+.whatsappTooltip {
+  position: absolute;
+  inset-inline-end: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%) translateX(6px);
+  background: #171714;
+  color: #f5f0e6;
+  border: 1px solid rgba(201, 154, 67, 0.4);
+  padding: 0.42rem 0.78rem;
+  border-radius: 9999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.whatsappBtn:hover .whatsappTooltip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* ── Luxury Scroll-to-Top Button (stacked cleanly above WhatsApp) ── */
+.backToTopBtn {
+  position: fixed;
+  bottom: 90px;
+  inset-inline-end: 27px;
+  z-index: 50;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #171714;
+  color: #c99a43;
+  border: 1px solid rgba(201, 154, 67, 0.45);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(14px);
+  transition:
+    opacity 0.28s ease,
+    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.backToTopVisible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.backToTopBtn:hover {
+  transform: translateY(-3px);
+  background: #22211c;
+  border-color: #e6c37a;
+  color: #e6c37a;
+}
+
+.backToTopBtn:focus-visible {
+  outline: 2px solid #c99a43;
+  outline-offset: 3px;
+}
+
+.progressRing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.progressTrack {
+  stroke: rgba(201, 154, 67, 0.16);
+}
+
+.progressFill {
+  stroke: #c99a43;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.1s linear;
+}
+
+.arrowIcon {
+  width: 19px;
+  height: 19px;
+  position: relative;
+  z-index: 2;
+}
+
+@media (max-width: 640px) {
+  .whatsappBtn {
+    bottom: 18px;
+    inset-inline-end: 18px;
+    width: 50px;
+    height: 50px;
+  }
+  .backToTopBtn {
+    bottom: 80px;
+    inset-inline-end: 20px;
+    width: 44px;
+    height: 44px;
+  }
+  .whatsappTooltip {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .whatsappPulse {
+    animation: none;
+    display: none;
+  }
+  .whatsappBtn,
+  .backToTopBtn {
+    transition: none;
+  }
+}

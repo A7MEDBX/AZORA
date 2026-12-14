@@ -8,6 +8,8 @@ import {
   ReviewsSection,
 } from '@/components/ui';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { useLanguage } from '@/context/LanguageContext';
+import { getLocalizedList, getLocalizedValue } from '@/utils/localize';
 import type { ExperienceDetailTemplateProps } from './types';
 import styles from './ExperienceDetailTemplate.module.css';
 
@@ -15,13 +17,17 @@ export const ExperienceDetailTemplate: React.FC<ExperienceDetailTemplateProps> =
   experience,
   reviews = [],
 }) => {
+  const { language } = useLanguage();
+  const displayTitle = getLocalizedValue(experience, 'title', language);
+  const displayDescription = getLocalizedValue(experience, 'description', language);
+
   usePageMeta({
-    title: `${experience.title} — Signature Experience`,
-    description: experience.description,
+    title: `${displayTitle} — Signature Experience`,
+    description: displayDescription,
     image: experience.image
   });
 
-  const highlightsList = experience.highlights || [];
+  const highlightsList = getLocalizedList(experience, 'highlights', language);
   const gallery = Array.from(
     new Set(
       [
@@ -45,7 +51,7 @@ export const ExperienceDetailTemplate: React.FC<ExperienceDetailTemplateProps> =
             items={[
               { label: 'Experiences', path: '/experiences' },
               { label: experience.category, path: '/experiences' },
-              { label: experience.title }
+              { label: displayTitle }
             ]}
           />
 
@@ -73,7 +79,7 @@ export const ExperienceDetailTemplate: React.FC<ExperienceDetailTemplateProps> =
             </span>
           </div>
 
-          <h1 className={styles.expTitle}>{experience.title}</h1>
+          <h1 className={styles.expTitle}>{displayTitle}</h1>
           <p className={styles.quickDetails}>
             <span>📍 {experience.location}</span>
             <span>•</span>
@@ -92,7 +98,7 @@ export const ExperienceDetailTemplate: React.FC<ExperienceDetailTemplateProps> =
             <div className={styles.mainCol}>
               <div className={styles.card}>
                 <h2 className={styles.cardHeading}>Experience Essence</h2>
-                <p className={styles.overviewText}>{experience.description}</p>
+                <p className={styles.overviewText}>{displayDescription}</p>
 
                 {highlightsList.length > 0 && (
                   <>

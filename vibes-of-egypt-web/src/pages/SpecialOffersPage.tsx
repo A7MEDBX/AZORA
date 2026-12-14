@@ -4,6 +4,8 @@ import { fetchSpecialOffers } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { Container, PageBanner, EmptyState, CardGridSkeleton } from '@/components/ui';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { useLanguage } from '@/context/LanguageContext';
+import { getLocalizedValue } from '@/utils/localize';
 import type { SpecialOffer } from '@/types';
 import styles from './SpecialOffers.module.css';
 
@@ -21,6 +23,7 @@ function getOfferTargetUrl(offer: SpecialOffer): string {
 }
 
 export default function SpecialOffersPage() {
+  const { language } = useLanguage();
   usePageMeta({
     title: 'Exclusive Special Offers & Seasonal Privileges',
     description:
@@ -44,12 +47,15 @@ export default function SpecialOffersPage() {
             <CardGridSkeleton count={3} columns={3} />
           ) : offers.length > 0 ? (
             <div className={styles.grid}>
-              {offers.map(offer => (
+              {offers.map(offer => {
+                const offerTitle = getLocalizedValue(offer, 'title', language);
+                const offerDesc = getLocalizedValue(offer, 'description', language);
+                return (
                 <article key={offer.id} className={styles.card}>
                   <div className={styles.imageWrap}>
                     <img
                       src={offer.image}
-                      alt={offer.title}
+                      alt={offerTitle}
                       className={styles.cardImg}
                       loading="lazy"
                     />
@@ -59,8 +65,8 @@ export default function SpecialOffersPage() {
                   </div>
                   <div className={styles.cardBody}>
                     <span className={styles.categoryTag}>{offer.category}</span>
-                    <h3 className={styles.title}>{offer.title}</h3>
-                    <p className={styles.overview}>{offer.description}</p>
+                    <h3 className={styles.title}>{offerTitle}</h3>
+                    <p className={styles.overview}>{offerDesc}</p>
                     <div className={styles.cardFooter}>
                       <div>
                         <span className={styles.originalPrice}>${offer.originalPrice}</span>
@@ -80,7 +86,8 @@ export default function SpecialOffersPage() {
                     </div>
                   </div>
                 </article>
-              ))}
+                );
+              })}
             </div>
           ) : !isLoading ? (
             <EmptyState

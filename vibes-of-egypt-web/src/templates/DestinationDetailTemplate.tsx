@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { Container, Breadcrumbs, ImageGallery } from '@/components/ui';
 import { PackageCard, ExperienceCard } from '@/components/cards';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { useLanguage } from '@/context/LanguageContext';
+import { getLocalizedList, getLocalizedValue } from '@/utils/localize';
 import type { DestinationDetailTemplateProps } from './types';
 import styles from './DestinationDetailTemplate.module.css';
 
@@ -10,13 +12,19 @@ export const DestinationDetailTemplate: React.FC<DestinationDetailTemplateProps>
   destination,
   relatedTours = []
 }) => {
+  const { language } = useLanguage();
+  const displayName = getLocalizedValue(destination, 'name', language);
+  const displayTagline = getLocalizedValue(destination, 'tagline', language);
+  const displayShortDesc = getLocalizedValue(destination, 'shortDescription', language);
+  const displayDescription = getLocalizedValue(destination, 'description', language);
+
   usePageMeta({
-    title: `${destination.name} — Luxury Guide & Private Itineraries`,
-    description: destination.shortDescription || destination.description,
+    title: `${displayName} — Luxury Guide & Private Itineraries`,
+    description: displayShortDesc || displayDescription,
     image: destination.heroImage || destination.image
   });
 
-  const highlights = Array.isArray(destination.highlights) ? destination.highlights : [];
+  const highlights = getLocalizedList(destination, 'highlights', language);
   const gallery = Array.isArray(destination.gallery) && destination.gallery.length > 0
     ? destination.gallery
     : [destination.image];
@@ -33,12 +41,12 @@ export const DestinationDetailTemplate: React.FC<DestinationDetailTemplateProps>
           <Breadcrumbs
             items={[
               { label: 'Destinations', path: '/destinations' },
-              { label: destination.name }
+              { label: displayName }
             ]}
           />
           <span className={styles.categoryBadge}>{destination.category}</span>
-          <h1 className={styles.destTitle}>{destination.name}</h1>
-          <p className={styles.tagline}>{destination.tagline}</p>
+          <h1 className={styles.destTitle}>{displayName}</h1>
+          <p className={styles.tagline}>{displayTagline}</p>
         </div>
       </section>
 
@@ -49,8 +57,8 @@ export const DestinationDetailTemplate: React.FC<DestinationDetailTemplateProps>
             {/* Left Column: Story & Highlights */}
             <div className={styles.mainCol}>
               <div className={styles.storyCard}>
-                <h2 className={styles.sectionHeading}>The Essence of {destination.name}</h2>
-                <p className={styles.descriptionText}>{destination.description}</p>
+                <h2 className={styles.sectionHeading}>The Essence of {displayName}</h2>
+                <p className={styles.descriptionText}>{displayDescription}</p>
 
                 {highlights.length > 0 && (
                   <>

@@ -24,8 +24,8 @@ export const Header: React.FC = () => {
   return (
     <>
       <header className={`${styles.header} ${scrolled ? styles.headerScrolled : ''}`}>
-        {/* Top Contact & Social Bar */}
-        <div className={`${styles.topBar} ${scrolled ? styles.topBarHidden : ''}`}>
+        {/* Permanently Fixed Top Contact & Social Bar */}
+        <div className={styles.topBar}>
           <Container size="standard">
             <div className={styles.topBarInner}>
               <div className={styles.topBarLeft}>

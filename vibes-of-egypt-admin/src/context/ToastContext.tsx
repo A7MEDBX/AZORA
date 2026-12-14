@@ -1,15 +1,17 @@
 import React, { createContext, useCallback, useContext, useState } from 'react';
-import { X } from 'lucide-react';
+import { Bell, X } from 'lucide-react';
 
 interface ToastItem {
   id: number;
-  type: 'success' | 'error';
+  type: 'success' | 'error' | 'info';
   message: string;
+  onClick?: () => void;
 }
 
 interface ToastContextValue {
   showSuccess: (message: string) => void;
   showError: (message: string) => void;
+  showNotification: (message: string, onClick?: () => void) => void;
 }
 
 const ToastContext = createContext<ToastContextValue | undefined>(undefined);
@@ -24,27 +26,46 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, []);
 
   const push = useCallback(
-    (type: 'success' | 'error', message: string) => {
+    (type: 'success' | 'error' | 'info', message: string, onClick?: () => void) => {
       const id = nextToastId++;
-      setToasts((prev) => [...prev, { id, type, message }]);
-      window.setTimeout(() => dismiss(id), 4500);
+      setToasts((prev) => [...prev, { id, type, message, onClick }]);
+      window.setTimeout(() => dismiss(id), type === 'info' ? 6500 : 4500);
     },
     [dismiss]
   );
 
   const showSuccess = useCallback((message: string) => push('success', message), [push]);
   const showError = useCallback((message: string) => push('error', message), [push]);
+  const showNotification = useCallback(
+    (message: string, onClick?: () => void) => push('info', message, onClick),
+    [push]
+  );
 
   return (
-    <ToastContext.Provider value={{ showSuccess, showError }}>
+    <ToastContext.Provider value={{ showSuccess, showError, showNotification }}>
       {children}
       <div className="toast-stack" role="status" aria-live="polite">
         {toasts.map((toast) => (
-          <div key={toast.id} className={`toast toast-${toast.type}`}>
-            <span>{toast.message}</span>
+          <div
+            key={toast.id}
+            className={`toast toast-${toast.type}${toast.onClick ? ' toast-clickable' : ''}`}
+            onClick={() => {
+              if (toast.onClick) {
+                toast.onClick();
+                dismiss(toast.id);
+              }
+            }}
+          >
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+              {toast.type === 'info' && <Bell size={15} style={{ color: 'var(--gold)', flexShrink: 0 }} />}
+              <span>{toast.message}</span>
+            </span>
             <button
               type="button"
-              onClick={() => dismiss(toast.id)}
+              onClick={(e) => {
+                e.stopPropagation();
+                dismiss(toast.id);
+              }}
               style={{
                 background: 'transparent',
                 border: 'none',

@@ -2,6 +2,8 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Container, Breadcrumbs, ImageGallery, ReviewsSection } from '@/components/ui';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { useLanguage } from '@/context/LanguageContext';
+import { getLocalizedList, getLocalizedValue } from '@/utils/localize';
 import type { CruiseDetailTemplateProps } from './types';
 import styles from './CruiseDetailTemplate.module.css';
 
@@ -9,14 +11,19 @@ export const CruiseDetailTemplate: React.FC<CruiseDetailTemplateProps> = ({
   cruise,
   reviews = [],
 }) => {
+  const { language } = useLanguage();
+  const displayTitle = getLocalizedValue(cruise, 'title', language);
+  const displayLead = getLocalizedValue(cruise, 'lead', language);
+  const displayDescription = getLocalizedValue(cruise, 'description', language);
+
   usePageMeta({
-    title: `${cruise.title} — Luxury Nile Charter`,
-    description: cruise.lead || cruise.description,
+    title: `${displayTitle} — Luxury Nile Charter`,
+    description: displayLead || displayDescription,
     image: cruise.image
   });
 
-  const highlightsList = cruise.highlights || [];
-  const amenitiesList = cruise.amenities || [];
+  const highlightsList = getLocalizedList(cruise, 'highlights', language);
+  const amenitiesList = getLocalizedList(cruise, 'amenities', language);
   const itineraryList = cruise.itinerary || [];
   const gallery = Array.from(
     new Set(
@@ -41,7 +48,7 @@ export const CruiseDetailTemplate: React.FC<CruiseDetailTemplateProps> = ({
             items={[
               { label: 'Nile Cruises', path: '/nile-cruises' },
               { label: cruise.cruiseType || 'Cruises', path: '/nile-cruises' },
-              { label: cruise.title }
+              { label: displayTitle }
             ]}
           />
 
@@ -71,7 +78,7 @@ export const CruiseDetailTemplate: React.FC<CruiseDetailTemplateProps> = ({
             </span>
           </div>
 
-          <h1 className={styles.cruiseTitle}>{cruise.title}</h1>
+          <h1 className={styles.cruiseTitle}>{displayTitle}</h1>
           <p className={styles.routeText}>📍 Route: {cruise.route}</p>
         </div>
       </section>
@@ -84,7 +91,7 @@ export const CruiseDetailTemplate: React.FC<CruiseDetailTemplateProps> = ({
             <div className={styles.mainCol}>
               <div className={styles.card}>
                 <h2 className={styles.cardHeading}>Vessel Profile & Character</h2>
-                <p className={styles.overviewText}>{cruise.description}</p>
+                <p className={styles.overviewText}>{displayDescription}</p>
 
                 {highlightsList.length > 0 && (
                   <>

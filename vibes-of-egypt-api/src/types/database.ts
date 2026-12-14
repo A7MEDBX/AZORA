@@ -1,3 +1,5 @@
+export type TranslationsMap = Record<string, Record<string, unknown>>;
+
 export interface DestinationRow {
   id: string;
   slug: string;
@@ -14,6 +16,7 @@ export interface DestinationRow {
   gallery: string[] | null;
   best_time_to_visit: string | null;
   practical_info: Record<string, unknown> | null;
+  translations?: TranslationsMap | null;
   is_featured: boolean;
   is_published: boolean;
   sort_order: number;
@@ -52,6 +55,7 @@ export interface TourRow {
   excluded: string[] | null;
   itinerary: unknown[] | null;
   inquiry_info: string | null;
+  translations?: TranslationsMap | null;
   is_featured: boolean;
   is_published: boolean;
   sort_order: number;
@@ -75,6 +79,7 @@ export interface PackageItineraryDayRow {
   meals: string | null;
   accommodation: string | null;
   image_url?: string | null;
+  translations?: TranslationsMap | null;
   created_at: string;
   destination?: DestinationSummaryRow | DestinationSummaryRow[] | null;
 }
@@ -101,6 +106,7 @@ export interface PackageRow {
   accommodation: string | null;
   inclusions: string[] | null;
   exclusions: string[] | null;
+  translations?: TranslationsMap | null;
   is_featured: boolean;
   is_published: boolean;
   sort_order: number;
@@ -135,6 +141,7 @@ export interface CruiseRow {
   amenities: string[] | null;
   ship_info: Record<string, unknown> | null;
   itinerary: unknown[] | null;
+  translations?: TranslationsMap | null;
   is_featured: boolean;
   is_published: boolean;
   sort_order: number;
@@ -160,6 +167,7 @@ export interface ExperienceRow {
   highlights: string[] | null;
   practical_info: Record<string, unknown> | null;
   inquiry_cta: string | null;
+  translations?: TranslationsMap | null;
   is_featured: boolean;
   is_published: boolean;
   sort_order: number;
@@ -182,6 +190,7 @@ export interface JournalArticleRow {
   author_avatar_url: string | null;
   content: unknown[] | null;
   tags: string[] | null;
+  translations?: TranslationsMap | null;
   is_featured: boolean;
   is_published: boolean;
   created_at: string;
@@ -204,6 +213,7 @@ export interface SpecialOfferRow {
   target_slug: string;
   starts_at: string | null;
   ends_at: string | null;
+  translations?: TranslationsMap | null;
   is_active: boolean;
   sort_order: number;
   created_at: string;

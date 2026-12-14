@@ -89,6 +89,7 @@ export async function createAdminJournalArticle(
       author_avatar_url: input.authorAvatar ?? null,
       content: input.content,
       tags: input.tags,
+      translations: input.translations ?? {},
       is_featured: input.featured,
       is_published: isPublished,
     })
@@ -120,6 +121,7 @@ export async function updateAdminJournalArticle(
   if (input.authorAvatar !== undefined) updates.author_avatar_url = input.authorAvatar;
   if (input.content !== undefined) updates.content = input.content;
   if (input.tags !== undefined) updates.tags = input.tags;
+  if (input.translations !== undefined) updates.translations = input.translations;
   if (input.featured !== undefined) updates.is_featured = input.featured;
 
   const isPublished = resolveIsPublished(input);

@@ -39,6 +39,7 @@ export function mapPackage(
             ...(day.meals ? { meals: day.meals } : {}),
             ...(day.accommodation ? { accommodation: day.accommodation } : {}),
             ...(day.image_url ? { image: day.image_url } : {}),
+            translations: day.translations ?? {},
             ...(dayDestination ? { destination: dayDestination } : {}),
           };
         })
@@ -72,6 +73,7 @@ export function mapPackage(
     accommodation: row.accommodation ?? '',
     inclusions: Array.isArray(row.inclusions) ? row.inclusions : [],
     exclusions: Array.isArray(row.exclusions) ? row.exclusions : [],
+    translations: row.translations ?? {},
     featured: Boolean(row.is_featured),
   };
 }

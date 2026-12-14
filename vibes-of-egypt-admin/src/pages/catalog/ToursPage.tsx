@@ -5,10 +5,21 @@ import { adminClient, AdminApiError } from '@/api/adminClient';
 import { CatalogListView, type CatalogListItem } from '@/components/CatalogListView';
 import { GalleryUploadField } from '@/components/GalleryUploadField';
 import { ImageUploadField } from '@/components/ImageUploadField';
+import {
+  cleanTranslations,
+  getTransList,
+  getTransText,
+  LanguageTabs,
+  resolvePrimaryText,
+  resolveSafeSlug,
+  setTransList,
+  setTransText,
+  type AdminLanguageCode,
+} from '@/components/LanguageTabs';
 import { SlugField, slugify } from '@/components/SlugField';
 import { StringListInput } from '@/components/StringListInput';
 import { useToast } from '@/context/ToastContext';
-import type { AdminDestination, AdminStatus, AdminTour } from '@/types/admin';
+import type { AdminDestination, AdminStatus, AdminTour, TranslationsMap } from '@/types/admin';
 
 export const ToursListPage: React.FC = () => {
   const [items, setItems] = useState<AdminTour[]>([]);
@@ -97,6 +108,8 @@ export const TourFormPage: React.FC = () => {
   const [featured, setFeatured] = useState(false);
   const [status, setStatus] = useState<AdminStatus>('draft');
   const [displayOrder, setDisplayOrder] = useState('0');
+  const [activeLang, setActiveLang] = useState<AdminLanguageCode>('en');
+  const [translations, setTranslations] = useState<TranslationsMap>({});
 
   useEffect(() => {
     async function init() {
@@ -129,6 +142,7 @@ export const TourFormPage: React.FC = () => {
           setFeatured(t.featured);
           setStatus(t.status);
           setDisplayOrder(String(t.displayOrder));
+          setTranslations(t.translations ?? {});
         }
       } catch (err: unknown) {
         showError(err instanceof Error ? err.message : 'Failed to load tour data.');
@@ -145,11 +159,27 @@ export const TourFormPage: React.FC = () => {
     setFormError(null);
     setFieldErrors({});
 
+    const resolvedTitle = resolvePrimaryText(title, translations, 'title', activeLang);
+    const resolvedSubheadline = resolvePrimaryText(
+      subheadline,
+      translations,
+      'subheadline',
+      activeLang
+    );
+    const resolvedOverview = resolvePrimaryText(overview, translations, 'overview', activeLang);
+    const resolvedDescription = resolvePrimaryText(
+      description,
+      translations,
+      'description',
+      activeLang
+    );
+    const resolvedSlug = resolveSafeSlug(slug, 'tour', resolvedTitle);
+
     const payload = {
       destinationId,
-      title: title.trim(),
-      slug: slug.trim(),
-      subheadline: subheadline.trim() || null,
+      title: resolvedTitle,
+      slug: resolvedSlug,
+      subheadline: resolvedSubheadline || null,
       category: category.trim(),
       city: city.trim() || null,
       duration: duration.trim(),
@@ -157,11 +187,12 @@ export const TourFormPage: React.FC = () => {
       badge: badge.trim() || null,
       image: image.trim(),
       images,
-      overview: overview.trim() || null,
-      description: description.trim(),
+      overview: resolvedOverview || null,
+      description: resolvedDescription,
       highlights,
       included,
       excluded,
+      translations: cleanTranslations(translations),
       featured,
       status,
       displayOrder: Number(displayOrder) || 0,
@@ -205,21 +236,38 @@ export const TourFormPage: React.FC = () => {
         <form className="card-body" onSubmit={handleSubmit}>
           {formError && <div className="alert alert-danger">{formError}</div>}
 
-          <div className="form-grid">
+          <LanguageTabs
+            activeLang={activeLang}
+            onChange={setActiveLang}
+            translations={translations}
+          />
+
+          <div className="form-grid" dir={activeLang === 'ar' ? 'rtl' : 'ltr'}>
             <div className="field">
               <label className="field-label">
-                Title <span className="field-required">*</span>
+                Title {activeLang === 'en' ? <span className="field-required">*</span> : `(${activeLang.toUpperCase()})`}
               </label>
-              <input
-                className={`input${fieldErrors.title ? ' input-error' : ''}`}
-                value={title}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setTitle(val);
-                  if (!isEdit && !slugTouched) setSlug(slugify(val));
-                }}
-                required
-              />
+              {activeLang === 'en' ? (
+                <input
+                  className={`input${fieldErrors.title ? ' input-error' : ''}`}
+                  value={title}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setTitle(val);
+                    if (!isEdit && !slugTouched) setSlug(slugify(val));
+                  }}
+                  required
+                />
+              ) : (
+                <input
+                  className="input"
+                  value={getTransText(translations, activeLang, 'title')}
+                  onChange={(e) =>
+                    setTranslations((prev) => setTransText(prev, activeLang, 'title', e.target.value))
+                  }
+                  placeholder={title || 'Translated tour title...'}
+                />
+              )}
               {fieldErrors.title && <span className="field-error">{fieldErrors.title}</span>}
             </div>
 
@@ -310,12 +358,27 @@ export const TourFormPage: React.FC = () => {
             </div>
 
             <div className="field form-col-full">
-              <label className="field-label">Subheadline</label>
-              <input
-                className="input"
-                value={subheadline}
-                onChange={(e) => setSubheadline(e.target.value)}
-              />
+              <label className="field-label">
+                Subheadline {activeLang !== 'en' && `(${activeLang.toUpperCase()})`}
+              </label>
+              {activeLang === 'en' ? (
+                <input
+                  className="input"
+                  value={subheadline}
+                  onChange={(e) => setSubheadline(e.target.value)}
+                />
+              ) : (
+                <input
+                  className="input"
+                  value={getTransText(translations, activeLang, 'subheadline')}
+                  onChange={(e) =>
+                    setTranslations((prev) =>
+                      setTransText(prev, activeLang, 'subheadline', e.target.value)
+                    )
+                  }
+                  placeholder={subheadline || 'Translated subheadline...'}
+                />
+              )}
             </div>
 
             <div className="form-col-full">
@@ -334,36 +397,87 @@ export const TourFormPage: React.FC = () => {
             </div>
 
             <div className="field form-col-full">
-              <label className="field-label">Overview</label>
-              <textarea
-                rows={2}
-                className="textarea"
-                value={overview}
-                onChange={(e) => setOverview(e.target.value)}
-              />
+              <label className="field-label">
+                Overview {activeLang !== 'en' && `(${activeLang.toUpperCase()})`}
+              </label>
+              {activeLang === 'en' ? (
+                <textarea
+                  rows={2}
+                  className="textarea"
+                  value={overview}
+                  onChange={(e) => setOverview(e.target.value)}
+                />
+              ) : (
+                <textarea
+                  rows={2}
+                  className="textarea"
+                  value={getTransText(translations, activeLang, 'overview')}
+                  onChange={(e) =>
+                    setTranslations((prev) =>
+                      setTransText(prev, activeLang, 'overview', e.target.value)
+                    )
+                  }
+                  placeholder={overview || 'Translated overview...'}
+                />
+              )}
             </div>
 
             <div className="field form-col-full">
               <label className="field-label">
-                Description <span className="field-required">*</span>
+                Description {activeLang === 'en' ? <span className="field-required">*</span> : `(${activeLang.toUpperCase()})`}
               </label>
-              <textarea
-                rows={4}
-                className={`textarea${fieldErrors.description ? ' input-error' : ''}`}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                required
-              />
+              {activeLang === 'en' ? (
+                <textarea
+                  rows={4}
+                  className={`textarea${fieldErrors.description ? ' input-error' : ''}`}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  required
+                />
+              ) : (
+                <textarea
+                  rows={4}
+                  className="textarea"
+                  value={getTransText(translations, activeLang, 'description')}
+                  onChange={(e) =>
+                    setTranslations((prev) =>
+                      setTransText(prev, activeLang, 'description', e.target.value)
+                    )
+                  }
+                  placeholder={description || 'Translated description...'}
+                />
+              )}
               {fieldErrors.description && (
                 <span className="field-error">{fieldErrors.description}</span>
               )}
             </div>
 
             <div className="form-col-full">
-              <StringListInput label="Highlights" values={highlights} onChange={setHighlights} />
+              <StringListInput
+                label={activeLang === 'en' ? 'Highlights' : `Highlights (${activeLang.toUpperCase()})`}
+                values={activeLang === 'en' ? highlights : getTransList(translations, activeLang, 'highlights')}
+                onChange={(vals) => {
+                  if (activeLang === 'en') setHighlights(vals);
+                  else setTranslations((prev) => setTransList(prev, activeLang, 'highlights', vals));
+                }}
+              />
             </div>
-            <StringListInput label="Included" values={included} onChange={setIncluded} />
-            <StringListInput label="Excluded" values={excluded} onChange={setExcluded} />
+            <StringListInput
+              label={activeLang === 'en' ? 'Included' : `Included (${activeLang.toUpperCase()})`}
+              values={activeLang === 'en' ? included : getTransList(translations, activeLang, 'included')}
+              onChange={(vals) => {
+                if (activeLang === 'en') setIncluded(vals);
+                else setTranslations((prev) => setTransList(prev, activeLang, 'included', vals));
+              }}
+            />
+            <StringListInput
+              label={activeLang === 'en' ? 'Excluded' : `Excluded (${activeLang.toUpperCase()})`}
+              values={activeLang === 'en' ? excluded : getTransList(translations, activeLang, 'excluded')}
+              onChange={(vals) => {
+                if (activeLang === 'en') setExcluded(vals);
+                else setTranslations((prev) => setTransList(prev, activeLang, 'excluded', vals));
+              }}
+            />
 
             <div className="field">
               <label className="field-label">Status</label>

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, Pencil, Plus, Star, Trash2, X, XCircle } from 'lucide-react';
 import { adminClient, AdminApiError } from '@/api/adminClient';
 import { useToast } from '@/context/ToastContext';
+import { useNotifications } from '@/context/NotificationsContext';
 import type { AdminReview, ReviewTargetType } from '@/types/admin';
 
 type ApprovedFilter = 'all' | 'false' | 'true';
@@ -49,6 +50,7 @@ export const ReviewsPage: React.FC = () => {
   const [isApproved, setIsApproved] = useState(true);
 
   const { showSuccess, showError } = useToast();
+  const { refreshNotifications } = useNotifications();
 
   const load = useCallback(async () => {
     setIsLoading(true);
@@ -125,6 +127,7 @@ export const ReviewsPage: React.FC = () => {
       await adminClient.patch(`/reviews/${review.id}`, { isApproved: nextApproved });
       showSuccess(nextApproved ? 'Review approved and published.' : 'Review moved to pending.');
       await load();
+      void refreshNotifications();
     } catch (err: unknown) {
       showError(err instanceof Error ? err.message : 'Failed to update review approval.');
     } finally {
@@ -163,6 +166,7 @@ export const ReviewsPage: React.FC = () => {
       }
       setModalOpen(false);
       await load();
+      void refreshNotifications();
     } catch (err: unknown) {
       if (err instanceof AdminApiError) {
         setFieldErrors(err.fieldErrors);
@@ -183,6 +187,7 @@ export const ReviewsPage: React.FC = () => {
       setConfirmDelete(null);
       showSuccess('Review deleted.');
       await load();
+      void refreshNotifications();
     } catch (err: unknown) {
       showError(err instanceof Error ? err.message : 'Failed to delete review.');
     } finally {

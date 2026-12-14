@@ -1,6 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { PackageTour } from '@/types';
+import { useLanguage } from '@/context/LanguageContext';
+import { getLocalizedList, getLocalizedValue } from '@/utils/localize';
 import styles from './Cards.module.css';
 
 export interface PackageCardProps {
@@ -14,14 +16,18 @@ export const PackageCard: React.FC<PackageCardProps> = ({
   className = '',
   actionText = 'View Details',
 }) => {
+  const { language } = useLanguage();
+  const displayTitle = getLocalizedValue(pkg, 'title', language);
   const route =
     pkg.route ||
     (Array.isArray(pkg.destinationsCovered) && pkg.destinationsCovered.length > 0
       ? pkg.destinationsCovered.join(' • ')
       : 'Cairo • Luxor • Aswan');
   const duration = pkg.duration || `${pkg.durationDays || 8} Days`;
-  const brief = pkg.overview || pkg.description || '';
-  const highlights = (Array.isArray(pkg.highlights) ? pkg.highlights : []).slice(0, 3);
+  const brief =
+    getLocalizedValue(pkg, 'overview', language) ||
+    getLocalizedValue(pkg, 'description', language);
+  const highlights = getLocalizedList(pkg, 'highlights', language).slice(0, 3);
 
   return (
     <article className={`${styles.cardShell} ${className}`}>
@@ -69,7 +75,7 @@ export const PackageCard: React.FC<PackageCardProps> = ({
           ) : null}
         </div>
 
-        <h3 className={styles.title}>{pkg.title}</h3>
+        <h3 className={styles.title}>{displayTitle}</h3>
         {brief && <p className={styles.description}>{brief}</p>}
 
         {highlights.length > 0 && (

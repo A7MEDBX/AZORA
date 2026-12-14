@@ -4,9 +4,18 @@ import { ArrowLeft } from 'lucide-react';
 import { adminClient, AdminApiError } from '@/api/adminClient';
 import { CatalogListView, type CatalogListItem } from '@/components/CatalogListView';
 import { ImageUploadField } from '@/components/ImageUploadField';
+import {
+  cleanTranslations,
+  getTransText,
+  LanguageTabs,
+  resolvePrimaryText,
+  resolveSafeSlug,
+  setTransText,
+  type AdminLanguageCode,
+} from '@/components/LanguageTabs';
 import { SlugField, slugify } from '@/components/SlugField';
 import { useToast } from '@/context/ToastContext';
-import type { AdminSpecialOffer, OfferTargetType } from '@/types/admin';
+import type { AdminSpecialOffer, OfferTargetType, TranslationsMap } from '@/types/admin';
 
 interface TargetOption {
   id: string;
@@ -105,6 +114,8 @@ export const SpecialOfferFormPage: React.FC = () => {
   const [endsAt, setEndsAt] = useState('');
   const [isActive, setIsActive] = useState(true);
   const [displayOrder, setDisplayOrder] = useState('0');
+  const [activeLang, setActiveLang] = useState<AdminLanguageCode>('en');
+  const [translations, setTranslations] = useState<TranslationsMap>({});
 
   useEffect(() => {
     let active = true;
@@ -140,6 +151,7 @@ export const SpecialOfferFormPage: React.FC = () => {
           setEndsAt(o.endsAt ? o.endsAt.slice(0, 16) : '');
           setIsActive(o.isActive);
           setDisplayOrder(String(o.displayOrder));
+          setTranslations(o.translations ?? {});
         } else {
           const optionsRes = await adminClient.get<{ data: TargetOption[] }>(
             TARGET_ENDPOINT_MAP.package
@@ -187,11 +199,20 @@ export const SpecialOfferFormPage: React.FC = () => {
     setFormError(null);
     setFieldErrors({});
 
+    const resolvedTitle = resolvePrimaryText(title, translations, 'title', activeLang);
+    const resolvedDescription = resolvePrimaryText(
+      description,
+      translations,
+      'description',
+      activeLang
+    );
+    const resolvedSlug = resolveSafeSlug(slug, 'offer', resolvedTitle);
+
     const payload = {
-      slug: slug.trim(),
-      title: title.trim(),
+      slug: resolvedSlug,
+      title: resolvedTitle,
       discount: discount.trim(),
-      description: description.trim(),
+      description: resolvedDescription,
       originalPrice: Number(originalPrice) || 0,
       discountedPrice: Number(discountedPrice) || 0,
       validity: validity.trim() || null,
@@ -202,6 +223,7 @@ export const SpecialOfferFormPage: React.FC = () => {
       targetId,
       startsAt: startsAt ? new Date(startsAt).toISOString() : null,
       endsAt: endsAt ? new Date(endsAt).toISOString() : null,
+      translations: cleanTranslations(translations),
       isActive,
       displayOrder: Number(displayOrder) || 0,
     };
@@ -244,21 +266,38 @@ export const SpecialOfferFormPage: React.FC = () => {
         <form className="card-body" onSubmit={handleSubmit}>
           {formError && <div className="alert alert-danger">{formError}</div>}
 
-          <div className="form-grid">
+          <LanguageTabs
+            activeLang={activeLang}
+            onChange={setActiveLang}
+            translations={translations}
+          />
+
+          <div className="form-grid" dir={activeLang === 'ar' ? 'rtl' : 'ltr'}>
             <div className="field">
               <label className="field-label">
-                Title <span className="field-required">*</span>
+                Title {activeLang === 'en' ? <span className="field-required">*</span> : `(${activeLang.toUpperCase()})`}
               </label>
-              <input
-                className="input"
-                value={title}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setTitle(val);
-                  if (!isEdit && !slugTouched) setSlug(slugify(val));
-                }}
-                required
-              />
+              {activeLang === 'en' ? (
+                <input
+                  className="input"
+                  value={title}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setTitle(val);
+                    if (!isEdit && !slugTouched) setSlug(slugify(val));
+                  }}
+                  required
+                />
+              ) : (
+                <input
+                  className="input"
+                  value={getTransText(translations, activeLang, 'title')}
+                  onChange={(e) =>
+                    setTranslations((prev) => setTransText(prev, activeLang, 'title', e.target.value))
+                  }
+                  placeholder={title || 'Translated offer title...'}
+                />
+              )}
             </div>
 
             <SlugField
@@ -391,15 +430,29 @@ export const SpecialOfferFormPage: React.FC = () => {
 
             <div className="field form-col-full">
               <label className="field-label">
-                Description <span className="field-required">*</span>
+                Description {activeLang === 'en' ? <span className="field-required">*</span> : `(${activeLang.toUpperCase()})`}
               </label>
-              <textarea
-                rows={4}
-                className="textarea"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                required
-              />
+              {activeLang === 'en' ? (
+                <textarea
+                  rows={4}
+                  className="textarea"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  required
+                />
+              ) : (
+                <textarea
+                  rows={4}
+                  className="textarea"
+                  value={getTransText(translations, activeLang, 'description')}
+                  onChange={(e) =>
+                    setTranslations((prev) =>
+                      setTransText(prev, activeLang, 'description', e.target.value)
+                    )
+                  }
+                  placeholder={description || 'Translated offer description...'}
+                />
+              )}
             </div>
 
             <div className="field">

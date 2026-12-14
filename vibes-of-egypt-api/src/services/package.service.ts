@@ -45,6 +45,7 @@ const PACKAGE_DETAIL_SELECT = `
     meals,
     accommodation,
     image_url,
+    translations,
     created_at,
     destination:destinations (
       id,

@@ -8,6 +8,8 @@ import {
   ReviewsSection,
 } from '@/components/ui';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { useLanguage } from '@/context/LanguageContext';
+import { getLocalizedList, getLocalizedValue } from '@/utils/localize';
 import type { PackageDetailTemplateProps } from './types';
 import styles from './PackageDetailTemplate.module.css';
 
@@ -15,16 +17,21 @@ export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({
   packageData,
   reviews = [],
 }) => {
+  const { language } = useLanguage();
+  const displayTitle = getLocalizedValue(packageData, 'title', language);
+  const displayOverview = getLocalizedValue(packageData, 'overview', language);
+  const displayDescription = getLocalizedValue(packageData, 'description', language);
+
   usePageMeta({
-    title: `${packageData.title} — Luxury Package`,
-    description: packageData.overview || packageData.description,
+    title: `${displayTitle} — Luxury Package`,
+    description: displayOverview || displayDescription,
     image: packageData.image
   });
 
-  const highlightsList = packageData.highlights || [];
+  const highlightsList = getLocalizedList(packageData, 'highlights', language);
   const dailyItinerary = packageData.dailyItinerary || packageData.itinerary || [];
-  const inclusionsList = packageData.inclusions || [];
-  const exclusionsList = packageData.exclusions || [];
+  const inclusionsList = getLocalizedList(packageData, 'inclusions', language);
+  const exclusionsList = getLocalizedList(packageData, 'exclusions', language);
   const gallery = Array.from(
     new Set(
       [
@@ -48,7 +55,7 @@ export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({
             items={[
               { label: 'Packages', path: '/packages' },
               { label: packageData.category, path: '/packages' },
-              { label: packageData.title }
+              { label: displayTitle }
             ]}
           />
 
@@ -78,7 +85,7 @@ export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({
             </span>
           </div>
 
-          <h1 className={styles.pkgTitle}>{packageData.title}</h1>
+          <h1 className={styles.pkgTitle}>{displayTitle}</h1>
           <p className={styles.routeText}>📍 {packageData.route}</p>
         </div>
       </section>
@@ -91,7 +98,7 @@ export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({
             <div className={styles.mainCol}>
               <div className={styles.card}>
                 <h2 className={styles.cardHeading}>Expedition Overview</h2>
-                <p className={styles.overviewText}>{packageData.description}</p>
+                <p className={styles.overviewText}>{displayDescription}</p>
 
                 {highlightsList.length > 0 && (
                   <>
@@ -127,17 +134,22 @@ export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({
                   <>
                     <h3 className={styles.subHeading}>Day-by-Day Program</h3>
                     <div className={styles.timeline}>
-                      {dailyItinerary.map((step, idx) => (
+                      {dailyItinerary.map((step, idx) => {
+                        const dayTitle = getLocalizedValue(step, 'title', language);
+                        const dayDesc = getLocalizedValue(step, 'desc', language);
+                        const dayMeals = getLocalizedValue(step, 'meals', language);
+                        const dayAccom = getLocalizedValue(step, 'accommodation', language);
+                        return (
                         <div key={idx} className={styles.dayCard}>
                           <div className={styles.dayHeader}>
                             <span className={styles.dayBadge}>Day {step.day || idx + 1}</span>
-                            <h4 className={styles.dayTitle}>{step.title}</h4>
+                            <h4 className={styles.dayTitle}>{dayTitle}</h4>
                           </div>
                           {step.image && (
                             <div style={{ margin: '0.85rem 0', borderRadius: '0.65rem', overflow: 'hidden' }}>
                               <img
                                 src={step.image}
-                                alt={`Day ${step.day || idx + 1}: ${step.title}`}
+                                alt={`Day ${step.day || idx + 1}: ${dayTitle}`}
                                 loading="lazy"
                                 style={{
                                   width: '100%',
@@ -148,8 +160,8 @@ export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({
                               />
                             </div>
                           )}
-                          <p className={styles.dayDesc}>{step.desc}</p>
-                          {(step.meals || step.accommodation || step.destination) && (
+                          <p className={styles.dayDesc}>{dayDesc}</p>
+                          {(dayMeals || dayAccom || step.destination) && (
                             <div className={styles.dayMeta}>
                               {step.destination && (
                                 <Link
@@ -163,12 +175,13 @@ export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({
                                   📍 {step.destination.name}
                                 </Link>
                               )}
-                              {step.meals && <span>🍽️ Meals: {step.meals}</span>}
-                              {step.accommodation && <span>🏨 Stay: {step.accommodation}</span>}
+                              {dayMeals && <span>🍽️ Meals: {dayMeals}</span>}
+                              {dayAccom && <span>🏨 Stay: {dayAccom}</span>}
                             </div>
                           )}
                         </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </>
                 )}

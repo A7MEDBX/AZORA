@@ -5,36 +5,32 @@
 
 /* ── Header Shell ── */
 .header {
-  position: absolute;
+  position: fixed;
   top: 0;
   left: 0;
   right: 0;
   z-index: 100;
-  padding: 0 0 1rem;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  background: transparent;
+  padding: 0 0 0.85rem;
+  transition: background-color 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+  background: linear-gradient(180deg, rgba(17, 17, 15, 0.72) 0%, rgba(17, 17, 15, 0.25) 100%);
 }
 
 .headerScrolled {
   position: fixed;
-  background: rgba(23, 23, 20, 0.94);
+  background: rgba(23, 23, 20, 0.96);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(201, 154, 67, 0.25);
-  padding: 0.75rem 0;
+  border-bottom: 1px solid rgba(201, 154, 67, 0.28);
+  padding: 0 0 0.7rem;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 }
 
-/* ── Top Contact & Social Bar ── */
+/* ── Permanently Fixed Top Contact & Social Bar ── */
 .topBar {
-  background: transparent;
-  padding: 0.55rem 0 0;
-  margin-bottom: 0.85rem;
-  transition: opacity 0.25s ease;
-}
-
-.topBarHidden {
-  display: none;
+  background: #171714;
+  border-bottom: 1px solid rgba(201, 154, 67, 0.24);
+  padding: 0.45rem 0;
+  margin-bottom: 0.65rem;
 }
 
 .topBarInner {
@@ -42,8 +38,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding-bottom: 0.6rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .topBarLeft {
@@ -57,26 +51,26 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.92);
+  color: #f5f0e6;
   transition: color 0.18s ease;
   white-space: nowrap;
 }
 
 .topBarLink:hover {
-  color: var(--color-egyptian-gold);
+  color: #c99a43;
 }
 
 .topBarIcon {
   width: 14px;
   height: 14px;
-  color: rgba(255, 255, 255, 0.9);
+  color: #c99a43;
   flex-shrink: 0;
 }
 
 .topBarLink:hover .topBarIcon {
-  color: var(--color-egyptian-gold);
+  color: #e6c37a;
 }
 
 .topBarRight {
@@ -87,14 +81,14 @@
 .topBarSocials {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.9rem;
 }
 
 .socialIconLink {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: rgba(255, 255, 255, 0.9);
+  color: #f5f0e6;
   transition: color 0.18s ease, transform 0.18s ease;
 }
 
@@ -104,7 +98,7 @@
 }
 
 .socialIconLink:hover {
-  color: var(--color-egyptian-gold);
+  color: #c99a43;
   transform: translateY(-1px);
 }
 

@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
+  Bell,
   BookOpen,
   Briefcase,
+  CheckCheck,
   Compass,
   LayoutDashboard,
   LogOut,
@@ -15,14 +17,49 @@ import {
   Tag,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import {
+  formatRelativeTime,
+  useNotifications,
+  type AdminNotificationItem,
+} from '@/context/NotificationsContext';
 
 export const AdminLayout: React.FC = () => {
   const { adminUser, signOut } = useAuth();
+  const { notifications, counts, markAsRead, markAllAsRead } = useNotifications();
   const navigate = useNavigate();
+
+  const [bellOpen, setBellOpen] = useState(false);
+  const bellWrapRef = useRef<HTMLDivElement>(null);
 
   const handleSignOut = async () => {
     await signOut();
     navigate('/login', { replace: true });
+  };
+
+  useEffect(() => {
+    if (!bellOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (bellWrapRef.current && !bellWrapRef.current.contains(e.target as Node)) {
+        setBellOpen(false);
+      }
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setBellOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [bellOpen]);
+
+  const handleNotificationClick = async (item: AdminNotificationItem) => {
+    setBellOpen(false);
+    if (item.kind === 'inquiry' || item.kind === 'trip_plan') {
+      await markAsRead(item);
+    }
+    navigate(item.route);
   };
 
   const userInitial = (adminUser?.email || 'A').charAt(0).toUpperCase();
@@ -109,6 +146,11 @@ export const AdminLayout: React.FC = () => {
           >
             <MessageSquare size={17} />
             <span>Inquiries</span>
+            {counts.inquiries > 0 && (
+              <span className="sidebar-unread-badge" aria-label={`${counts.inquiries} unread inquiries`}>
+                {counts.inquiries}
+              </span>
+            )}
           </NavLink>
           <NavLink
             to="/trip-plans"
@@ -116,6 +158,11 @@ export const AdminLayout: React.FC = () => {
           >
             <RouteIcon size={17} />
             <span>Trip Plans</span>
+            {counts.tripPlans > 0 && (
+              <span className="sidebar-unread-badge" aria-label={`${counts.tripPlans} unread trip plans`}>
+                {counts.tripPlans}
+              </span>
+            )}
           </NavLink>
           <NavLink
             to="/reviews"
@@ -123,6 +170,11 @@ export const AdminLayout: React.FC = () => {
           >
             <Star size={17} />
             <span>Reviews</span>
+            {counts.reviews > 0 && (
+              <span className="sidebar-unread-badge sidebar-unread-badge-gold" aria-label={`${counts.reviews} pending reviews`}>
+                {counts.reviews}
+              </span>
+            )}
           </NavLink>
         </nav>
       </aside>
@@ -136,7 +188,94 @@ export const AdminLayout: React.FC = () => {
               Live Workspace
             </span>
           </div>
+
           <div className="admin-header-user">
+            {/* Topbar Notification Bell & Dropdown */}
+            <div className="notif-wrap" ref={bellWrapRef}>
+              <button
+                type="button"
+                className={`notif-bell-btn${bellOpen ? ' active' : ''}`}
+                onClick={() => setBellOpen((prev) => !prev)}
+                aria-label="Open notifications"
+                aria-expanded={bellOpen}
+                aria-haspopup="true"
+              >
+                <Bell size={18} />
+                {counts.total > 0 && (
+                  <span className="notif-bell-badge">
+                    {counts.total > 99 ? '99+' : counts.total}
+                  </span>
+                )}
+              </button>
+
+              {bellOpen && (
+                <div className="notif-dropdown" role="menu">
+                  <div className="notif-dropdown-header">
+                    <div>
+                      <strong className="notif-dropdown-title">Notifications</strong>
+                      <span className="notif-dropdown-sub">
+                        {counts.total > 0 ? `${counts.total} unread` : 'All caught up'}
+                      </span>
+                    </div>
+                    {(counts.inquiries > 0 || counts.tripPlans > 0) && (
+                      <button
+                        type="button"
+                        className="notif-mark-all-btn"
+                        onClick={() => void markAllAsRead()}
+                      >
+                        <CheckCheck size={14} />
+                        <span>Mark all as read</span>
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="notif-dropdown-list">
+                    {notifications.length === 0 ? (
+                      <div className="notif-empty">
+                        No unread inquiries, trip plans, or pending reviews.
+                      </div>
+                    ) : (
+                      notifications.slice(0, 12).map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          className="notif-item"
+                          onClick={() => void handleNotificationClick(item)}
+                          role="menuitem"
+                        >
+                          <span className={`notif-item-icon notif-item-icon-${item.kind}`}>
+                            {item.kind === 'inquiry' ? (
+                              <MessageSquare size={14} />
+                            ) : item.kind === 'trip_plan' ? (
+                              <RouteIcon size={14} />
+                            ) : (
+                              <Star size={14} />
+                            )}
+                          </span>
+                          <span className="notif-item-body">
+                            <span className="notif-item-top">
+                              <strong className="notif-item-name">{item.customerName}</strong>
+                              <span className="notif-item-time">
+                                {formatRelativeTime(item.createdAt)}
+                              </span>
+                            </span>
+                            <span className="notif-item-type">
+                              {item.kind === 'inquiry'
+                                ? 'New Inquiry'
+                                : item.kind === 'trip_plan'
+                                ? 'Trip Plan Request'
+                                : 'Pending Review'}
+                            </span>
+                            <span className="notif-item-summary">{item.summary}</span>
+                          </span>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
             <div className="admin-user-chip">
               <span className="admin-user-avatar" aria-hidden="true">
                 {userInitial}

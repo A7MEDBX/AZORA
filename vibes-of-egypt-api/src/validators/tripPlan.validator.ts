@@ -28,6 +28,16 @@ const TRAVEL_STYLES = [
   'Tailor Made',
 ] as const;
 
+const REQUEST_MODES = ['custom', 'specific'] as const;
+const TRIP_PLAN_TARGET_TYPES = [
+  'tour',
+  'package',
+  'cruise',
+  'experience',
+  'destination',
+  'offer',
+] as const;
+
 export const createTripPlanSchema = z
   .object({
     fullName: z
@@ -77,6 +87,14 @@ export const createTripPlanSchema = z
       .pipe(z.string().max(3000, 'Additional notes must be at most 3000 characters'))
       .optional(),
     preferredLanguage: z.string().trim().min(2).max(10).optional(),
+    requestMode: z.enum(REQUEST_MODES).optional(),
+    request_mode: z.enum(REQUEST_MODES).optional(),
+    targetType: z.enum(TRIP_PLAN_TARGET_TYPES).optional().nullable(),
+    target_type: z.enum(TRIP_PLAN_TARGET_TYPES).optional().nullable(),
+    targetSlug: z.string().transform(sanitizeSingleLine).pipe(z.string().max(160)).optional().nullable(),
+    target_slug: z.string().transform(sanitizeSingleLine).pipe(z.string().max(160)).optional().nullable(),
+    targetTitle: z.string().transform(sanitizeSingleLine).pipe(z.string().max(240)).optional().nullable(),
+    target_title: z.string().transform(sanitizeSingleLine).pipe(z.string().max(240)).optional().nullable(),
     // Anti-bot honeypot field (must remain empty for legitimate users)
     website: z.string().max(200).optional(),
   })

@@ -10,6 +10,8 @@ import {
 } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { Container, Button, SectionHeading, ReviewsSection, CardGridSkeleton } from '@/components/ui';
+import { Reveal } from '@/components/ui/Reveal';
+import { VisaLogo, MastercardLogo, PayPalLogo } from '@/components/ui/PaymentLogos';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import {
   DestinationCard,
@@ -235,100 +237,128 @@ export default function HomePage() {
       {/* Featured Destinations Section */}
       <section className={styles.section}>
         <Container size="standard">
-          <div className={styles.sectionHeader}>
-            <SectionHeading
-              overline="The Living Canvas"
-              title={t('sec_destinations_title', 'Iconic Destinations')}
-            />
-            <Link to="/destinations" className={styles.viewAllLink}>
-              View All Destinations →
-            </Link>
-          </div>
-
-          {loadingDestinations && featuredDestinations.length === 0 ? (
-            <CardGridSkeleton count={3} columns={3} />
-          ) : (
-            <div className={styles.destinationsGrid}>
-              {featuredDestinations.map(dest => (
-                <DestinationCard key={dest.id} destination={dest} variant="atlas" />
-              ))}
+          <Reveal>
+            <div className={styles.sectionHeader}>
+              <div className={styles.sectionHeaderLeft}>
+                <SectionHeading
+                  overline="The Living Canvas"
+                  title={t('sec_destinations_title', 'Iconic Destinations')}
+                  subtitle="From Giza’s timeless plateau to the tranquil turquoise bays of the Red Sea and Siwa."
+                />
+                <span className={styles.sectionGoldLine} aria-hidden="true" />
+              </div>
+              <Link to="/destinations" className={styles.viewAllLink}>
+                <span>View All Destinations</span>
+                <span className={styles.viewAllArrow} aria-hidden="true">→</span>
+              </Link>
             </div>
-          )}
+
+            {loadingDestinations && featuredDestinations.length === 0 ? (
+              <CardGridSkeleton count={3} columns={3} />
+            ) : (
+              <div className={styles.destinationsGrid}>
+                {featuredDestinations.map(dest => (
+                  <DestinationCard key={dest.id} destination={dest} variant="atlas" />
+                ))}
+              </div>
+            )}
+          </Reveal>
         </Container>
       </section>
 
       {/* Private Tours Section */}
       <section className={`${styles.section} ${styles.sectionAlt}`}>
         <Container size="standard">
-          <div className={styles.sectionHeader}>
-            <SectionHeading
-              overline="Handcrafted Itineraries"
-              title={t('sec_tours_title', 'Curated Private Tours')}
-            />
-            <Link to="/tours" className={styles.viewAllLink}>
-              View All Tours →
-            </Link>
-          </div>
-
-          {loadingTours && featuredTours.length === 0 ? (
-            <CardGridSkeleton count={4} columns={4} />
-          ) : (
-            <div className={styles.toursGrid}>
-              {featuredTours.map(tour => (
-                <TourCard key={tour.id} tour={tour} />
-              ))}
+          <Reveal>
+            <div className={styles.sectionHeader}>
+              <div className={styles.sectionHeaderLeft}>
+                <SectionHeading
+                  overline="Bespoke Journeys"
+                  title={t('sec_tours_title', 'Curated Private Tours')}
+                  subtitle="Private Egyptologist-led day excursions crafted for unhurried, insider access."
+                />
+                <span className={styles.sectionGoldLine} aria-hidden="true" />
+              </div>
+              <Link to="/tours" className={styles.viewAllLink}>
+                <span>View All Tours</span>
+                <span className={styles.viewAllArrow} aria-hidden="true">→</span>
+              </Link>
             </div>
-          )}
+
+            {loadingTours && featuredTours.length === 0 ? (
+              <CardGridSkeleton count={4} columns={4} />
+            ) : (
+              <div className={styles.toursGrid}>
+                {featuredTours.map(tour => (
+                  <TourCard key={tour.id} tour={tour} />
+                ))}
+              </div>
+            )}
+          </Reveal>
         </Container>
       </section>
 
       {/* Signature Multi-Day Packages Section */}
       <section className={styles.section}>
         <Container size="standard">
-          <div className={styles.sectionHeader}>
-            <SectionHeading
-              overline="Complete Expeditions"
-              title="Signature Multi-Day Packages"
-            />
-            <Link to="/packages" className={styles.viewAllLink}>
-              View All Packages →
-            </Link>
-          </div>
-
-          {loadingPackages && featuredPackages.length === 0 ? (
-            <CardGridSkeleton count={3} columns={3} />
-          ) : (
-            <div className={styles.packagesGrid}>
-              {featuredPackages.map(pkg => (
-                <PackageCard key={pkg.id} pkg={pkg} />
-              ))}
+          <Reveal>
+            <div className={styles.sectionHeader}>
+              <div className={styles.sectionHeaderLeft}>
+                <SectionHeading
+                  overline="Complete Expeditions"
+                  title="Signature Multi-Day Packages"
+                  subtitle="Seamless end-to-end luxury circuits pairing five-star palaces, domestic flights, and Nile voyages."
+                />
+                <span className={styles.sectionGoldLine} aria-hidden="true" />
+              </div>
+              <Link to="/packages" className={styles.viewAllLink}>
+                <span>View All Packages</span>
+                <span className={styles.viewAllArrow} aria-hidden="true">→</span>
+              </Link>
             </div>
-          )}
+
+            {loadingPackages && featuredPackages.length === 0 ? (
+              <CardGridSkeleton count={3} columns={3} />
+            ) : (
+              <div className={styles.packagesGrid}>
+                {featuredPackages.map(pkg => (
+                  <PackageCard key={pkg.id} pkg={pkg} />
+                ))}
+              </div>
+            )}
+          </Reveal>
         </Container>
       </section>
 
       {/* Nile Cruises Spotlight */}
       <section className={`${styles.section} ${styles.sectionAlt}`}>
         <Container size="standard">
-          <div className={styles.sectionHeader}>
-            <SectionHeading
-              overline="Sail in Royalty"
-              title={t('sec_cruises_title', 'Nile & Dahabiya Cruises')}
-            />
-            <Link to="/nile-cruises" className={styles.viewAllLink}>
-              View All Cruises →
-            </Link>
-          </div>
-
-          {loadingCruises && featuredCruises.length === 0 ? (
-            <CardGridSkeleton count={3} columns={3} />
-          ) : (
-            <div className={styles.cruisesGrid}>
-              {featuredCruises.map(cruise => (
-                <CruiseCard key={cruise.id} cruise={cruise} />
-              ))}
+          <Reveal>
+            <div className={styles.sectionHeader}>
+              <div className={styles.sectionHeaderLeft}>
+                <SectionHeading
+                  overline="Sail in Royalty"
+                  title={t('sec_cruises_title', 'Nile & Dahabiya Cruises')}
+                  subtitle="Intimate boutique Dahabiyas and five-star Nile cruisers gliding between Luxor and Aswan."
+                />
+                <span className={styles.sectionGoldLine} aria-hidden="true" />
+              </div>
+              <Link to="/nile-cruises" className={styles.viewAllLink}>
+                <span>View All Cruises</span>
+                <span className={styles.viewAllArrow} aria-hidden="true">→</span>
+              </Link>
             </div>
-          )}
+
+            {loadingCruises && featuredCruises.length === 0 ? (
+              <CardGridSkeleton count={3} columns={3} />
+            ) : (
+              <div className={styles.cruisesGrid}>
+                {featuredCruises.map(cruise => (
+                  <CruiseCard key={cruise.id} cruise={cruise} />
+                ))}
+              </div>
+            )}
+          </Reveal>
         </Container>
       </section>
 
@@ -336,14 +366,125 @@ export default function HomePage() {
       {topReviews && topReviews.length > 0 && (
         <section className={styles.section}>
           <Container size="standard">
-            <ReviewsSection
-              reviews={topReviews}
-              title="Top Traveler Reviews"
-              subtitle="Authentic reflections from guests who explored Egypt with our private Egyptologists."
-            />
+            <Reveal>
+              <ReviewsSection
+                reviews={topReviews}
+                title="Top Traveler Reviews"
+                subtitle="Authentic reflections from guests who explored Egypt with our private Egyptologists."
+              />
+            </Reveal>
           </Container>
         </section>
       )}
+
+      {/* Upgraded Luxury "Why Travel With Vibes of Egypt" Showcase */}
+      <section className={styles.whySection} aria-label="Why Travel With Vibes of Egypt">
+        <Container size="standard">
+          <div className={styles.whyHeader}>
+            <span className={styles.whyEyebrow}>The Vibes of Egypt Standard</span>
+            <h2 className={styles.whyHeading}>Why Travel With Vibes of Egypt</h2>
+            <p className={styles.whySubtitle}>
+              Every private journey is orchestrated with Egyptian hospitality, academic depth, and effortless logistical precision.
+            </p>
+            <span className={styles.whyGoldLine} aria-hidden="true" />
+          </div>
+
+          <div className={styles.whyGrid}>
+            <article className={styles.whyCard}>
+              <div className={styles.whyCardTop}>
+                <span className={styles.whyIconCircle} aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
+                    <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
+                  </svg>
+                </span>
+                <span className={styles.whyIndex}>01</span>
+              </div>
+              <h3 className={styles.whyCardTitle}>24/7 Private Concierge</h3>
+              <p className={styles.whyCardDesc}>
+                Dedicated WhatsApp &amp; phone support from airport VIP meet-and-assist through every transfer, dining reservation, and departure.
+              </p>
+            </article>
+
+            <article className={styles.whyCard}>
+              <div className={styles.whyCardTop}>
+                <span className={styles.whyIconCircle} aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M3 21h18" />
+                    <path d="M5 21V8l7-5 7 5v13" />
+                    <path d="M9 21v-8h6v8" />
+                    <path d="M9 10h6" />
+                  </svg>
+                </span>
+                <span className={styles.whyIndex}>02</span>
+              </div>
+              <h3 className={styles.whyCardTitle}>Master Egyptologists</h3>
+              <p className={styles.whyCardDesc}>
+                Licensed, university-trained historians offering private, unhurried access to Egypt’s pyramids, royal tombs, and living heritage.
+              </p>
+            </article>
+
+            <article className={styles.whyCard}>
+              <div className={styles.whyCardTop}>
+                <span className={styles.whyIconCircle} aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="9.5" />
+                    <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+                  </svg>
+                </span>
+                <span className={styles.whyIndex}>03</span>
+              </div>
+              <h3 className={styles.whyCardTitle}>100% Tailor-Made Itineraries</h3>
+              <p className={styles.whyCardDesc}>
+                Handcrafted routes, 5-star landmark hotels, and private air-conditioned transfers designed around your pace and curiosities.
+              </p>
+            </article>
+
+            <article className={styles.whyCard}>
+              <div className={styles.whyCardTop}>
+                <span className={styles.whyIconCircle} aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <polyline points="9 12 11 14 15 10" />
+                  </svg>
+                </span>
+                <span className={styles.whyIndex}>04</span>
+              </div>
+              <h3 className={styles.whyCardTitle}>Transparent &amp; Flexible Booking</h3>
+              <p className={styles.whyCardDesc}>
+                Clear all-inclusive pricing with zero hidden fees, instant confirmation, and flexible rescheduling for total peace of mind.
+              </p>
+            </article>
+          </div>
+        </Container>
+      </section>
+
+      {/* Homepage-Only Prominent Accepted Payment Methods Section */}
+      <section className={styles.homePaymentSection} aria-label="Accepted Payment Methods">
+        <Container size="standard" className={styles.homePaymentInner}>
+          <div className={styles.homePaymentHeader}>
+            <span className={styles.homePaymentEyebrow}>Global Payment Security</span>
+            <h2 className={styles.homePaymentHeading}>Secure &amp; Flexible Payment Methods</h2>
+            <p className={styles.homePaymentSubtitle}>
+              Encrypted international transactions with instant booking confirmation
+            </p>
+          </div>
+
+          <div className={styles.homePaymentLogos}>
+            <div className={styles.homePaymentLogoCard} title="Visa">
+              <VisaLogo variant="light" className={styles.homePayLogoSvg} />
+            </div>
+
+            <div className={styles.homePaymentLogoCard} title="Mastercard">
+              <MastercardLogo variant="light" className={styles.homePayLogoSvgTall} />
+            </div>
+
+            <div className={styles.homePaymentLogoCard} title="PayPal">
+              <PayPalLogo variant="light" className={styles.homePayLogoSvg} />
+            </div>
+          </div>
+        </Container>
+      </section>
     </div>
   );
 }

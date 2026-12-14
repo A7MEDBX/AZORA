@@ -24,10 +24,29 @@ app.use(
   })
 );
 
+const LOCAL_DEV_ORIGIN_REGEX =
+  /^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3})(:\d+)?$/i;
+
 // CORS configuration
 app.use(
   cors({
-    origin: env.CORS_ORIGINS.includes('*') ? true : env.CORS_ORIGINS,
+    origin: (origin, callback) => {
+      // Allow non-browser / same-origin requests with no Origin header
+      if (!origin) {
+        callback(null, true);
+        return;
+      }
+      if (env.CORS_ORIGINS.includes('*') || env.CORS_ORIGINS.includes(origin)) {
+        callback(null, true);
+        return;
+      }
+      // In non-production dev/test, allow local loopback & LAN dev origins (e.g. 127.0.0.1:3000)
+      if (env.NODE_ENV !== 'production' && LOCAL_DEV_ORIGIN_REGEX.test(origin)) {
+        callback(null, true);
+        return;
+      }
+      callback(null, false);
+    },
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
     exposedHeaders: ['RateLimit-Limit', 'RateLimit-Remaining', 'RateLimit-Reset', 'Retry-After'],

@@ -36,6 +36,7 @@ export function mapTour(row: TourRow): TourDto {
     inclusions: included,
     itinerary,
     ...(row.inquiry_info ? { inquiryInfo: row.inquiry_info } : {}),
+    translations: row.translations ?? {},
     featured: Boolean(row.is_featured),
   };
 }

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ADMIN_STATUSES, slugSchema } from './common.validator';
+import { ADMIN_STATUSES, slugSchema, translationsSchema } from './common.validator';
 
 export const packageDestinationLinkSchema = z.object({
   destinationId: z.string().trim().uuid('destinationId must be a valid UUID'),
@@ -15,6 +15,7 @@ export const packageItineraryDayInputSchema = z.object({
   meals: z.string().trim().max(200).optional().nullable(),
   overnightLocation: z.string().trim().max(200).optional().nullable(),
   accommodation: z.string().trim().max(200).optional().nullable(),
+  translations: translationsSchema,
 });
 
 export const createPackageSchema = z
@@ -39,6 +40,7 @@ export const createPackageSchema = z
     accommodation: z.string().trim().max(500).optional().nullable(),
     inclusions: z.array(z.string().trim().min(1)).default([]),
     exclusions: z.array(z.string().trim().min(1)).default([]),
+    translations: translationsSchema,
     featured: z.boolean().default(false),
     status: z.enum(ADMIN_STATUSES).optional(),
     isPublished: z.boolean().optional(),

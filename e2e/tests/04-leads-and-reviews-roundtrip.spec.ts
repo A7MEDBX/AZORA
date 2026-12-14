@@ -49,15 +49,15 @@ test.describe('04 — Customer Submissions (Inquiries & Trip Plans) & Reviews Mo
       // 2. Complete & Submit Trip Planner Wizard on :3000/plan-your-trip -> Verify 201 & Ref ID
       await webPage.goto(`${E2E_CONFIG.webBaseUrl}/plan-your-trip`);
       // Step 1 -> Step 2 (default destinations cairo-giza & luxor are preselected)
-      await webPage.getByRole('button', { name: /Continue to Step 2/i }).click();
+      await webPage.getByRole('button', { name: /Continue to/i }).click();
       // Step 2 -> Step 3
-      await webPage.getByRole('button', { name: /Continue to Step 3/i }).click();
+      await webPage.getByRole('button', { name: /Continue to/i }).click();
       // Step 3 -> Step 4
-      await webPage.getByRole('button', { name: /Continue to Step 4/i }).click();
+      await webPage.getByRole('button', { name: /Continue to/i }).click();
       // Step 4 -> Step 5 (default interests are preselected)
-      await webPage.getByRole('button', { name: /Continue to Step 5/i }).click();
+      await webPage.getByRole('button', { name: /Continue to/i }).click();
       // Step 5 -> Step 6
-      await webPage.getByRole('button', { name: /Continue to Step 6/i }).click();
+      await webPage.getByRole('button', { name: /Continue to/i }).click();
       // Step 6: Contact Details
       await webPage
         .getByPlaceholder('e.g. Lord Charles Sterling')
@@ -65,7 +65,7 @@ test.describe('04 — Customer Submissions (Inquiries & Trip Plans) & Reviews Mo
       await webPage.getByPlaceholder('e.g. sterling@luxuryvoyage.com').fill(tripPlanEmail);
       await webPage.getByPlaceholder('+44 7911 123456').fill('+44 7911 999888');
       await webPage.getByPlaceholder('United Kingdom / United States').fill('United Kingdom');
-      await webPage.getByRole('button', { name: /Continue to Step 7/i }).click();
+      await webPage.getByRole('button', { name: /Continue to/i }).click();
 
       // Step 7: Submit
       const tripPlanPostPromise = webPage.waitForResponse(
@@ -135,7 +135,8 @@ test.describe('04 — Customer Submissions (Inquiries & Trip Plans) & Reviews Mo
         .locator('table.data-table tbody tr')
         .filter({ hasText: tripPlanEmail })
         .first();
-      await expect(reloadedPlanRow.locator('.badge')).toHaveText(/reviewing/i);
+      await expect(reloadedPlanRow.locator('.badge', { hasText: /Custom Plan/i })).toBeVisible();
+      await expect(reloadedPlanRow.locator('.badge', { hasText: /reviewing/i })).toBeVisible();
 
       await reloadedPlanRow.click();
       await adminPage

@@ -4,10 +4,22 @@ import { ArrowLeft } from 'lucide-react';
 import { adminClient, AdminApiError } from '@/api/adminClient';
 import { CatalogListView, type CatalogListItem } from '@/components/CatalogListView';
 import { ImageUploadField } from '@/components/ImageUploadField';
+import {
+  cleanTranslations,
+  getTransList,
+  getTransText,
+  LanguageTabs,
+  resolvePrimaryList,
+  resolvePrimaryText,
+  resolveSafeSlug,
+  setTransList,
+  setTransText,
+  type AdminLanguageCode,
+} from '@/components/LanguageTabs';
 import { SlugField, slugify } from '@/components/SlugField';
 import { StringListInput } from '@/components/StringListInput';
 import { useToast } from '@/context/ToastContext';
-import type { AdminJournalArticle, AdminStatus } from '@/types/admin';
+import type { AdminJournalArticle, AdminStatus, TranslationsMap } from '@/types/admin';
 
 export const JournalListPage: React.FC = () => {
   const [items, setItems] = useState<AdminJournalArticle[]>([]);
@@ -88,6 +100,8 @@ export const JournalFormPage: React.FC = () => {
   const [tags, setTags] = useState<string[]>([]);
   const [featured, setFeatured] = useState(false);
   const [status, setStatus] = useState<AdminStatus>('draft');
+  const [activeLang, setActiveLang] = useState<AdminLanguageCode>('en');
+  const [translations, setTranslations] = useState<TranslationsMap>({});
 
   useEffect(() => {
     if (!id) return;
@@ -109,6 +123,7 @@ export const JournalFormPage: React.FC = () => {
         setTags(a.tags ?? []);
         setFeatured(a.featured);
         setStatus(a.status);
+        setTranslations(a.translations ?? {});
       })
       .catch((err: unknown) => {
         if (active) showError(err instanceof Error ? err.message : 'Failed to load article.');
@@ -132,17 +147,23 @@ export const JournalFormPage: React.FC = () => {
       .map((p) => p.trim())
       .filter(Boolean);
 
+    const resolvedTitle = resolvePrimaryText(title, translations, 'title', activeLang);
+    const resolvedExcerpt = resolvePrimaryText(excerpt, translations, 'excerpt', activeLang);
+    const resolvedContent = resolvePrimaryList(paragraphs, translations, 'content', activeLang);
+    const resolvedSlug = resolveSafeSlug(slug, 'article', resolvedTitle);
+
     const payload = {
-      title: title.trim(),
-      slug: slug.trim(),
-      excerpt: excerpt.trim(),
+      title: resolvedTitle,
+      slug: resolvedSlug,
+      excerpt: resolvedExcerpt,
       category: category.trim(),
       readTime: readTime.trim(),
       author: author.trim(),
       authorRole: authorRole.trim() || null,
       image: image.trim(),
-      content: paragraphs,
+      content: resolvedContent,
       tags,
+      translations: cleanTranslations(translations),
       featured,
       status,
     };
@@ -185,21 +206,38 @@ export const JournalFormPage: React.FC = () => {
         <form className="card-body" onSubmit={handleSubmit}>
           {formError && <div className="alert alert-danger">{formError}</div>}
 
-          <div className="form-grid">
+          <LanguageTabs
+            activeLang={activeLang}
+            onChange={setActiveLang}
+            translations={translations}
+          />
+
+          <div className="form-grid" dir={activeLang === 'ar' ? 'rtl' : 'ltr'}>
             <div className="field">
               <label className="field-label">
-                Title <span className="field-required">*</span>
+                Title {activeLang === 'en' ? <span className="field-required">*</span> : `(${activeLang.toUpperCase()})`}
               </label>
-              <input
-                className="input"
-                value={title}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setTitle(val);
-                  if (!isEdit && !slugTouched) setSlug(slugify(val));
-                }}
-                required
-              />
+              {activeLang === 'en' ? (
+                <input
+                  className="input"
+                  value={title}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setTitle(val);
+                    if (!isEdit && !slugTouched) setSlug(slugify(val));
+                  }}
+                  required
+                />
+              ) : (
+                <input
+                  className="input"
+                  value={getTransText(translations, activeLang, 'title')}
+                  onChange={(e) =>
+                    setTranslations((prev) => setTransText(prev, activeLang, 'title', e.target.value))
+                  }
+                  placeholder={title || 'Translated article title...'}
+                />
+              )}
             </div>
 
             <SlugField
@@ -271,30 +309,62 @@ export const JournalFormPage: React.FC = () => {
 
             <div className="field form-col-full">
               <label className="field-label">
-                Excerpt <span className="field-required">*</span>
+                Excerpt {activeLang === 'en' ? <span className="field-required">*</span> : `(${activeLang.toUpperCase()})`}
               </label>
-              <textarea
-                rows={2}
-                className={`textarea${fieldErrors.excerpt ? ' input-error' : ''}`}
-                value={excerpt}
-                onChange={(e) => setExcerpt(e.target.value)}
-                required
-              />
+              {activeLang === 'en' ? (
+                <textarea
+                  rows={2}
+                  className={`textarea${fieldErrors.excerpt ? ' input-error' : ''}`}
+                  value={excerpt}
+                  onChange={(e) => setExcerpt(e.target.value)}
+                  required
+                />
+              ) : (
+                <textarea
+                  rows={2}
+                  className="textarea"
+                  value={getTransText(translations, activeLang, 'excerpt')}
+                  onChange={(e) =>
+                    setTranslations((prev) =>
+                      setTransText(prev, activeLang, 'excerpt', e.target.value)
+                    )
+                  }
+                  placeholder={excerpt || 'Translated excerpt...'}
+                />
+              )}
               {fieldErrors.excerpt && <span className="field-error">{fieldErrors.excerpt}</span>}
             </div>
 
             <div className="field form-col-full">
               <label className="field-label">
                 Article Content (Separate paragraphs with a blank line){' '}
-                <span className="field-required">*</span>
+                {activeLang === 'en' ? <span className="field-required">*</span> : `(${activeLang.toUpperCase()})`}
               </label>
-              <textarea
-                rows={10}
-                className={`textarea${fieldErrors.content ? ' input-error' : ''}`}
-                value={contentText}
-                onChange={(e) => setContentText(e.target.value)}
-                required
-              />
+              {activeLang === 'en' ? (
+                <textarea
+                  rows={10}
+                  className={`textarea${fieldErrors.content ? ' input-error' : ''}`}
+                  value={contentText}
+                  onChange={(e) => setContentText(e.target.value)}
+                  required
+                />
+              ) : (
+                <textarea
+                  rows={10}
+                  className="textarea"
+                  value={getTransList(translations, activeLang, 'content').join('\n\n')}
+                  onChange={(e) => {
+                    const nextParagraphs = e.target.value
+                      .split(/\n{2,}/)
+                      .map((p) => p.trim())
+                      .filter(Boolean);
+                    setTranslations((prev) =>
+                      setTransList(prev, activeLang, 'content', nextParagraphs)
+                    );
+                  }}
+                  placeholder="Translated article paragraphs (separate paragraphs with a blank line)..."
+                />
+              )}
               {fieldErrors.content && <span className="field-error">{fieldErrors.content}</span>}
             </div>
 

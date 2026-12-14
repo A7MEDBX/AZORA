@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Mail, Search, Trash2, X } from 'lucide-react';
 import { adminClient } from '@/api/adminClient';
+import { useNotifications } from '@/context/NotificationsContext';
 import { useToast } from '@/context/ToastContext';
 import type { AdminTripPlan, TripPlanStatus } from '@/types/admin';
 
@@ -42,6 +44,8 @@ export const TripPlansPage: React.FC = () => {
   const [confirmDelete, setConfirmDelete] = useState<AdminTripPlan | null>(null);
   const [deleting, setDeleting] = useState(false);
   const { showSuccess, showError } = useToast();
+  const { refreshNotifications } = useNotifications();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const load = useCallback(async () => {
     setIsLoading(true);
@@ -65,6 +69,16 @@ export const TripPlansPage: React.FC = () => {
     return () => window.clearTimeout(timer);
   }, [load]);
 
+  useEffect(() => {
+    const openId = searchParams.get('open');
+    if (!openId || plans.length === 0) return;
+    const match = plans.find((item) => item.id === openId);
+    if (match) {
+      setSelected(match);
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, plans, setSearchParams]);
+
   const handleStatusChange = async (plan: AdminTripPlan, nextStatus: TripPlanStatus) => {
     setUpdatingStatus(true);
     try {
@@ -73,6 +87,7 @@ export const TripPlansPage: React.FC = () => {
       });
       setSelected(res.data);
       setPlans((prev) => prev.map((item) => (item.id === res.data.id ? res.data : item)));
+      void refreshNotifications();
       showSuccess(`Trip plan status updated to "${nextStatus}".`);
     } catch (err: unknown) {
       showError(err instanceof Error ? err.message : 'Failed to update trip plan status.');
@@ -89,6 +104,7 @@ export const TripPlansPage: React.FC = () => {
       setPlans((prev) => prev.filter((item) => item.id !== confirmDelete.id));
       if (selected?.id === confirmDelete.id) setSelected(null);
       setConfirmDelete(null);
+      void refreshNotifications();
       showSuccess('Trip plan deleted.');
     } catch (err: unknown) {
       showError(err instanceof Error ? err.message : 'Failed to delete trip plan.');
@@ -159,6 +175,7 @@ export const TripPlansPage: React.FC = () => {
               <thead>
                 <tr>
                   <th>Traveler</th>
+                  <th>Mode &amp; Target</th>
                   <th>Travel Window</th>
                   <th>Party</th>
                   <th>Destinations</th>
@@ -178,6 +195,34 @@ export const TripPlansPage: React.FC = () => {
                       <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                         {plan.email}
                       </div>
+                    </td>
+                    <td>
+                      <span
+                        className={`badge ${
+                          plan.requestMode === 'specific'
+                            ? 'mode-badge-specific'
+                            : 'mode-badge-custom'
+                        }`}
+                      >
+                        {plan.requestMode === 'specific' ? 'Specific Trip' : 'Custom Plan'}
+                      </span>
+                      {plan.targetTitle && (
+                        <div
+                          style={{
+                            fontSize: '0.76rem',
+                            color: 'var(--text-secondary)',
+                            marginTop: 4,
+                            maxWidth: 200,
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                          }}
+                          title={plan.targetTitle}
+                        >
+                          {plan.targetType ? `[${plan.targetType}] ` : ''}
+                          {plan.targetTitle}
+                        </div>
+                      )}
                     </td>
                     <td style={{ fontSize: '0.82rem' }}>
                       {plan.travelStartDate
@@ -244,7 +289,18 @@ export const TripPlansPage: React.FC = () => {
               }}
             >
               <div>
-                <h2 style={{ margin: 0, fontSize: '1.2rem' }}>{selected.fullName}</h2>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <h2 style={{ margin: 0, fontSize: '1.2rem' }}>{selected.fullName}</h2>
+                  <span
+                    className={`badge ${
+                      selected.requestMode === 'specific'
+                        ? 'mode-badge-specific'
+                        : 'mode-badge-custom'
+                    }`}
+                  >
+                    {selected.requestMode === 'specific' ? 'Specific Trip' : 'Custom Plan'}
+                  </span>
+                </div>
                 <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: 2 }}>
                   Submitted {formatDate(selected.createdAt)} • {selected.durationDays} days
                 </div>
@@ -258,6 +314,29 @@ export const TripPlansPage: React.FC = () => {
                 <X size={16} />
               </button>
             </div>
+
+            {selected.targetTitle && (
+              <div
+                style={{
+                  marginBottom: '1rem',
+                  padding: '0.7rem 0.9rem',
+                  borderRadius: 8,
+                  background: 'rgba(212, 167, 79, 0.1)',
+                  border: '1px solid rgba(212, 167, 79, 0.35)',
+                  fontSize: '0.84rem',
+                }}
+              >
+                <strong style={{ color: 'var(--gold, #d4a74f)', display: 'block', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                  Requested {selected.targetType ?? 'Trip'}
+                </strong>
+                <div style={{ fontWeight: 600, marginTop: 2 }}>{selected.targetTitle}</div>
+                {selected.targetSlug && (
+                  <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: 2 }}>
+                    Slug: {selected.targetSlug}
+                  </div>
+                )}
+              </div>
+            )}
 
             <div className="form-grid" style={{ marginBottom: '1rem', fontSize: '0.85rem' }}>
               <div>

@@ -25,6 +25,10 @@ interface TripPlanRow {
   country: string;
   additional_notes: string | null;
   preferred_language: string;
+  request_mode?: 'custom' | 'specific' | null;
+  target_type?: 'tour' | 'package' | 'cruise' | 'experience' | 'destination' | 'offer' | null;
+  target_slug?: string | null;
+  target_title?: string | null;
   status: string;
   created_at: string;
 }
@@ -47,6 +51,10 @@ export interface AdminTripPlanDto {
   country: string;
   additionalNotes: string | null;
   preferredLanguage: string;
+  requestMode: 'custom' | 'specific';
+  targetType: 'tour' | 'package' | 'cruise' | 'experience' | 'destination' | 'offer' | null;
+  targetSlug: string | null;
+  targetTitle: string | null;
   status: string;
   createdAt: string;
 }
@@ -70,6 +78,10 @@ function mapAdminTripPlan(row: TripPlanRow): AdminTripPlanDto {
     country: row.country,
     additionalNotes: row.additional_notes,
     preferredLanguage: row.preferred_language,
+    requestMode: row.request_mode === 'specific' ? 'specific' : 'custom',
+    targetType: row.target_type ?? null,
+    targetSlug: row.target_slug ?? null,
+    targetTitle: row.target_title ?? null,
     status: row.status,
     createdAt: row.created_at,
   };

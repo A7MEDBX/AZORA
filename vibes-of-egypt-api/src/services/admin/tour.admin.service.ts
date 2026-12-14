@@ -91,6 +91,7 @@ export async function createAdminTour(input: CreateTourInput): Promise<AdminTour
       excluded: input.excluded,
       itinerary: input.itinerary,
       inquiry_info: input.inquiryInfo ?? null,
+      translations: input.translations ?? {},
       is_featured: input.featured,
       is_published: isPublished,
       sort_order: input.displayOrder,
@@ -126,6 +127,7 @@ export async function updateAdminTour(id: string, input: UpdateTourInput): Promi
   if (input.excluded !== undefined) updates.excluded = input.excluded;
   if (input.itinerary !== undefined) updates.itinerary = input.itinerary;
   if (input.inquiryInfo !== undefined) updates.inquiry_info = input.inquiryInfo;
+  if (input.translations !== undefined) updates.translations = input.translations;
   if (input.featured !== undefined) updates.is_featured = input.featured;
   if (input.displayOrder !== undefined) updates.sort_order = input.displayOrder;
 

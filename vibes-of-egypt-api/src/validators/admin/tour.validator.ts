@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ADMIN_STATUSES, slugSchema } from './common.validator';
+import { ADMIN_STATUSES, slugSchema, translationsSchema } from './common.validator';
 
 const tourItineraryItemSchema = z.object({
   day: z.coerce.number().int().min(1).optional(),
@@ -31,6 +31,7 @@ export const createTourSchema = z
     excluded: z.array(z.string().trim().min(1)).default([]),
     itinerary: z.array(tourItineraryItemSchema).default([]),
     inquiryInfo: z.string().trim().max(500).optional().nullable(),
+    translations: translationsSchema,
     featured: z.boolean().default(false),
     status: z.enum(ADMIN_STATUSES).optional(),
     isPublished: z.boolean().optional(),

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ADMIN_STATUSES, slugSchema } from './common.validator';
+import { ADMIN_STATUSES, slugSchema, translationsSchema } from './common.validator';
 
 const OFFER_TARGET_TYPES = ['tour', 'package', 'cruise', 'experience'] as const;
 
@@ -25,6 +25,7 @@ const baseOfferFields = z.object({
   targetId: z.string().trim().uuid('targetId must be a valid UUID'),
   startsAt: isoDateTimeSchema,
   endsAt: isoDateTimeSchema,
+  translations: translationsSchema,
   isActive: z.boolean().optional(),
   status: z.enum(ADMIN_STATUSES).optional(),
   displayOrder: z.coerce.number().int().min(0).default(0),

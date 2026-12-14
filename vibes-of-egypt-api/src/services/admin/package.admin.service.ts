@@ -47,6 +47,7 @@ const PACKAGE_FULL_SELECT = `
     meals,
     accommodation,
     image_url,
+    translations,
     created_at,
     destination:destinations (
       id,
@@ -131,6 +132,7 @@ async function syncPackageItineraryDays(
     meals: day.meals ?? null,
     accommodation: day.accommodation ?? day.overnightLocation ?? null,
     image_url: day.imageUrl ?? null,
+    translations: day.translations ?? {},
   }));
 
   const { error: insertError } = await supabase.from('package_itinerary_days').insert(rows);
@@ -198,6 +200,7 @@ export async function createAdminPackage(input: CreatePackageInput): Promise<Adm
       accommodation: input.accommodation ?? null,
       inclusions: input.inclusions,
       exclusions: input.exclusions,
+      translations: input.translations ?? {},
       is_featured: input.featured,
       is_published: isPublished,
       sort_order: input.displayOrder,
@@ -248,6 +251,7 @@ export async function updateAdminPackage(
   if (input.accommodation !== undefined) updates.accommodation = input.accommodation;
   if (input.inclusions !== undefined) updates.inclusions = input.inclusions;
   if (input.exclusions !== undefined) updates.exclusions = input.exclusions;
+  if (input.translations !== undefined) updates.translations = input.translations;
   if (input.featured !== undefined) updates.is_featured = input.featured;
   if (input.displayOrder !== undefined) updates.sort_order = input.displayOrder;
 

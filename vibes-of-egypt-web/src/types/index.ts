@@ -1,4 +1,6 @@
-export type SupportedLanguage = 'en' | 'de' | 'fr' | 'es' | 'ja' | 'ru';
+export type SupportedLanguage = 'en' | 'ar' | 'de' | 'fr' | 'es' | 'ja' | 'ru';
+
+export type TranslationsMap = Record<string, Record<string, unknown>>;
 
 export interface PracticalInfo {
   bestSeason?: string;
@@ -34,6 +36,7 @@ export interface Destination {
   gallery: string[];
   bestTimeToVisit: string;
   practicalInfo?: PracticalInfo;
+  translations?: TranslationsMap;
   featured?: boolean;
   tours?: Tour[];
   packages?: PackageTour[];
@@ -77,6 +80,7 @@ export interface Tour {
   inclusions?: string[];
   itinerary: TourItineraryDay[];
   inquiryInfo?: string;
+  translations?: TranslationsMap;
   featured?: boolean;
 }
 
@@ -87,6 +91,7 @@ export interface PackageItineraryDay {
   meals?: string;
   accommodation?: string;
   image?: string;
+  translations?: TranslationsMap;
   destination?: DestinationSummary;
 }
 
@@ -121,6 +126,7 @@ export interface PackageTour {
   accommodation: string;
   inclusions: string[];
   exclusions: string[];
+  translations?: TranslationsMap;
   featured?: boolean;
 }
 
@@ -172,6 +178,7 @@ export interface Cruise {
   amenities: string[];
   shipInfo: CruiseShipInfo;
   itinerary: CruiseItineraryDay[];
+  translations?: TranslationsMap;
   featured?: boolean;
 }
 
@@ -204,6 +211,7 @@ export interface Experience {
   highlights: string[];
   practicalInfo: ExperiencePracticalInfo;
   inquiryCta?: string;
+  translations?: TranslationsMap;
   featured?: boolean;
 }
 
@@ -221,6 +229,7 @@ export interface JournalArticle {
   authorAvatar?: string;
   content: string[];
   tags?: string[];
+  translations?: TranslationsMap;
 }
 
 export type Article = JournalArticle;
@@ -245,6 +254,7 @@ export interface SpecialOffer {
   badge: string;
   slug: string;
   targetType: 'tour' | 'package' | 'cruise' | 'experience';
+  translations?: TranslationsMap;
 }
 
 export interface TeamMember {

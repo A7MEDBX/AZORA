@@ -1,3 +1,5 @@
+export type TranslationsMap = Record<string, Record<string, unknown>>;
+
 export interface PracticalInfoDto {
   bestSeason?: string;
   currency?: string;
@@ -32,6 +34,7 @@ export interface DestinationDto {
   gallery: string[];
   bestTimeToVisit: string;
   practicalInfo?: PracticalInfoDto;
+  translations?: TranslationsMap;
   featured: boolean;
 }
 
@@ -79,6 +82,7 @@ export interface TourDto {
   inclusions: string[];
   itinerary: TourItineraryDayDto[];
   inquiryInfo?: string;
+  translations?: TranslationsMap;
   featured: boolean;
 }
 
@@ -89,6 +93,7 @@ export interface PackageItineraryDayDto {
   meals?: string;
   accommodation?: string;
   image?: string;
+  translations?: TranslationsMap;
   destination?: DestinationSummaryDto;
 }
 
@@ -123,6 +128,7 @@ export interface PackageDto {
   accommodation: string;
   inclusions: string[];
   exclusions: string[];
+  translations?: TranslationsMap;
   featured: boolean;
 }
 
@@ -172,6 +178,7 @@ export interface CruiseDto {
   amenities: string[];
   shipInfo: CruiseShipInfoDto;
   itinerary: CruiseItineraryDayDto[];
+  translations?: TranslationsMap;
   featured: boolean;
 }
 
@@ -204,6 +211,7 @@ export interface ExperienceDto {
   highlights: string[];
   practicalInfo: ExperiencePracticalInfoDto;
   inquiryCta?: string;
+  translations?: TranslationsMap;
   featured: boolean;
 }
 
@@ -222,6 +230,7 @@ export interface JournalArticleDto {
   authorAvatar?: string;
   content: string[];
   tags: string[];
+  translations?: TranslationsMap;
   featured: boolean;
 }
 
@@ -241,6 +250,7 @@ export interface SpecialOfferDto {
   targetType: 'tour' | 'package' | 'cruise' | 'experience';
   startsAt?: string;
   endsAt?: string;
+  translations?: TranslationsMap;
 }
 
 export interface ReviewDto {

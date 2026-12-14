@@ -85,6 +85,7 @@ export async function createAdminOffer(input: CreateOfferInput): Promise<AdminOf
       target_slug: target.slug,
       starts_at: input.startsAt ?? null,
       ends_at: input.endsAt ?? null,
+      translations: input.translations ?? {},
       is_active: isActive,
       sort_order: input.displayOrder,
     })
@@ -135,6 +136,7 @@ export async function updateAdminOffer(
   if (input.badge !== undefined) updates.badge = input.badge;
   if (input.startsAt !== undefined) updates.starts_at = input.startsAt;
   if (input.endsAt !== undefined) updates.ends_at = input.endsAt;
+  if (input.translations !== undefined) updates.translations = input.translations;
   if (input.displayOrder !== undefined) updates.sort_order = input.displayOrder;
 
   if (input.status !== undefined) {

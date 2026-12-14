@@ -30,9 +30,25 @@ export class ApiClientError extends Error {
   }
 }
 
-export const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000/api'
-).replace(/\/+$/, '');
+function resolveDefaultApiBaseUrl(): string {
+  const configured = import.meta.env.VITE_API_BASE_URL;
+  if (configured && configured.trim().length > 0) {
+    return configured.trim().replace(/\/+$/, '');
+  }
+  if (typeof window !== 'undefined' && window.location?.hostname) {
+    const host = window.location.hostname;
+    if (
+      host === '127.0.0.1' ||
+      /^192\.168\.\d{1,3}\.\d{1,3}$/.test(host) ||
+      /^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(host)
+    ) {
+      return `http://${host}:4000/api`;
+    }
+  }
+  return 'http://localhost:4000/api';
+}
+
+export const API_BASE_URL = resolveDefaultApiBaseUrl();
 
 export const USE_MOCK_DATA =
   String(import.meta.env.VITE_USE_MOCK_DATA || 'false').toLowerCase() === 'true';

@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Mail, Search, Trash2, X } from 'lucide-react';
 import { adminClient } from '@/api/adminClient';
+import { useNotifications } from '@/context/NotificationsContext';
 import { useToast } from '@/context/ToastContext';
 import type { AdminInquiry, InquiryStatus } from '@/types/admin';
 
@@ -39,6 +41,8 @@ export const InquiriesPage: React.FC = () => {
   const [confirmDelete, setConfirmDelete] = useState<AdminInquiry | null>(null);
   const [deleting, setDeleting] = useState(false);
   const { showSuccess, showError } = useToast();
+  const { refreshNotifications } = useNotifications();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const load = useCallback(async () => {
     setIsLoading(true);
@@ -62,6 +66,16 @@ export const InquiriesPage: React.FC = () => {
     return () => window.clearTimeout(timer);
   }, [load]);
 
+  useEffect(() => {
+    const openId = searchParams.get('open');
+    if (!openId || inquiries.length === 0) return;
+    const match = inquiries.find((item) => item.id === openId);
+    if (match) {
+      setSelected(match);
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, inquiries, setSearchParams]);
+
   const handleStatusChange = async (inquiry: AdminInquiry, nextStatus: InquiryStatus) => {
     setUpdatingStatus(true);
     try {
@@ -70,6 +84,7 @@ export const InquiriesPage: React.FC = () => {
       });
       setSelected(res.data);
       setInquiries((prev) => prev.map((item) => (item.id === res.data.id ? res.data : item)));
+      void refreshNotifications();
       showSuccess(`Inquiry status updated to "${nextStatus.replace('_', ' ')}".`);
     } catch (err: unknown) {
       showError(err instanceof Error ? err.message : 'Failed to update inquiry status.');
@@ -86,6 +101,7 @@ export const InquiriesPage: React.FC = () => {
       setInquiries((prev) => prev.filter((item) => item.id !== confirmDelete.id));
       if (selected?.id === confirmDelete.id) setSelected(null);
       setConfirmDelete(null);
+      void refreshNotifications();
       showSuccess('Inquiry deleted.');
     } catch (err: unknown) {
       showError(err instanceof Error ? err.message : 'Failed to delete inquiry.');

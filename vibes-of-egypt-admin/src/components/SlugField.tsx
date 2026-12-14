@@ -3,6 +3,8 @@ import React from 'react';
 export function slugify(input: string): string {
   return input
     .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
     .trim()
     .replace(/[^a-z0-9\s-]/g, '')
     .replace(/\s+/g, '-')
@@ -36,14 +38,17 @@ export const SlugField: React.FC<SlugFieldProps> = ({
           className={`input${error ? ' input-error' : ''}`}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder="e.g. cairo-giza"
-          required
+          placeholder="e.g. cairo-giza (auto-generated if left blank)"
+          required={isEditMode}
         />
         {!isEditMode && (
           <button
             type="button"
             className="btn btn-secondary btn-sm"
-            onClick={() => onChange(slugify(sourceText))}
+            onClick={() => {
+              const generated = slugify(sourceText);
+              onChange(generated.length >= 2 ? generated : `item-${Date.now().toString(36)}`);
+            }}
             title="Regenerate slug from title/name"
           >
             Generate

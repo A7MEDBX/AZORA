@@ -3,7 +3,9 @@ import { Routes, Route } from 'react-router-dom';
 import { LanguageProvider } from '@/context/LanguageContext';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
+import { FloatingActions } from '@/components/layout/FloatingActions';
 import { ScrollToTop } from '@/components/layout/ScrollToTop';
+import { LuxuryLoader } from '@/components/ui/LuxuryLoader';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 
 // Keep HomePage eager for zero-waterfall initial "/" render
@@ -35,26 +37,6 @@ const TermsAndConditionsPage = lazy(() => import('@/pages/TermsAndConditionsPage
 const CancellationPolicyPage = lazy(() => import('@/pages/CancellationPolicyPage'));
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 
-function RouteLoadingFallback() {
-  return (
-    <div
-      style={{
-        minHeight: 'calc(100vh - 80px)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        color: 'var(--color-egyptian-gold, #c99a43)',
-        fontFamily: 'var(--font-heading)',
-        fontSize: '1rem',
-        letterSpacing: '0.12em',
-        textTransform: 'uppercase',
-      }}
-    >
-      Loading...
-    </div>
-  );
-}
-
 export default function App() {
   return (
     <LanguageProvider>
@@ -62,7 +44,7 @@ export default function App() {
       <Header />
       <main style={{ minHeight: 'calc(100vh - 80px)' }}>
         <ErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback />}>
+          <Suspense fallback={<LuxuryLoader />}>
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/destinations" element={<DestinationsPage />} />
@@ -94,6 +76,7 @@ export default function App() {
         </ErrorBoundary>
       </main>
       <Footer />
+      <FloatingActions />
     </LanguageProvider>
   );
 }

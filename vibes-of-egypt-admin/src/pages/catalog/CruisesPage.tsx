@@ -5,10 +5,21 @@ import { adminClient, AdminApiError } from '@/api/adminClient';
 import { CatalogListView, type CatalogListItem } from '@/components/CatalogListView';
 import { GalleryUploadField } from '@/components/GalleryUploadField';
 import { ImageUploadField } from '@/components/ImageUploadField';
+import {
+  cleanTranslations,
+  getTransList,
+  getTransText,
+  LanguageTabs,
+  resolvePrimaryText,
+  resolveSafeSlug,
+  setTransList,
+  setTransText,
+  type AdminLanguageCode,
+} from '@/components/LanguageTabs';
 import { SlugField, slugify } from '@/components/SlugField';
 import { StringListInput } from '@/components/StringListInput';
 import { useToast } from '@/context/ToastContext';
-import type { AdminCruise, AdminStatus } from '@/types/admin';
+import type { AdminCruise, AdminStatus, TranslationsMap } from '@/types/admin';
 
 export const CruisesListPage: React.FC = () => {
   const [items, setItems] = useState<AdminCruise[]>([]);
@@ -97,6 +108,8 @@ export const CruiseFormPage: React.FC = () => {
   const [featured, setFeatured] = useState(false);
   const [status, setStatus] = useState<AdminStatus>('draft');
   const [displayOrder, setDisplayOrder] = useState('0');
+  const [activeLang, setActiveLang] = useState<AdminLanguageCode>('en');
+  const [translations, setTranslations] = useState<TranslationsMap>({});
 
   useEffect(() => {
     if (!id) return;
@@ -124,6 +137,7 @@ export const CruiseFormPage: React.FC = () => {
         setFeatured(c.featured);
         setStatus(c.status);
         setDisplayOrder(String(c.displayOrder));
+        setTranslations(c.translations ?? {});
       })
       .catch((err: unknown) => showError(err instanceof Error ? err.message : 'Failed to load cruise.'))
       .finally(() => setLoading(false));
@@ -135,9 +149,19 @@ export const CruiseFormPage: React.FC = () => {
     setFormError(null);
     setFieldErrors({});
 
+    const resolvedTitle = resolvePrimaryText(title, translations, 'title', activeLang);
+    const resolvedLead = resolvePrimaryText(lead, translations, 'lead', activeLang);
+    const resolvedDescription = resolvePrimaryText(
+      description,
+      translations,
+      'description',
+      activeLang
+    );
+    const resolvedSlug = resolveSafeSlug(slug, 'cruise', resolvedTitle);
+
     const payload = {
-      title: title.trim(),
-      slug: slug.trim(),
+      title: resolvedTitle,
+      slug: resolvedSlug,
       cruiseType: cruiseType.trim(),
       vesselType: vesselType.trim(),
       route: route.trim(),
@@ -147,12 +171,13 @@ export const CruiseFormPage: React.FC = () => {
       price: Number(price) || 0,
       badge: badge.trim() || null,
       cabins: cabins.trim() || null,
-      lead: lead.trim() || null,
-      description: description.trim(),
+      lead: resolvedLead || null,
+      description: resolvedDescription,
       image: image.trim(),
       images,
       highlights,
       amenities,
+      translations: cleanTranslations(translations),
       featured,
       status,
       displayOrder: Number(displayOrder) || 0,
@@ -196,21 +221,38 @@ export const CruiseFormPage: React.FC = () => {
         <form className="card-body" onSubmit={handleSubmit}>
           {formError && <div className="alert alert-danger">{formError}</div>}
 
-          <div className="form-grid">
+          <LanguageTabs
+            activeLang={activeLang}
+            onChange={setActiveLang}
+            translations={translations}
+          />
+
+          <div className="form-grid" dir={activeLang === 'ar' ? 'rtl' : 'ltr'}>
             <div className="field">
               <label className="field-label">
-                Title <span className="field-required">*</span>
+                Title {activeLang === 'en' ? <span className="field-required">*</span> : `(${activeLang.toUpperCase()})`}
               </label>
-              <input
-                className="input"
-                value={title}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setTitle(val);
-                  if (!isEdit && !slugTouched) setSlug(slugify(val));
-                }}
-                required
-              />
+              {activeLang === 'en' ? (
+                <input
+                  className="input"
+                  value={title}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setTitle(val);
+                    if (!isEdit && !slugTouched) setSlug(slugify(val));
+                  }}
+                  required
+                />
+              ) : (
+                <input
+                  className="input"
+                  value={getTransText(translations, activeLang, 'title')}
+                  onChange={(e) =>
+                    setTranslations((prev) => setTransText(prev, activeLang, 'title', e.target.value))
+                  }
+                  placeholder={title || 'Translated cruise title...'}
+                />
+              )}
             </div>
 
             <SlugField
@@ -329,25 +371,67 @@ export const CruiseFormPage: React.FC = () => {
             </div>
 
             <div className="field form-col-full">
-              <label className="field-label">Lead Summary</label>
-              <textarea rows={2} className="textarea" value={lead} onChange={(e) => setLead(e.target.value)} />
+              <label className="field-label">
+                Lead Summary {activeLang !== 'en' && `(${activeLang.toUpperCase()})`}
+              </label>
+              {activeLang === 'en' ? (
+                <textarea rows={2} className="textarea" value={lead} onChange={(e) => setLead(e.target.value)} />
+              ) : (
+                <textarea
+                  rows={2}
+                  className="textarea"
+                  value={getTransText(translations, activeLang, 'lead')}
+                  onChange={(e) =>
+                    setTranslations((prev) => setTransText(prev, activeLang, 'lead', e.target.value))
+                  }
+                  placeholder={lead || 'Translated lead summary...'}
+                />
+              )}
             </div>
 
             <div className="field form-col-full">
               <label className="field-label">
-                Description <span className="field-required">*</span>
+                Description {activeLang === 'en' ? <span className="field-required">*</span> : `(${activeLang.toUpperCase()})`}
               </label>
-              <textarea
-                rows={4}
-                className="textarea"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                required
-              />
+              {activeLang === 'en' ? (
+                <textarea
+                  rows={4}
+                  className="textarea"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  required
+                />
+              ) : (
+                <textarea
+                  rows={4}
+                  className="textarea"
+                  value={getTransText(translations, activeLang, 'description')}
+                  onChange={(e) =>
+                    setTranslations((prev) =>
+                      setTransText(prev, activeLang, 'description', e.target.value)
+                    )
+                  }
+                  placeholder={description || 'Translated description...'}
+                />
+              )}
             </div>
 
-            <StringListInput label="Highlights" values={highlights} onChange={setHighlights} />
-            <StringListInput label="Onboard Amenities" values={amenities} onChange={setAmenities} />
+            <StringListInput
+              label={activeLang === 'en' ? 'Highlights' : `Highlights (${activeLang.toUpperCase()})`}
+              values={activeLang === 'en' ? highlights : getTransList(translations, activeLang, 'highlights')}
+              onChange={(vals) => {
+                if (activeLang === 'en') setHighlights(vals);
+                else setTranslations((prev) => setTransList(prev, activeLang, 'highlights', vals));
+              }}
+            />
+            <StringListInput
+              label={activeLang === 'en' ? 'Onboard Amenities' : `Onboard Amenities (${activeLang.toUpperCase()})`}
+              values={activeLang === 'en' ? amenities : getTransList(translations, activeLang, 'amenities')}
+              onChange={(vals) => {
+                if (activeLang === 'en') setAmenities(vals);
+                else setTranslations((prev) => setTransList(prev, activeLang, 'amenities', vals));
+              }}
+            />
 
             <div className="field">
               <label className="field-label">Status</label>

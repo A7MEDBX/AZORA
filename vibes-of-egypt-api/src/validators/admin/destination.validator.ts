@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ADMIN_STATUSES, slugSchema } from './common.validator';
+import { ADMIN_STATUSES, slugSchema, translationsSchema } from './common.validator';
 
 const practicalInfoSchema = z
   .object({
@@ -28,6 +28,7 @@ export const createDestinationSchema = z
     gallery: z.array(z.string().trim().min(1)).default([]),
     bestTimeToVisit: z.string().trim().max(200).optional().nullable(),
     practicalInfo: practicalInfoSchema.optional(),
+    translations: translationsSchema,
     featured: z.boolean().default(false),
     status: z.enum(ADMIN_STATUSES).optional(),
     isPublished: z.boolean().optional(),

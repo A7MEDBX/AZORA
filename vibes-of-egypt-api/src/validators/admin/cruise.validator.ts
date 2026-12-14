@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ADMIN_STATUSES, slugSchema } from './common.validator';
+import { ADMIN_STATUSES, slugSchema, translationsSchema } from './common.validator';
 
 const cruiseItineraryItemSchema = z.object({
   day: z.coerce.number().int().min(1),
@@ -44,6 +44,7 @@ export const createCruiseSchema = z
     amenities: z.array(z.string().trim().min(1)).default([]),
     shipInfo: cruiseShipInfoSchema.optional(),
     itinerary: z.array(cruiseItineraryItemSchema).default([]),
+    translations: translationsSchema,
     featured: z.boolean().default(false),
     status: z.enum(ADMIN_STATUSES).optional(),
     isPublished: z.boolean().optional(),

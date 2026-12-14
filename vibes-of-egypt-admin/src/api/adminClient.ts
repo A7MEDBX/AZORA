@@ -186,17 +186,20 @@ export const adminClient = {
   },
   get: async <T>(
     path: string,
-    params?: Record<string, string | number | boolean | undefined>
+    params?: Record<string, string | number | boolean | undefined>,
+    options?: { bypassCache?: boolean }
   ): Promise<T> => {
     const cacheKey = buildAdminUrl(path, params);
-    const cached = adminGetCache.get(cacheKey);
-    if (cached && Date.now() - cached.timestamp < ADMIN_CACHE_TTL_MS) {
-      return cached.data as T;
-    }
+    if (!options?.bypassCache) {
+      const cached = adminGetCache.get(cacheKey);
+      if (cached && Date.now() - cached.timestamp < ADMIN_CACHE_TTL_MS) {
+        return cached.data as T;
+      }
 
-    const pending = adminInFlight.get(cacheKey);
-    if (pending) {
-      return pending as Promise<T>;
+      const pending = adminInFlight.get(cacheKey);
+      if (pending) {
+        return pending as Promise<T>;
+      }
     }
 
     const promise = request<T>('GET', path, { params }).then((res) => {
@@ -204,11 +207,15 @@ export const adminClient = {
       return res;
     });
 
-    adminInFlight.set(cacheKey, promise);
+    if (!options?.bypassCache) {
+      adminInFlight.set(cacheKey, promise);
+    }
     try {
       return await promise;
     } finally {
-      adminInFlight.delete(cacheKey);
+      if (!options?.bypassCache) {
+        adminInFlight.delete(cacheKey);
+      }
     }
   },
   post: async <T>(path: string, body: unknown): Promise<T> => {

@@ -17,3 +17,6 @@ npm-debug.log*
 # OS / Editor
 .DS_Store
 Thumbs.db
+
+# Catalog pipeline raw market extraction cache
+data/raw-extracted.json

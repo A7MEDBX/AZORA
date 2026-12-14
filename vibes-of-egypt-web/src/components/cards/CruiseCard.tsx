@@ -1,6 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Cruise } from '@/types';
+import { useLanguage } from '@/context/LanguageContext';
+import { getLocalizedList, getLocalizedValue } from '@/utils/localize';
 import styles from './Cards.module.css';
 
 export interface CruiseCardProps {
@@ -14,21 +16,21 @@ export const CruiseCard: React.FC<CruiseCardProps> = ({
   className = '',
   actionText = 'View Details',
 }) => {
+  const { language } = useLanguage();
+  const displayTitle = getLocalizedValue(cruise, 'title', language);
   const vesselType = cruise.vesselType || cruise.type || 'Luxury Nile Cruise';
   const duration =
     cruise.duration ||
     (cruise.durationNights ? `${cruise.durationNights} Nights` : '4 Nights');
   const route = cruise.route || 'Luxor to Aswan';
   const brief =
-    cruise.lead ||
-    cruise.description ||
+    getLocalizedValue(cruise, 'lead', language) ||
+    getLocalizedValue(cruise, 'description', language) ||
     'Exclusive luxury Nile voyage with private Egyptologist guidance.';
+  const localizedHighlights = getLocalizedList(cruise, 'highlights', language);
+  const localizedAmenities = getLocalizedList(cruise, 'amenities', language);
   const highlights = (
-    Array.isArray(cruise.highlights) && cruise.highlights.length > 0
-      ? cruise.highlights
-      : Array.isArray(cruise.amenities)
-      ? cruise.amenities
-      : []
+    localizedHighlights.length > 0 ? localizedHighlights : localizedAmenities
   ).slice(0, 3);
 
   return (
@@ -75,7 +77,7 @@ export const CruiseCard: React.FC<CruiseCardProps> = ({
           ) : null}
         </div>
 
-        <h3 className={styles.title}>{cruise.title}</h3>
+        <h3 className={styles.title}>{displayTitle}</h3>
         {brief && <p className={styles.description}>{brief}</p>}
 
         {highlights.length > 0 && (

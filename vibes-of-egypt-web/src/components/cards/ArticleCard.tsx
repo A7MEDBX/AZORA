@@ -1,5 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import type { TranslationsMap } from '@/types';
+import { useLanguage } from '@/context/LanguageContext';
+import { getLocalizedValue } from '@/utils/localize';
 import styles from './Cards.module.css';
 
 export interface ArticleItem {
@@ -11,6 +14,7 @@ export interface ArticleItem {
   readTime: string;
   date: string;
   slug?: string;
+  translations?: TranslationsMap;
 }
 
 export interface ArticleCardProps {
@@ -19,12 +23,16 @@ export interface ArticleCardProps {
 }
 
 export const ArticleCard: React.FC<ArticleCardProps> = ({ article, className = '' }) => {
+  const { language } = useLanguage();
+  const displayTitle = getLocalizedValue(article, 'title', language);
+  const displayExcerpt = getLocalizedValue(article, 'excerpt', language);
+
   return (
     <article className={`${styles.articleCard} ${className}`}>
       <div className={styles.articleImgWrap}>
         <img
           src={article.image}
-          alt={article.title}
+          alt={displayTitle}
           className={styles.articleImg}
           loading="lazy"
         />
@@ -38,8 +46,8 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article, className = '
           <span>{article.readTime}</span>
         </div>
 
-        <h3 className={styles.articleTitle}>{article.title}</h3>
-        <p className={styles.articleExcerpt}>{article.excerpt}</p>
+        <h3 className={styles.articleTitle}>{displayTitle}</h3>
+        <p className={styles.articleExcerpt}>{displayExcerpt}</p>
 
         <Link
           to={`/journal/${article.slug || article.id}`}

@@ -30,6 +30,10 @@ export const optionalUrlOrPathSchema = z
 
 export const stringArraySchema = z.array(z.string().trim().min(1)).default([]);
 
+export const translationsSchema = z
+  .record(z.string().trim().min(2).max(10), z.record(z.string(), z.unknown()))
+  .optional();
+
 export type UuidParams = z.infer<typeof uuidParamSchema>;
 export type AdminListQuery = z.infer<typeof adminListQuerySchema>;
 

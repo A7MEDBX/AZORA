@@ -1,5 +1,7 @@
 export type AdminStatus = 'draft' | 'published' | 'archived';
 
+export type TranslationsMap = Record<string, Record<string, unknown>>;
+
 export interface AdminUser {
   id: string;
   email: string;
@@ -57,6 +59,7 @@ export interface AdminDestination {
     localTips?: string[];
   };
   featured: boolean;
+  translations?: TranslationsMap;
   status: AdminStatus;
   isPublished: boolean;
   displayOrder: number;
@@ -88,6 +91,7 @@ export interface AdminTour {
   excluded: string[];
   itinerary: { day?: number; title: string; desc: string; duration?: string; activity?: string }[];
   inquiryInfo?: string;
+  translations?: TranslationsMap;
   featured: boolean;
   status: AdminStatus;
   isPublished: boolean;
@@ -124,11 +128,13 @@ export interface AdminPackage {
     meals?: string;
     accommodation?: string;
     image?: string;
+    translations?: TranslationsMap;
     destination?: DestinationSummary;
   }[];
   accommodation: string;
   inclusions: string[];
   exclusions: string[];
+  translations?: TranslationsMap;
   featured: boolean;
   status: AdminStatus;
   isPublished: boolean;
@@ -169,6 +175,7 @@ export interface AdminCruise {
     crewRatio?: string;
   };
   itinerary: { day: number; port: string; activity: string; desc?: string }[];
+  translations?: TranslationsMap;
   featured: boolean;
   status: AdminStatus;
   isPublished: boolean;
@@ -201,6 +208,7 @@ export interface AdminExperience {
     included?: string[];
   };
   inquiryCta?: string;
+  translations?: TranslationsMap;
   featured: boolean;
   status: AdminStatus;
   isPublished: boolean;
@@ -227,6 +235,7 @@ export interface AdminSpecialOffer {
   targetType: OfferTargetType;
   startsAt?: string;
   endsAt?: string;
+  translations?: TranslationsMap;
   status: AdminStatus;
   isActive: boolean;
   displayOrder: number;
@@ -249,6 +258,7 @@ export interface AdminJournalArticle {
   authorAvatar?: string;
   content: string[];
   tags: string[];
+  translations?: TranslationsMap;
   featured: boolean;
   status: AdminStatus;
   isPublished: boolean;
@@ -306,6 +316,10 @@ export interface AdminTripPlan {
   country: string;
   additionalNotes: string | null;
   preferredLanguage: string;
+  requestMode?: 'custom' | 'specific';
+  targetType?: 'tour' | 'package' | 'cruise' | 'experience' | 'destination' | 'offer' | null;
+  targetSlug?: string | null;
+  targetTitle?: string | null;
   status: TripPlanStatus;
   createdAt: string;
 }

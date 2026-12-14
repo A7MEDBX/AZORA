@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ADMIN_STATUSES, slugSchema } from './common.validator';
+import { ADMIN_STATUSES, slugSchema, translationsSchema } from './common.validator';
 
 const experiencePracticalInfoSchema = z
   .object({
@@ -28,6 +28,7 @@ export const createExperienceSchema = z
     highlights: z.array(z.string().trim().min(1)).default([]),
     practicalInfo: experiencePracticalInfoSchema.optional(),
     inquiryCta: z.string().trim().max(150).optional().nullable(),
+    translations: translationsSchema,
     featured: z.boolean().default(false),
     status: z.enum(ADMIN_STATUSES).optional(),
     isPublished: z.boolean().optional(),

@@ -1009,6 +1009,259 @@ textarea {
   border-left: 4px solid #f87171;
 }
 
+.toast-info {
+  background: #131c31;
+  color: #f8fafc;
+  border: 1px solid rgba(212, 167, 79, 0.38);
+  border-left: 4px solid var(--gold);
+}
+
+.toast-clickable {
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.toast-clickable:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold);
+}
+
+/* ==========================================================================
+   Sidebar Unread Count Badges & Topbar Notification Bell
+   ========================================================================== */
+.sidebar-unread-badge {
+  margin-left: auto;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.4);
+}
+
+.sidebar-unread-badge-gold {
+  background: linear-gradient(135deg, #deb55c 0%, var(--gold) 100%);
+  color: #070c17;
+  box-shadow: 0 2px 8px rgba(212, 167, 79, 0.35);
+}
+
+.notif-wrap {
+  position: relative;
+}
+
+.notif-bell-btn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.notif-bell-btn:hover,
+.notif-bell-btn.active {
+  color: var(--text-primary);
+  border-color: var(--gold-border);
+  background: var(--bg-surface-elevated);
+}
+
+.notif-bell-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: #ffffff;
+  font-size: 0.66rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+  border: 2px solid var(--bg-page);
+}
+
+.notif-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 370px;
+  max-width: calc(100vw - 2rem);
+  background: #131c31;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  z-index: 90;
+}
+
+.notif-dropdown-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.95rem 1.15rem;
+  background: #0f172a;
+  border-bottom: 1px solid var(--border);
+}
+
+.notif-dropdown-title {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.notif-dropdown-sub {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.notif-mark-all-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.68rem;
+  border-radius: 999px;
+  background: rgba(212, 167, 79, 0.14);
+  border: 1px solid var(--gold-border);
+  color: #f0c975;
+  font-size: 0.73rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.notif-mark-all-btn:hover {
+  background: var(--gold);
+  color: #070c17;
+}
+
+.notif-dropdown-list {
+  max-height: 360px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.notif-empty {
+  padding: 2rem 1.25rem;
+  text-align: center;
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+
+.notif-item {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.9rem 1.15rem;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.notif-item:last-child {
+  border-bottom: none;
+}
+
+.notif-item:hover {
+  background: rgba(148, 163, 184, 0.08);
+}
+
+.notif-item-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.notif-item-icon-inquiry {
+  background: rgba(99, 102, 241, 0.18);
+  color: #818cf8;
+}
+
+.notif-item-icon-trip_plan {
+  background: rgba(16, 185, 129, 0.18);
+  color: #34d399;
+}
+
+.notif-item-icon-review {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fbbf24;
+}
+
+.notif-item-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.notif-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.notif-item-name {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.notif-item-time {
+  font-size: 0.71rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.notif-item-type {
+  font-size: 0.69rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+}
+
+.notif-item-summary {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* ==========================================================================
    Dark Navy Shimmer Skeletons
    ========================================================================== */
@@ -1094,4 +1347,110 @@ textarea {
   .admin-user-email {
     display: none;
   }
+}
+
+
+/* ── Multi-Language Form Tabs (Dark Navy Theme) ───────────────────────────── */
+.lang-tabs-bar {
+  background: rgba(11, 17, 32, 0.72);
+  border: 1px solid rgba(212, 167, 79, 0.28);
+  border-radius: 10px;
+  padding: 0.75rem 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.lang-tabs-compact {
+  padding: 0.55rem 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.lang-tabs-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.lang-tabs-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold, #d4a74f);
+}
+
+.lang-tabs-hint {
+  font-size: 0.75rem;
+  color: var(--text-muted, #94a3b8);
+}
+
+.lang-tabs-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.lang-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.38rem 0.72rem;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(19, 28, 49, 0.9);
+  color: #cbd5e1;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.lang-tab-btn:hover {
+  border-color: rgba(212, 167, 79, 0.55);
+  color: #ffffff;
+}
+
+.lang-tab-btn.active {
+  background: linear-gradient(135deg, #c99a43, #e0b861);
+  border-color: #e0b861;
+  color: #0b1120;
+}
+
+.lang-tab-code {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.lang-tab-native {
+  font-size: 0.72rem;
+  opacity: 0.85;
+}
+
+.lang-tab-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22c55e;
+  flex-shrink: 0;
+}
+
+.lang-tab-btn.active .lang-tab-dot {
+  background: #0b1120;
+}
+
+.mode-badge-specific {
+  background: rgba(212, 167, 79, 0.18);
+  color: #f3cc7a;
+  border: 1px solid rgba(212, 167, 79, 0.45);
+}
+
+.mode-badge-custom {
+  background: rgba(56, 189, 248, 0.15);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.35);
 }

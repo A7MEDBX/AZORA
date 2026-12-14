@@ -10,6 +10,7 @@ import {
   fetchDestinationBySlug,
 } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
+import { useLanguage } from '@/context/LanguageContext';
 import { submitTripPlan } from '@/services/inquiriesService';
 import styles from './TripPlanner.module.css';
 
@@ -111,6 +112,7 @@ function formatTypeLabel(type: SelectedTripType): string {
 
 export const TripPlanner: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { language } = useLanguage();
   const { data: destinations } = useAsyncData(fetchDestinations, [], []);
 
   const queryTarget = useMemo(() => parseQueryTarget(searchParams), [searchParams]);
@@ -455,6 +457,11 @@ export const TripPlanner: React.FC = () => {
           accommodationPreference: safeCategory,
           budgetPerPerson: selectedTrip.price ? `$${selectedTrip.price}` : undefined,
           additionalNotes: noteParts.join(' | ').slice(0, 3000),
+          preferredLanguage: language,
+          request_mode: 'specific',
+          target_type: selectedTrip.type,
+          target_slug: selectedTrip.slug,
+          target_title: selectedTrip.title,
         });
 
         const shortRef = result.id.startsWith('mock-')
@@ -491,6 +498,8 @@ export const TripPlanner: React.FC = () => {
           accommodationPreference: data.travelStyle,
           budgetPerPerson: data.budgetPerPerson,
           additionalNotes: noteParts.length > 0 ? noteParts.join(' | ') : undefined,
+          preferredLanguage: language,
+          request_mode: 'custom',
         });
 
         const shortRef = result.id.startsWith('mock-')

@@ -92,6 +92,7 @@ export async function createAdminExperience(
       highlights: input.highlights,
       practical_info: input.practicalInfo ?? {},
       inquiry_cta: input.inquiryCta ?? null,
+      translations: input.translations ?? {},
       is_featured: input.featured,
       is_published: isPublished,
       sort_order: input.displayOrder,
@@ -129,6 +130,7 @@ export async function updateAdminExperience(
   if (input.highlights !== undefined) updates.highlights = input.highlights;
   if (input.practicalInfo !== undefined) updates.practical_info = input.practicalInfo;
   if (input.inquiryCta !== undefined) updates.inquiry_cta = input.inquiryCta;
+  if (input.translations !== undefined) updates.translations = input.translations;
   if (input.featured !== undefined) updates.is_featured = input.featured;
   if (input.displayOrder !== undefined) updates.sort_order = input.displayOrder;
 

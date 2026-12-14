@@ -1,0 +1,98 @@
+@keyframes loaderShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes loaderPulse {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+
+.loaderShell {
+  min-height: calc(100vh - 110px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6rem 1.5rem 3rem;
+  background: radial-gradient(circle at 50% 35%, rgba(201, 154, 67, 0.08), transparent 60%);
+}
+
+.loaderCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.75rem;
+}
+
+.emblemWrap {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: #171714;
+  border: 1px solid rgba(201, 154, 67, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+  animation: loaderPulse 1.8s ease-in-out infinite;
+}
+
+.pyramidSvg {
+  width: 34px;
+  height: 34px;
+}
+
+.brandTitle {
+  font-family: var(--font-heading);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: #171714;
+}
+
+.tagline {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--color-gray-600, #57534e);
+  font-style: italic;
+}
+
+.shimmerTrack {
+  width: 168px;
+  height: 3px;
+  border-radius: 9999px;
+  background: rgba(201, 154, 67, 0.2);
+  overflow: hidden;
+  margin-top: 0.25rem;
+}
+
+.shimmerBar {
+  width: 48%;
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, transparent, #c99a43, #e6c37a, transparent);
+  animation: loaderShimmer 1.25s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .emblemWrap,
+  .shimmerBar {
+    animation: none;
+  }
+  .shimmerBar {
+    width: 100%;
+    transform: none;
+  }
+}

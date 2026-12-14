@@ -44,6 +44,7 @@ export function mapDestination(row: DestinationRow, tourCount = 0): DestinationD
     gallery: Array.isArray(row.gallery) ? row.gallery : [],
     bestTimeToVisit: row.best_time_to_visit ?? '',
     ...(practicalInfo ? { practicalInfo } : {}),
+    translations: row.translations ?? {},
     featured: Boolean(row.is_featured),
   };
 }

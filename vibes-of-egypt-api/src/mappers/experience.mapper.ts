@@ -24,6 +24,7 @@ export function mapExperience(row: ExperienceRow): ExperienceDto {
     highlights: Array.isArray(row.highlights) ? row.highlights : [],
     practicalInfo: (row.practical_info ?? {}) as ExperiencePracticalInfoDto,
     ...(row.inquiry_cta ? { inquiryCta: row.inquiry_cta } : {}),
+    translations: row.translations ?? {},
     featured: Boolean(row.is_featured),
   };
 }

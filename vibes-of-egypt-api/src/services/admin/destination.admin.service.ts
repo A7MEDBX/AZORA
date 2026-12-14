@@ -90,6 +90,7 @@ export async function createAdminDestination(
       gallery: input.gallery,
       best_time_to_visit: input.bestTimeToVisit ?? null,
       practical_info: input.practicalInfo ?? {},
+      translations: input.translations ?? {},
       is_featured: input.featured,
       is_published: isPublished,
       sort_order: input.displayOrder,
@@ -125,6 +126,7 @@ export async function updateAdminDestination(
   if (input.gallery !== undefined) updates.gallery = input.gallery;
   if (input.bestTimeToVisit !== undefined) updates.best_time_to_visit = input.bestTimeToVisit;
   if (input.practicalInfo !== undefined) updates.practical_info = input.practicalInfo;
+  if (input.translations !== undefined) updates.translations = input.translations;
   if (input.featured !== undefined) updates.is_featured = input.featured;
   if (input.displayOrder !== undefined) updates.sort_order = input.displayOrder;
 

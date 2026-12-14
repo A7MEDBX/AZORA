@@ -18,5 +18,6 @@ export function mapSpecialOffer(row: SpecialOfferRow): SpecialOfferDto {
     targetType: row.target_type,
     ...(row.starts_at ? { startsAt: row.starts_at } : {}),
     ...(row.ends_at ? { endsAt: row.ends_at } : {}),
+    translations: row.translations ?? {},
   };
 }

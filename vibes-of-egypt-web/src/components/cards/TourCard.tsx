@@ -1,6 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Tour } from '@/types';
+import { useLanguage } from '@/context/LanguageContext';
+import { getLocalizedList, getLocalizedValue } from '@/utils/localize';
 import styles from './Cards.module.css';
 
 export interface TourCardProps {
@@ -14,11 +16,17 @@ export const TourCard: React.FC<TourCardProps> = ({
   className = '',
   actionText = 'View Details',
 }) => {
+  const { language } = useLanguage();
+  const displayTitle = getLocalizedValue(tour, 'title', language);
   const cityName = tour.destinationName || tour.city || 'Egypt';
-  const brief = tour.overview || tour.subheadline || tour.description || '';
+  const brief =
+    getLocalizedValue(tour, 'overview', language) ||
+    getLocalizedValue(tour, 'subheadline', language) ||
+    getLocalizedValue(tour, 'description', language);
+  const localizedHighlights = getLocalizedList(tour, 'highlights', language);
   const highlights = (
-    Array.isArray(tour.highlights) && tour.highlights.length > 0
-      ? tour.highlights
+    localizedHighlights.length > 0
+      ? localizedHighlights
       : Array.isArray(tour.inclusions)
       ? tour.inclusions
       : []
@@ -70,7 +78,7 @@ export const TourCard: React.FC<TourCardProps> = ({
           ) : null}
         </div>
 
-        <h3 className={styles.title}>{tour.title}</h3>
+        <h3 className={styles.title}>{displayTitle}</h3>
         {brief && <p className={styles.description}>{brief}</p>}
 
         {highlights.length > 0 && (

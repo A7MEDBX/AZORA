@@ -1,6 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Experience } from '@/types';
+import { useLanguage } from '@/context/LanguageContext';
+import { getLocalizedList, getLocalizedValue } from '@/utils/localize';
 import styles from './Cards.module.css';
 
 export interface ExperienceCardProps {
@@ -14,10 +16,13 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
   className = '',
   actionText = 'View Details',
 }) => {
-  const highlights = (Array.isArray(experience.highlights) ? experience.highlights : []).slice(0, 3);
+  const { language } = useLanguage();
+  const displayTitle = getLocalizedValue(experience, 'title', language);
+  const highlights = getLocalizedList(experience, 'highlights', language).slice(0, 3);
   const duration = experience.duration || 'Flexible';
   const brief =
-    experience.description || 'An exclusive handcrafted Egyptian travel experience.';
+    getLocalizedValue(experience, 'description', language) ||
+    'An exclusive handcrafted Egyptian travel experience.';
   const locationLabel = experience.destination?.name || experience.location || 'Egypt';
 
   return (
@@ -64,7 +69,7 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
           ) : null}
         </div>
 
-        <h3 className={styles.title}>{experience.title}</h3>
+        <h3 className={styles.title}>{displayTitle}</h3>
         {brief && <p className={styles.description}>{brief}</p>}
 
         {highlights.length > 0 && (

@@ -1,20 +1,24 @@
 /* ============================================================
-   VIBES OF EGYPT — Footer Styles
+   VIBES OF EGYPT — Executive 4-Column Footer
    ============================================================ */
 
-.footer {
-  background-color: var(--color-midnight-black);
-  color: var(--color-desert-ivory);
-  padding: 5rem 0 0;
-  border-top: 1px solid rgba(201, 154, 67, 0.2);
+.footerWrapper {
   margin-top: auto;
+  width: 100%;
+}
+
+.footer {
+  background-color: #171714;
+  color: #f5f0e6;
+  padding: 4.25rem 0 0;
+  border-top: 1px solid rgba(201, 154, 67, 0.25);
 }
 
 .footerInner {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr;
-  gap: 3.5rem;
-  padding-bottom: 4rem;
+  grid-template-columns: 1.55fr 1fr 1fr 1.25fr;
+  gap: 3rem;
+  padding-bottom: 3.5rem;
 }
 
 .brandCol {
@@ -23,27 +27,110 @@
 }
 
 .brandDescription {
-  margin-top: 1.25rem;
-  font-size: 0.875rem;
-  color: rgba(245, 240, 230, 0.7);
-  line-height: 1.7;
-  max-width: 24rem;
+  margin: 1.1rem 0 0;
+  font-size: 0.86rem;
+  color: rgba(245, 240, 230, 0.74);
+  line-height: 1.65;
+  max-width: 22rem;
 }
 
-.trustBadges {
-  margin-top: 1.75rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-
-.badgeItem {
-  font-size: 0.775rem;
+.licenseTag {
+  display: inline-block;
+  margin-top: 1rem;
+  font-size: 0.74rem;
   font-weight: 600;
-  color: var(--color-egyptian-gold);
+  color: #c99a43;
+  letter-spacing: 0.03em;
+}
+
+.socialRow {
+  margin-top: 1.3rem;
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.socialBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(245, 240, 230, 0.07);
+  border: 1px solid rgba(245, 240, 230, 0.14);
+  color: #f5f0e6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.socialBtn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.socialBtn:hover {
+  background: #c99a43;
+  border-color: #c99a43;
+  color: #171714;
+  transform: translateY(-2px);
+}
+
+/* ── Compact Payment Logos under Social Media ── */
+.footerPaymentsWrap {
+  margin-top: 1.35rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(245, 240, 230, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  max-width: 19rem;
+}
+
+.footerPaymentsLabel {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: rgba(245, 240, 230, 0.52);
+}
+
+.footerPaymentsRow {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  flex-wrap: wrap;
+}
+
+.footerPayVisa {
+  height: 24px;
+  width: auto;
+  display: block;
+  opacity: 0.92;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.footerPayMaster {
+  height: 28px;
+  width: auto;
+  display: block;
+  opacity: 0.92;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.footerPayPaypal {
+  height: 25px;
+  width: auto;
+  display: block;
+  opacity: 0.92;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.footerPayVisa:hover,
+.footerPayMaster:hover,
+.footerPayPaypal:hover {
+  opacity: 1;
+  transform: translateY(-1px);
 }
 
 .col {
@@ -53,22 +140,22 @@
 
 .colHeading {
   font-family: var(--font-heading);
-  font-size: 1.1rem;
+  font-size: 1.08rem;
   font-weight: 700;
-  color: var(--color-desert-ivory);
-  margin-bottom: 1.25rem;
+  color: #f5f0e6;
+  margin: 0 0 1.2rem;
   position: relative;
-  padding-bottom: 0.5rem;
+  padding-bottom: 0.55rem;
 }
 
 .colHeading::after {
   content: '';
   position: absolute;
   bottom: 0;
-  left: 0;
-  width: 2rem;
+  inset-inline-start: 0;
+  width: 2.1rem;
   height: 2px;
-  background: var(--color-egyptian-gold);
+  background: #c99a43;
 }
 
 .linkList {
@@ -77,27 +164,82 @@
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: 0.62rem;
 }
 
 .linkList a {
   font-size: 0.85rem;
-  color: rgba(245, 240, 230, 0.75);
-  transition: all 0.2s ease;
+  color: rgba(245, 240, 230, 0.76);
+  transition: color 0.2s ease, transform 0.2s ease;
   text-decoration: none;
+  display: inline-block;
 }
 
 .linkList a:hover {
-  color: var(--color-egyptian-gold);
-  padding-left: 0.35rem;
+  color: #e6c37a;
+  transform: translateX(3px);
 }
 
+.contactList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.contactItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+}
+
+.contactIcon {
+  width: 16px;
+  height: 16px;
+  color: #c99a43;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.contactText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.84rem;
+  color: rgba(245, 240, 230, 0.86);
+  line-height: 1.45;
+}
+
+.contactText a {
+  color: #f5f0e6;
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+
+.contactText a:hover {
+  color: #e6c37a;
+}
+
+.contactSub {
+  font-size: 0.75rem;
+  color: rgba(245, 240, 230, 0.55);
+}
+
+.contactSubLink {
+  font-size: 0.75rem;
+  color: #c99a43 !important;
+  font-weight: 600;
+}
+
+/* ── Bottom Legal & Copyright Bar ── */
 .copyrightBar {
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 1.75rem 0;
-  font-size: 0.775rem;
-  color: rgba(245, 240, 230, 0.5);
-  background: rgba(18, 18, 15, 0.95);
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  padding: 1.45rem 0;
+  font-size: 0.78rem;
+  color: rgba(245, 240, 230, 0.62);
+  background: #12120f;
 }
 
 .copyrightInner {
@@ -108,24 +250,41 @@
   gap: 1rem;
 }
 
-.paymentMethods {
+.copyrightText {
+  color: rgba(245, 240, 230, 0.72);
+}
+
+.legalLinks {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  color: var(--color-egyptian-gold);
-  font-weight: 600;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.legalLinks a {
+  color: rgba(245, 240, 230, 0.68);
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+
+.legalLinks a:hover {
+  color: #c99a43;
+}
+
+.legalDot {
+  color: rgba(201, 154, 67, 0.45);
 }
 
 @media (max-width: 1024px) {
   .footerInner {
     grid-template-columns: 1fr 1fr;
-    gap: 2.5rem;
+    gap: 2.25rem;
   }
 }
 
 @media (max-width: 640px) {
   .footer {
-    padding-top: 3.5rem;
+    padding-top: 3.25rem;
   }
   .footerInner {
     grid-template-columns: 1fr;
@@ -134,5 +293,18 @@
   .copyrightInner {
     flex-direction: column;
     text-align: center;
+  }
+  .legalLinks {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .socialBtn,
+  .linkList a,
+  .footerPayVisa,
+  .footerPayMaster,
+  .footerPayPaypal {
+    transition: none;
   }
 }

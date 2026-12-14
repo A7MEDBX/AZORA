@@ -1,6 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Destination } from '@/types';
+import { useLanguage } from '@/context/LanguageContext';
+import { getLocalizedList, getLocalizedValue } from '@/utils/localize';
 import styles from './Cards.module.css';
 
 export interface DestinationCardProps {
@@ -14,8 +16,13 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
   variant = 'editorial',
   className = '',
 }) => {
-  const highlights = (Array.isArray(destination.highlights) ? destination.highlights : []).slice(0, 3);
-  const brief = destination.shortDescription || destination.tagline || destination.description || '';
+  const { language } = useLanguage();
+  const displayName = getLocalizedValue(destination, 'name', language);
+  const highlights = getLocalizedList(destination, 'highlights', language).slice(0, 3);
+  const brief =
+    getLocalizedValue(destination, 'shortDescription', language) ||
+    getLocalizedValue(destination, 'tagline', language) ||
+    getLocalizedValue(destination, 'description', language);
 
   if (variant === 'atlas') {
     return (
@@ -25,7 +32,7 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
       >
         <img
           src={destination.image}
-          alt={destination.name}
+          alt={displayName}
           className={styles.destBgImg}
           loading="lazy"
           decoding="async"
@@ -33,7 +40,7 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
         <div className={styles.destGradientOverlay} />
         <div className={styles.destContent}>
           <span className={styles.destCategory}>{destination.category}</span>
-          <h3 className={styles.destTitle}>{destination.name}</h3>
+          <h3 className={styles.destTitle}>{displayName}</h3>
           <div className={styles.destMeta}>
             <span>{destination.tourCount || 0} Curated Tours</span>
             <span>•</span>
@@ -77,7 +84,7 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
           )}
         </div>
 
-        <h3 className={styles.title}>{destination.name}</h3>
+        <h3 className={styles.title}>{displayName}</h3>
         {brief && <p className={styles.description}>{brief}</p>}
 
         {highlights.length > 0 && (

@@ -82,6 +82,10 @@ export async function createTripPlan(
       country: input.country ?? 'Not specified',
       additional_notes: buildAdditionalNotes(input),
       preferred_language: input.preferredLanguage ?? 'en',
+      request_mode: input.requestMode ?? input.request_mode ?? 'custom',
+      target_type: input.targetType ?? input.target_type ?? null,
+      target_slug: input.targetSlug ?? input.target_slug ?? null,
+      target_title: input.targetTitle ?? input.target_title ?? null,
       status: 'new',
     })
     .select('id, status, created_at')
