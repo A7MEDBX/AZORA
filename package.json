@@ -1,0 +1,21 @@
+{
+  "name": "azora-vibes-of-egypt",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Root workspace runner for Vibes of Egypt (API, Public Web, Admin Portal, and E2E suite).",
+  "scripts": {
+    "dev": "npm run dev:api & npm run dev:web & npm run dev:admin & wait",
+    "dev:all": "npm run dev:api & npm run dev:web & npm run dev:admin & wait",
+    "dev:api": "npm --prefix vibes-of-egypt-api run dev",
+    "dev:web": "npm --prefix vibes-of-egypt-web run dev",
+    "dev:admin": "npm --prefix vibes-of-egypt-admin run dev",
+    "build": "npm run build:api && npm run build:web && npm run build:admin",
+    "build:api": "npm --prefix vibes-of-egypt-api run build",
+    "build:web": "npm --prefix vibes-of-egypt-web run build",
+    "build:admin": "npm --prefix vibes-of-egypt-admin run build",
+    "typecheck": "npm --prefix vibes-of-egypt-api run typecheck && npm --prefix vibes-of-egypt-web run typecheck && npm --prefix vibes-of-egypt-admin run typecheck",
+    "test:e2e": "npm --prefix e2e test",
+    "test:e2e:ui": "npm --prefix e2e run test:ui",
+    "install:all": "npm --prefix vibes-of-egypt-api install && npm --prefix vibes-of-egypt-web install --legacy-peer-deps && npm --prefix vibes-of-egypt-admin install --legacy-peer-deps && npm --prefix e2e install"
+  }
+}
