@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { fetchCruiseBySlug, fetchCruises, fetchReviews } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { CruiseDetailTemplate } from '@/templates';
+import { PageHero } from '@/components/common/PageHero';
 
 export default function CruiseDetailPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -48,7 +49,9 @@ export default function CruiseDetailPage() {
     );
   }
 
-  if (!cruise) return null;
+  if (isLoading || !cruise) {
+    return <PageHero variant="detail" align="start" isLoading />;
+  }
 
   const relatedCruises = relatedList.filter(c => c.id !== cruise.id);
 

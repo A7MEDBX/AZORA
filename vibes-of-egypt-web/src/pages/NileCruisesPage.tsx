@@ -1,8 +1,10 @@
 import React from 'react';
 import { fetchCruises } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
-import { Container, PageBanner, EmptyState, CardGridSkeleton } from '@/components/ui';
+import { Container, EmptyState, CardGridSkeleton } from '@/components/ui';
+import { PageHero } from '@/components/common/PageHero';
 import { CruiseCard } from '@/components/cards';
+import { PAGE_COVERS } from '@/constants/pageCovers';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import styles from './Cruises.module.css';
 
@@ -19,10 +21,13 @@ export default function NileCruisesPage() {
 
   return (
     <div className={styles.pageWrap}>
-      <PageBanner
+      <PageHero
         overline="The Eternal River Voyage"
         title="Nile & Dahabiya Cruises"
         subtitle="Drift silently between Luxor and Aswan on handcrafted private Dahabiyas and five-star luxury cruisers, exploring ancient riverbank temples at sunrise and sunset."
+        imageUrl={PAGE_COVERS.nileCruises.url}
+        imageAlt={PAGE_COVERS.nileCruises.alt}
+        objectPosition={PAGE_COVERS.nileCruises.objectPosition}
       />
 
       <section className={styles.catalogSection}>

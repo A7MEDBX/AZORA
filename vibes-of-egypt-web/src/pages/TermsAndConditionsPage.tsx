@@ -1,5 +1,7 @@
 import React from 'react';
-import { Container, PageBanner } from '@/components/ui';
+import { Container } from '@/components/ui';
+import { PageHero } from '@/components/common/PageHero';
+import { PAGE_COVERS } from '@/constants/pageCovers';
 import { usePageMeta } from '@/hooks/usePageMeta';
 
 export default function TermsAndConditionsPage() {
@@ -10,10 +12,13 @@ export default function TermsAndConditionsPage() {
   });
   return (
     <div>
-      <PageBanner
+      <PageHero
         overline="Legal & Service Agreement"
         title="Terms & Conditions"
         subtitle="Standard conditions of agreement for bespoke private journeys, luxury Nile charters, and curated expeditions arranged by Vibes of Egypt."
+        imageUrl={PAGE_COVERS.termsAndConditions.url}
+        imageAlt={PAGE_COVERS.termsAndConditions.alt}
+        objectPosition={PAGE_COVERS.termsAndConditions.objectPosition}
       />
 
       <section style={{ padding: '4rem 0 6rem', background: 'var(--color-bg-primary)' }}>

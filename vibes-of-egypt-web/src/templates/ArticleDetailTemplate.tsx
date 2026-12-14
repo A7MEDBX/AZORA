@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Container, Breadcrumbs } from '@/components/ui';
+import { PageHero } from '@/components/common/PageHero';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useLanguage } from '@/context/LanguageContext';
 import { getLocalizedList, getLocalizedValue } from '@/utils/localize';
@@ -25,12 +26,14 @@ export const ArticleDetailTemplate: React.FC<ArticleDetailTemplateProps> = ({
   return (
     <div className={styles.pageWrap}>
       {/* Hero Header */}
-      <section
-        className={styles.heroSection}
-        style={{ backgroundImage: `url(${article.image})` }}
-      >
-        <div className={styles.heroOverlay}></div>
-        <div className={`container ${styles.heroContent}`}>
+      <PageHero
+        variant="detail"
+        align="start"
+        imageUrl={article.image}
+        imageAlt={displayTitle}
+        overline={article.category}
+        title={displayTitle}
+        breadcrumbs={
           <Breadcrumbs
             items={[
               { label: 'Journal', href: '/journal' },
@@ -38,18 +41,16 @@ export const ArticleDetailTemplate: React.FC<ArticleDetailTemplateProps> = ({
               { label: displayTitle }
             ]}
           />
-
-          <span className={styles.categoryBadge}>{article.category}</span>
-          <h1 className={styles.articleTitle}>{displayTitle}</h1>
-          <div className={styles.metaRow}>
-            <span>By {article.author}</span>
-            <span>•</span>
-            <span>{article.date}</span>
-            <span>•</span>
-            <span>⏱️ {article.readTime}</span>
-          </div>
+        }
+      >
+        <div className={styles.metaRow}>
+          <span>By {article.author}</span>
+          <span>•</span>
+          <span>{article.date}</span>
+          <span>•</span>
+          <span>⏱️ {article.readTime}</span>
         </div>
-      </section>
+      </PageHero>
 
       {/* Main Content Layout */}
       <section className={styles.contentSection}>

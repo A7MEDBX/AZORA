@@ -1,8 +1,10 @@
 import React from 'react';
 import { fetchTours } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
-import { Container, PageBanner, EmptyState, CardGridSkeleton } from '@/components/ui';
+import { Container, EmptyState, CardGridSkeleton } from '@/components/ui';
+import { PageHero } from '@/components/common/PageHero';
 import { TourCard } from '@/components/cards';
+import { PAGE_COVERS } from '@/constants/pageCovers';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import styles from './Tours.module.css';
 
@@ -19,10 +21,13 @@ export default function ToursPage() {
 
   return (
     <div className={styles.pageWrap}>
-      <PageBanner
+      <PageHero
         overline="Accredited Egyptologist Guidance"
         title="Curated Private Tours"
         subtitle="Immerse yourself in monumental history with bespoke private journeys led by Egyptologist guides, featuring climate-controlled transport and skip-the-line VIP privileges."
+        imageUrl={PAGE_COVERS.tours.url}
+        imageAlt={PAGE_COVERS.tours.alt}
+        objectPosition={PAGE_COVERS.tours.objectPosition}
       />
 
       <section className={styles.catalogSection}>

@@ -21,6 +21,8 @@ import {
 } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { Container, EmptyState, HorizontalCardSkeleton } from '@/components/ui';
+import { PageHero } from '@/components/common/PageHero';
+import { PAGE_COVERS } from '@/constants/pageCovers';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import styles from './Filter.module.css';
 
@@ -611,21 +613,22 @@ export default function FilterPage() {
   return (
     <div className={styles.pageWrap}>
       {/* Editorial Header */}
-      <header className={styles.heroHeader}>
-        <Container size="standard">
+      <PageHero
+        overline="Catalog & Smart Filter"
+        title="Filter & Explore Egypt Journeys"
+        subtitle="Refine private day tours, multi-day signature packages, luxury Nile cruises, and curated experiences by destination, duration, style, and budget."
+        imageUrl={PAGE_COVERS.filter.url}
+        imageAlt={PAGE_COVERS.filter.alt}
+        objectPosition={PAGE_COVERS.filter.objectPosition}
+        align="start"
+        breadcrumbs={
           <nav className={styles.breadcrumbsRow} aria-label="Breadcrumb">
             <Link to="/">Home</Link>
             <span>/</span>
             <span className={styles.breadcrumbCurrent}>Filter</span>
           </nav>
-          <span className={styles.headerOverline}>Catalog &amp; Smart Filter</span>
-          <h1 className={styles.headerTitle}>Filter &amp; Explore Egypt Journeys</h1>
-          <p className={styles.headerSubtitle}>
-            Refine private day tours, multi-day signature packages, luxury Nile cruises, and
-            curated experiences by destination, duration, style, and budget.
-          </p>
-        </Container>
-      </header>
+        }
+      />
 
       {/* Main Catalog Body */}
       <section className={styles.catalogWrap}>

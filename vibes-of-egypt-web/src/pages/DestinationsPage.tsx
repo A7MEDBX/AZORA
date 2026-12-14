@@ -2,8 +2,10 @@ import React from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { fetchDestinations } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
-import { Container, PageBanner, CardGridSkeleton } from '@/components/ui';
+import { Container, CardGridSkeleton } from '@/components/ui';
+import { PageHero } from '@/components/common/PageHero';
 import { DestinationCard } from '@/components/cards';
+import { PAGE_COVERS } from '@/constants/pageCovers';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import styles from './Destinations.module.css';
 
@@ -19,10 +21,13 @@ export default function DestinationsPage() {
 
   return (
     <div className={styles.pageWrap}>
-      <PageBanner
+      <PageHero
         overline="Visual Atlas of Antiquity"
         title={`${t('nav_destinations', 'Destinations')} of Egypt`}
         subtitle="From the monumental Pyramids of Giza to the tranquil Nile cataracts of Aswan and the azure coral sanctuaries of the Red Sea."
+        imageUrl={PAGE_COVERS.destinations.url}
+        imageAlt={PAGE_COVERS.destinations.alt}
+        objectPosition={PAGE_COVERS.destinations.objectPosition}
       />
 
       {/* Grid of all destinations */}

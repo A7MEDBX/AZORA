@@ -1,6 +1,8 @@
 import React from 'react';
 import { useLanguage } from '@/context/LanguageContext';
-import { Container, PageBanner, CardGridSkeleton } from '@/components/ui';
+import { Container, CardGridSkeleton } from '@/components/ui';
+import { PageHero } from '@/components/common/PageHero';
+import { PAGE_COVERS } from '@/constants/pageCovers';
 import { ArticleCard } from '@/components/cards';
 import { fetchJournalArticles } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
@@ -19,10 +21,13 @@ export default function JournalPage() {
 
   return (
     <div className={styles.pageWrap}>
-      <PageBanner
+      <PageHero
         overline="Stories & Insights"
         title={`${t('nav_journal', 'Travel Journal')} & Magazine`}
         subtitle="Essays, historical explorations, and insider guides authored by resident Egyptologists and bespoke travel curators."
+        imageUrl={PAGE_COVERS.journal.url}
+        imageAlt={PAGE_COVERS.journal.alt}
+        objectPosition={PAGE_COVERS.journal.objectPosition}
       />
 
       {/* Articles Grid */}

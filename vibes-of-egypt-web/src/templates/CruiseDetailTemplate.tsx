@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Container, Breadcrumbs, ImageGallery, ReviewsSection } from '@/components/ui';
+import { PageHero } from '@/components/common/PageHero';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useLanguage } from '@/context/LanguageContext';
 import { getLocalizedList, getLocalizedValue } from '@/utils/localize';
@@ -38,50 +39,51 @@ export const CruiseDetailTemplate: React.FC<CruiseDetailTemplateProps> = ({
   return (
     <div className={styles.pageWrap}>
       {/* Hero Header */}
-      <section
-        className={styles.heroSection}
-        style={{ backgroundImage: `url(${cruise.image})` }}
-      >
-        <div className={styles.heroOverlay}></div>
-        <div className={`container ${styles.heroContent}`}>
-          <Breadcrumbs
-            items={[
-              { label: 'Nile Cruises', path: '/nile-cruises' },
-              { label: cruise.cruiseType || 'Cruises', path: '/nile-cruises' },
-              { label: displayTitle }
-            ]}
-          />
-
-          <div className={styles.metaBadges}>
-            <span className={styles.vesselBadge}>{cruise.vesselType || cruise.cruiseType}</span>
-            {cruise.discount && (
-              <span
-                style={{
-                  background: 'linear-gradient(135deg, #b91c1c, #dc2626)',
-                  color: '#fff',
-                  padding: '0.35rem 0.85rem',
-                  borderRadius: '9999px',
-                  fontSize: '0.78rem',
-                  fontWeight: 800,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.06em',
-                }}
-              >
-                {cruise.discount}
+      <PageHero
+        variant="detail"
+        align="start"
+        imageUrl={cruise.image}
+        imageAlt={displayTitle}
+        title={displayTitle}
+        breadcrumbs={
+          <>
+            <Breadcrumbs
+              items={[
+                { label: 'Nile Cruises', path: '/nile-cruises' },
+                { label: cruise.cruiseType || 'Cruises', path: '/nile-cruises' },
+                { label: displayTitle }
+              ]}
+            />
+            <div className={styles.metaBadges}>
+              <span className={styles.vesselBadge}>{cruise.vesselType || cruise.cruiseType}</span>
+              {cruise.discount && (
+                <span
+                  style={{
+                    background: 'linear-gradient(135deg, #b91c1c, #dc2626)',
+                    color: '#fff',
+                    padding: '0.35rem 0.85rem',
+                    borderRadius: '9999px',
+                    fontSize: '0.78rem',
+                    fontWeight: 800,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.06em',
+                  }}
+                >
+                  {cruise.discount}
+                </span>
+              )}
+              <span className={styles.durationBadge}>
+                ⛵ {cruise.duration || `${cruise.durationNights} Nights`}
               </span>
-            )}
-            <span className={styles.durationBadge}>
-              ⛵ {cruise.duration || `${cruise.durationNights} Nights`}
-            </span>
-            <span className={styles.ratingBadge}>
-              ⭐ {cruise.rating} ({cruise.reviewsCount || 160} reviews)
-            </span>
-          </div>
-
-          <h1 className={styles.cruiseTitle}>{displayTitle}</h1>
-          <p className={styles.routeText}>📍 Route: {cruise.route}</p>
-        </div>
-      </section>
+              <span className={styles.ratingBadge}>
+                ⭐ {cruise.rating} ({cruise.reviewsCount || 160} reviews)
+              </span>
+            </div>
+          </>
+        }
+      >
+        <p className={styles.routeText}>📍 Route: {cruise.route}</p>
+      </PageHero>
 
       {/* Main Content Layout */}
       <section className={styles.contentSection}>

@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { fetchJournalArticleBySlug, fetchJournalArticles } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { ArticleDetailTemplate } from '@/templates';
+import { PageHero } from '@/components/common/PageHero';
 
 export default function JournalDetailPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -39,7 +40,9 @@ export default function JournalDetailPage() {
     );
   }
 
-  if (!article) return null;
+  if (isLoading || !article) {
+    return <PageHero variant="detail" align="start" isLoading />;
+  }
 
   const relatedArticles = allArticles.filter(a => a.id !== article.id);
 

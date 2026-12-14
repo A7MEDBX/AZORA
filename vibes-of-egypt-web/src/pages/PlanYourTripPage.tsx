@@ -1,6 +1,8 @@
 import React from 'react';
 import { useLanguage } from '@/context/LanguageContext';
-import { Container, PageBanner } from '@/components/ui';
+import { Container } from '@/components/ui';
+import { PageHero } from '@/components/common/PageHero';
+import { PAGE_COVERS } from '@/constants/pageCovers';
 import { TripPlanner } from '@/features/trip-planner';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import styles from './PlanYourTrip.module.css';
@@ -16,10 +18,13 @@ export default function PlanYourTripPage() {
 
   return (
     <div className={styles.pageWrap}>
-      <PageBanner
+      <PageHero
         overline="Bespoke Travel Atelier"
         title={t('btn_plan_trip', 'Plan Your Journey')}
         subtitle="Collaborate with our senior Egyptologist curators to design an entirely custom private voyage tailored to your personal rhythm and curiosities."
+        imageUrl={PAGE_COVERS.planYourTrip.url}
+        imageAlt={PAGE_COVERS.planYourTrip.alt}
+        objectPosition={PAGE_COVERS.planYourTrip.objectPosition}
       />
 
       <section className={styles.plannerSection}>

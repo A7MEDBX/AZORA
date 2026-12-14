@@ -1,5 +1,7 @@
 import React from 'react';
-import { Container, PageBanner } from '@/components/ui';
+import { Container } from '@/components/ui';
+import { PageHero } from '@/components/common/PageHero';
+import { PAGE_COVERS } from '@/constants/pageCovers';
 import { usePageMeta } from '@/hooks/usePageMeta';
 
 export default function CancellationPolicyPage() {
@@ -10,10 +12,13 @@ export default function CancellationPolicyPage() {
   });
   return (
     <div>
-      <PageBanner
+      <PageHero
         overline="Guest Assurance & Flex Rights"
         title="Cancellation & Refund Policy"
         subtitle="Transparent terms, rebooking flexibility, and refund schedules for our private tours, multi-day packages, and river charters."
+        imageUrl={PAGE_COVERS.cancellationPolicy.url}
+        imageAlt={PAGE_COVERS.cancellationPolicy.alt}
+        objectPosition={PAGE_COVERS.cancellationPolicy.objectPosition}
       />
 
       <section style={{ padding: '4rem 0 6rem', background: 'var(--color-bg-primary)' }}>

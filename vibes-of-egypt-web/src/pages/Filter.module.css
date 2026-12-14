@@ -8,9 +8,35 @@
    Editorial Luxury Header
    ========================================================================== */
 .heroHeader {
-  background: #ffffff;
-  border-bottom: 1px solid rgba(23, 23, 20, 0.08);
-  padding: 6.75rem 0 2.75rem;
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: clamp(20rem, 36vh, 26rem);
+  background: var(--color-midnight-black);
+  border-bottom: 1px solid rgba(201, 154, 67, 0.22);
+  padding: 9rem 0 3.75rem;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.heroOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(circle at 20% 25%, rgba(201, 154, 67, 0.14) 0%, transparent 55%),
+    linear-gradient(
+      180deg,
+      rgba(23, 23, 20, 0.56) 0%,
+      rgba(23, 23, 20, 0.74) 55%,
+      rgba(23, 23, 20, 0.92) 100%
+    );
+  pointer-events: none;
+}
+
+.heroInner {
+  position: relative;
+  z-index: 2;
 }
 
 .breadcrumbsRow {
@@ -22,12 +48,12 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  color: #8a857b;
+  color: rgba(245, 240, 230, 0.72);
   margin-bottom: 0.85rem;
 }
 
 .breadcrumbsRow a {
-  color: #8a857b;
+  color: rgba(245, 240, 230, 0.78);
   transition: color 0.18s ease;
 }
 
@@ -53,10 +79,19 @@
   font-family: var(--font-heading);
   font-size: clamp(2rem, 3.6vw, 3rem);
   font-weight: 700;
-  color: #171714;
+  color: var(--color-desert-ivory);
   line-height: 1.15;
   letter-spacing: -0.02em;
   margin-bottom: 0.75rem;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.45);
+}
+
+.headerSubtitle {
+  max-width: 44rem;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: rgba(245, 240, 230, 0.9);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.4);
 }
 
 .headerSubtitle {

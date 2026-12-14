@@ -7,6 +7,7 @@ import {
   LinkedDestinationsSection,
   ReviewsSection,
 } from '@/components/ui';
+import { PageHero } from '@/components/common/PageHero';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useLanguage } from '@/context/LanguageContext';
 import { getLocalizedList, getLocalizedValue } from '@/utils/localize';
@@ -45,50 +46,51 @@ export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({
   return (
     <div className={styles.pageWrap}>
       {/* Hero Header */}
-      <section
-        className={styles.heroSection}
-        style={{ backgroundImage: `url(${packageData.image})` }}
-      >
-        <div className={styles.heroOverlay}></div>
-        <div className={`container ${styles.heroContent}`}>
-          <Breadcrumbs
-            items={[
-              { label: 'Packages', path: '/packages' },
-              { label: packageData.category, path: '/packages' },
-              { label: displayTitle }
-            ]}
-          />
-
-          <div className={styles.metaBadges}>
-            <span className={styles.durationBadge}>
-              ⏳ {packageData.duration || `${packageData.durationDays} Days / ${packageData.durationNights} Nights`}
-            </span>
-            {packageData.badge && <span className={styles.badge}>{packageData.badge}</span>}
-            {packageData.discount && (
-              <span
-                style={{
-                  background: 'linear-gradient(135deg, #b91c1c, #dc2626)',
-                  color: '#fff',
-                  padding: '0.35rem 0.85rem',
-                  borderRadius: '9999px',
-                  fontSize: '0.78rem',
-                  fontWeight: 800,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.06em',
-                }}
-              >
-                {packageData.discount}
+      <PageHero
+        variant="detail"
+        align="start"
+        imageUrl={packageData.image}
+        imageAlt={displayTitle}
+        title={displayTitle}
+        breadcrumbs={
+          <>
+            <Breadcrumbs
+              items={[
+                { label: 'Packages', path: '/packages' },
+                { label: packageData.category, path: '/packages' },
+                { label: displayTitle }
+              ]}
+            />
+            <div className={styles.metaBadges}>
+              <span className={styles.durationBadge}>
+                ⏳ {packageData.duration || `${packageData.durationDays} Days / ${packageData.durationNights} Nights`}
               </span>
-            )}
-            <span className={styles.ratingBadge}>
-              ⭐ {packageData.rating} ({packageData.reviewsCount || 420} verified reviews)
-            </span>
-          </div>
-
-          <h1 className={styles.pkgTitle}>{displayTitle}</h1>
-          <p className={styles.routeText}>📍 {packageData.route}</p>
-        </div>
-      </section>
+              {packageData.badge && <span className={styles.badge}>{packageData.badge}</span>}
+              {packageData.discount && (
+                <span
+                  style={{
+                    background: 'linear-gradient(135deg, #b91c1c, #dc2626)',
+                    color: '#fff',
+                    padding: '0.35rem 0.85rem',
+                    borderRadius: '9999px',
+                    fontSize: '0.78rem',
+                    fontWeight: 800,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.06em',
+                  }}
+                >
+                  {packageData.discount}
+                </span>
+              )}
+              <span className={styles.ratingBadge}>
+                ⭐ {packageData.rating} ({packageData.reviewsCount || 420} verified reviews)
+              </span>
+            </div>
+          </>
+        }
+      >
+        <p className={styles.routeText}>📍 {packageData.route}</p>
+      </PageHero>
 
       {/* Main Content Layout */}
       <section className={styles.contentSection}>

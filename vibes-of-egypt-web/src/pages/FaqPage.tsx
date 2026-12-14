@@ -1,6 +1,8 @@
 import React from 'react';
 import { useLanguage } from '@/context/LanguageContext';
-import { Container, PageBanner, Accordion } from '@/components/ui';
+import { Container, Accordion } from '@/components/ui';
+import { PageHero } from '@/components/common/PageHero';
+import { PAGE_COVERS } from '@/constants/pageCovers';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import styles from './Faq.module.css';
 
@@ -43,10 +45,13 @@ export default function FaqPage() {
 
   return (
     <div className={styles.pageWrap}>
-      <PageBanner
+      <PageHero
         overline="Essential Information"
         title="Frequently Asked Questions"
         subtitle="Everything you need to know about planning, booking, and experiencing bespoke luxury journeys across Egypt."
+        imageUrl={PAGE_COVERS.faq.url}
+        imageAlt={PAGE_COVERS.faq.alt}
+        objectPosition={PAGE_COVERS.faq.objectPosition}
       />
 
       {/* Accordion Section */}

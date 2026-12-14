@@ -7,6 +7,7 @@ import {
   LinkedDestinationsSection,
   ReviewsSection,
 } from '@/components/ui';
+import { PageHero } from '@/components/common/PageHero';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useLanguage } from '@/context/LanguageContext';
 import { getLocalizedList, getLocalizedValue } from '@/utils/localize';
@@ -41,54 +42,55 @@ export const ExperienceDetailTemplate: React.FC<ExperienceDetailTemplateProps> =
   return (
     <div className={styles.pageWrap}>
       {/* Hero Header */}
-      <section
-        className={styles.heroSection}
-        style={{ backgroundImage: `url(${experience.image})` }}
-      >
-        <div className={styles.heroOverlay}></div>
-        <div className={`container ${styles.heroContent}`}>
-          <Breadcrumbs
-            items={[
-              { label: 'Experiences', path: '/experiences' },
-              { label: experience.category, path: '/experiences' },
-              { label: displayTitle }
-            ]}
-          />
-
-          <div className={styles.metaBadges}>
-            <span className={styles.categoryBadge}>{experience.category}</span>
-            {experience.badge && <span className={styles.badge}>{experience.badge}</span>}
-            {experience.discount && (
-              <span
-                style={{
-                  background: 'linear-gradient(135deg, #b91c1c, #dc2626)',
-                  color: '#fff',
-                  padding: '0.35rem 0.85rem',
-                  borderRadius: '9999px',
-                  fontSize: '0.78rem',
-                  fontWeight: 800,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.06em',
-                }}
-              >
-                {experience.discount}
+      <PageHero
+        variant="detail"
+        align="start"
+        imageUrl={experience.image}
+        imageAlt={displayTitle}
+        title={displayTitle}
+        breadcrumbs={
+          <>
+            <Breadcrumbs
+              items={[
+                { label: 'Experiences', path: '/experiences' },
+                { label: experience.category, path: '/experiences' },
+                { label: displayTitle }
+              ]}
+            />
+            <div className={styles.metaBadges}>
+              <span className={styles.categoryBadge}>{experience.category}</span>
+              {experience.badge && <span className={styles.badge}>{experience.badge}</span>}
+              {experience.discount && (
+                <span
+                  style={{
+                    background: 'linear-gradient(135deg, #b91c1c, #dc2626)',
+                    color: '#fff',
+                    padding: '0.35rem 0.85rem',
+                    borderRadius: '9999px',
+                    fontSize: '0.78rem',
+                    fontWeight: 800,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.06em',
+                  }}
+                >
+                  {experience.discount}
+                </span>
+              )}
+              <span className={styles.ratingBadge}>
+                ⭐ {experience.rating || 4.9} ({experience.reviewsCount || 240} reviews)
               </span>
-            )}
-            <span className={styles.ratingBadge}>
-              ⭐ {experience.rating || 4.9} ({experience.reviewsCount || 240} reviews)
-            </span>
-          </div>
-
-          <h1 className={styles.expTitle}>{displayTitle}</h1>
-          <p className={styles.quickDetails}>
-            <span>📍 {experience.location}</span>
-            <span>•</span>
-            <span>⏱️ {experience.duration}</span>
-            <span>•</span>
-            <span>✨ Curated Luxury Encounter</span>
-          </p>
-        </div>
-      </section>
+            </div>
+          </>
+        }
+      >
+        <p className={styles.quickDetails}>
+          <span>📍 {experience.location}</span>
+          <span>•</span>
+          <span>⏱️ {experience.duration}</span>
+          <span>•</span>
+          <span>✨ Curated Luxury Encounter</span>
+        </p>
+      </PageHero>
 
       {/* Main Content Layout */}
       <section className={styles.contentSection}>

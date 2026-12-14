@@ -7,14 +7,17 @@
   min-height: 48vh;
   display: flex;
   align-items: flex-end;
-  background-size: cover;
-  background-position: center;
+  background-color: var(--color-midnight-black);
   padding: 10rem 0 4rem;
+  overflow: hidden;
+  isolation: isolate;
 }
 
 .heroOverlay {
   position: absolute;
   inset: 0;
+  z-index: 1;
+  pointer-events: none;
   background: linear-gradient(
     180deg,
     rgba(23, 23, 20, 0.45) 0%,

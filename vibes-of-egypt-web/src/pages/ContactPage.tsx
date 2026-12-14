@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
-import { Container, PageBanner, Button, FormField } from '@/components/ui';
+import { Container, Button, FormField } from '@/components/ui';
+import { PageHero } from '@/components/common/PageHero';
+import { PAGE_COVERS } from '@/constants/pageCovers';
 import { ApiClientError } from '@/api/client';
 import { submitContactInquiry } from '@/services/inquiriesService';
 import { usePageMeta } from '@/hooks/usePageMeta';
@@ -95,10 +97,13 @@ export default function ContactPage() {
 
   return (
     <div className={styles.pageWrap}>
-      <PageBanner
+      <PageHero
         overline="Bespoke Concierge & Support"
         title={t('nav_contact', 'Contact Us')}
         subtitle="Our travel designers and guest experience managers are available 24/7 to answer your inquiries, customize itineraries, and ensure a seamless Egyptian journey."
+        imageUrl={PAGE_COVERS.contact.url}
+        imageAlt={PAGE_COVERS.contact.alt}
+        objectPosition={PAGE_COVERS.contact.objectPosition}
       />
 
       {/* Contact Content */}

@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { LanguageProvider } from '@/context/LanguageContext';
 import { Header } from '@/components/layout/Header';
@@ -7,6 +7,7 @@ import { FloatingActions } from '@/components/layout/FloatingActions';
 import { ScrollToTop } from '@/components/layout/ScrollToTop';
 import { LuxuryLoader } from '@/components/ui/LuxuryLoader';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { preloadPageCovers } from '@/constants/pageCovers';
 
 // Keep HomePage eager for zero-waterfall initial "/" render
 import HomePage from '@/pages/HomePage';
@@ -38,6 +39,10 @@ const CancellationPolicyPage = lazy(() => import('@/pages/CancellationPolicyPage
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 
 export default function App() {
+  useEffect(() => {
+    return preloadPageCovers();
+  }, []);
+
   return (
     <LanguageProvider>
       <ScrollToTop />

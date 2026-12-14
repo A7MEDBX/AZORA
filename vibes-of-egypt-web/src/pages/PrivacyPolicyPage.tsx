@@ -1,5 +1,7 @@
 import React from 'react';
-import { Container, PageBanner } from '@/components/ui';
+import { Container } from '@/components/ui';
+import { PageHero } from '@/components/common/PageHero';
+import { PAGE_COVERS } from '@/constants/pageCovers';
 import { usePageMeta } from '@/hooks/usePageMeta';
 
 export default function PrivacyPolicyPage() {
@@ -10,10 +12,13 @@ export default function PrivacyPolicyPage() {
   });
   return (
     <div>
-      <PageBanner
+      <PageHero
         overline="Legal & Guest Protection"
         title="Privacy Charter & Data Policy"
         subtitle="How Vibes of Egypt safeguards your personal details, travel preferences, and private communications under Egyptian and international privacy regulations."
+        imageUrl={PAGE_COVERS.privacyPolicy.url}
+        imageAlt={PAGE_COVERS.privacyPolicy.alt}
+        objectPosition={PAGE_COVERS.privacyPolicy.objectPosition}
       />
 
       <section style={{ padding: '4rem 0 6rem', background: 'var(--color-bg-primary)' }}>

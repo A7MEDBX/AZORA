@@ -2,7 +2,9 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { fetchSpecialOffers } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
-import { Container, PageBanner, EmptyState, CardGridSkeleton } from '@/components/ui';
+import { Container, EmptyState, CardGridSkeleton } from '@/components/ui';
+import { PageHero } from '@/components/common/PageHero';
+import { PAGE_COVERS } from '@/constants/pageCovers';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useLanguage } from '@/context/LanguageContext';
 import { getLocalizedValue } from '@/utils/localize';
@@ -34,10 +36,13 @@ export default function SpecialOffersPage() {
 
   return (
     <div className={styles.pageWrap}>
-      <PageBanner
+      <PageHero
         overline="Limited Availability"
         title="Special Seasonal Offers"
         subtitle="Curated promotional opportunities for early bookings, seasonal Dahabiya charters, and complementary domestic flights."
+        imageUrl={PAGE_COVERS.specialOffers.url}
+        imageAlt={PAGE_COVERS.specialOffers.alt}
+        objectPosition={PAGE_COVERS.specialOffers.objectPosition}
       />
 
       {/* Offers Grid */}

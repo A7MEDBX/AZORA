@@ -7,6 +7,7 @@ import {
   LinkedDestinationsSection,
   ReviewsSection,
 } from '@/components/ui';
+import { PageHero } from '@/components/common/PageHero';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useLanguage } from '@/context/LanguageContext';
 import { getLocalizedList, getLocalizedValue } from '@/utils/localize';
@@ -56,54 +57,55 @@ export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({
   return (
     <div className={styles.pageWrap}>
       {/* Hero Header */}
-      <section
-        className={styles.heroSection}
-        style={{ backgroundImage: `url(${tour.image})` }}
-      >
-        <div className={styles.heroOverlay}></div>
-        <div className={`container ${styles.heroContent}`}>
-          <Breadcrumbs
-            items={[
-              { label: 'Tours', path: '/tours' },
-              { label: cityName, path: tour.destinationSlug ? `/destinations/${tour.destinationSlug}` : undefined },
-              { label: displayTitle }
-            ]}
-          />
-
-          <div className={styles.metaBadges}>
-            <span className={styles.categoryBadge}>{tour.category}</span>
-            {tour.badge && <span className={styles.featuredBadge}>{tour.badge}</span>}
-            {tour.discount && (
-              <span
-                style={{
-                  background: 'linear-gradient(135deg, #b91c1c, #dc2626)',
-                  color: '#fff',
-                  padding: '0.35rem 0.85rem',
-                  borderRadius: '9999px',
-                  fontSize: '0.78rem',
-                  fontWeight: 800,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.06em',
-                }}
-              >
-                {tour.discount}
+      <PageHero
+        variant="detail"
+        align="start"
+        imageUrl={tour.image}
+        imageAlt={displayTitle}
+        title={displayTitle}
+        breadcrumbs={
+          <>
+            <Breadcrumbs
+              items={[
+                { label: 'Tours', path: '/tours' },
+                { label: cityName, path: tour.destinationSlug ? `/destinations/${tour.destinationSlug}` : undefined },
+                { label: displayTitle }
+              ]}
+            />
+            <div className={styles.metaBadges}>
+              <span className={styles.categoryBadge}>{tour.category}</span>
+              {tour.badge && <span className={styles.featuredBadge}>{tour.badge}</span>}
+              {tour.discount && (
+                <span
+                  style={{
+                    background: 'linear-gradient(135deg, #b91c1c, #dc2626)',
+                    color: '#fff',
+                    padding: '0.35rem 0.85rem',
+                    borderRadius: '9999px',
+                    fontSize: '0.78rem',
+                    fontWeight: 800,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.06em',
+                  }}
+                >
+                  {tour.discount}
+                </span>
+              )}
+              <span className={styles.ratingBadge}>
+                ⭐ {tour.rating} ({tour.reviewsCount || 640} reviews)
               </span>
-            )}
-            <span className={styles.ratingBadge}>
-              ⭐ {tour.rating} ({tour.reviewsCount || 640} reviews)
-            </span>
-          </div>
-
-          <h1 className={styles.tourTitle}>{displayTitle}</h1>
-          <p className={styles.quickDetails}>
-            <span>📍 {cityName}</span>
-            <span>•</span>
-            <span>⏱️ {tour.duration}</span>
-            <span>•</span>
-            <span>👥 100% Private Guided Tour</span>
-          </p>
-        </div>
-      </section>
+            </div>
+          </>
+        }
+      >
+        <p className={styles.quickDetails}>
+          <span>📍 {cityName}</span>
+          <span>•</span>
+          <span>⏱️ {tour.duration}</span>
+          <span>•</span>
+          <span>👥 100% Private Guided Tour</span>
+        </p>
+      </PageHero>
 
       {/* Main Content Layout */}
       <section className={styles.contentSection}>

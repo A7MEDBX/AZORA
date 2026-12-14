@@ -1,8 +1,10 @@
 import React from 'react';
 import { fetchExperiences } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
-import { Container, PageBanner, EmptyState, CardGridSkeleton } from '@/components/ui';
+import { Container, EmptyState, CardGridSkeleton } from '@/components/ui';
+import { PageHero } from '@/components/common/PageHero';
 import { ExperienceCard } from '@/components/cards';
+import { PAGE_COVERS } from '@/constants/pageCovers';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import styles from './Experiences.module.css';
 
@@ -19,10 +21,13 @@ export default function ExperiencesPage() {
 
   return (
     <div className={styles.pageWrap}>
-      <PageBanner
+      <PageHero
         overline="Unforgettable Sensations"
         title="Bespoke Egyptian Experiences"
         subtitle="Beyond traditional sight-seeing: float in hot air balloons over Luxor at dawn, dive pristine Red Sea coral walls, and savor royal Bedouin dinners under the Sinai stars."
+        imageUrl={PAGE_COVERS.experiences.url}
+        imageAlt={PAGE_COVERS.experiences.alt}
+        objectPosition={PAGE_COVERS.experiences.objectPosition}
       />
 
       <section className={styles.catalogSection}>

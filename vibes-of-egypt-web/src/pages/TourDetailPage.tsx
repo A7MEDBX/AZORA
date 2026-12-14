@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { fetchTourBySlug, fetchTours, fetchReviews } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { TourDetailTemplate } from '@/templates';
+import { PageHero } from '@/components/common/PageHero';
 
 export default function TourDetailPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -48,7 +49,9 @@ export default function TourDetailPage() {
     );
   }
 
-  if (!tour) return null;
+  if (isLoading || !tour) {
+    return <PageHero variant="detail" align="start" isLoading />;
+  }
 
   const relatedTours = categoryTours.filter(t => t.id !== tour.id);
 

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Container, Breadcrumbs, ImageGallery } from '@/components/ui';
+import { PageHero } from '@/components/common/PageHero';
 import { PackageCard, ExperienceCard } from '@/components/cards';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useLanguage } from '@/context/LanguageContext';
@@ -32,23 +33,23 @@ export const DestinationDetailTemplate: React.FC<DestinationDetailTemplateProps>
   return (
     <div className={styles.pageWrap}>
       {/* Hero Section */}
-      <section
-        className={styles.heroSection}
-        style={{ backgroundImage: `url(${destination.heroImage || destination.image})` }}
-      >
-        <div className={styles.heroOverlay}></div>
-        <div className={`container ${styles.heroContent}`}>
+      <PageHero
+        variant="detail"
+        align="start"
+        imageUrl={destination.heroImage || destination.image}
+        imageAlt={displayName}
+        overline={destination.category}
+        title={displayName}
+        subtitle={displayTagline}
+        breadcrumbs={
           <Breadcrumbs
             items={[
               { label: 'Destinations', path: '/destinations' },
               { label: displayName }
             ]}
           />
-          <span className={styles.categoryBadge}>{destination.category}</span>
-          <h1 className={styles.destTitle}>{displayName}</h1>
-          <p className={styles.tagline}>{displayTagline}</p>
-        </div>
-      </section>
+        }
+      />
 
       {/* Main Content & Itineraries */}
       <section className={styles.contentSection}>

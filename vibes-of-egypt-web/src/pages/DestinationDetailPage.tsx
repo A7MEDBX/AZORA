@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { fetchDestinationBySlug } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { DestinationDetailTemplate } from '@/templates';
+import { PageHero } from '@/components/common/PageHero';
 
 export default function DestinationDetailPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -39,7 +40,9 @@ export default function DestinationDetailPage() {
     );
   }
 
-  if (!data) return null;
+  if (isLoading || !data) {
+    return <PageHero variant="detail" align="start" isLoading />;
+  }
 
   return (
     <DestinationDetailTemplate

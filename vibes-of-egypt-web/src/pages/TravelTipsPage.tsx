@@ -1,6 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Container, PageBanner, SectionHeading } from '@/components/ui';
+import { Container, SectionHeading } from '@/components/ui';
+import { PageHero } from '@/components/common/PageHero';
+import { PAGE_COVERS } from '@/constants/pageCovers';
 import { ArticleCard } from '@/components/cards';
 import { fetchJournalArticles } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
@@ -93,10 +95,13 @@ export default function TravelTipsPage() {
 
   return (
     <div className={styles.pageWrap}>
-      <PageBanner
+      <PageHero
         overline="Insider Knowledge"
         title="Egypt Travel & Tips"
         subtitle="Everything you need to know before your journey—from seasonal timing and visa essentials to cultural etiquette and Egyptologist guides."
+        imageUrl={PAGE_COVERS.travelTips.url}
+        imageAlt={PAGE_COVERS.travelTips.alt}
+        objectPosition={PAGE_COVERS.travelTips.objectPosition}
       />
 
       {/* Essential Travel Tips Grid */}

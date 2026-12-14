@@ -1,6 +1,8 @@
 import React from 'react';
 import { useLanguage } from '@/context/LanguageContext';
-import { Container, PageBanner } from '@/components/ui';
+import { Container } from '@/components/ui';
+import { PageHero } from '@/components/common/PageHero';
+import { PAGE_COVERS } from '@/constants/pageCovers';
 import { USE_MOCK_DATA } from '@/api/client';
 import { teamMembers, reviews as mockReviews } from '@/data/about';
 import { fetchReviews } from '@/services/catalogService';
@@ -24,10 +26,13 @@ export default function AboutPage() {
 
   return (
     <div className={styles.pageWrap}>
-      <PageBanner
+      <PageHero
         overline="The Story of Vibes of Egypt"
         title={`${t('nav_about', 'About Us')} & Our Heritage`}
         subtitle="Founded on a passion for ancient Egyptian history and contemporary ultra-luxury hospitality, we bridge centuries of civilization with tailored white-glove traveler care."
+        imageUrl={PAGE_COVERS.about.url}
+        imageAlt={PAGE_COVERS.about.alt}
+        objectPosition={PAGE_COVERS.about.objectPosition}
       />
 
       {/* Main Narrative */}

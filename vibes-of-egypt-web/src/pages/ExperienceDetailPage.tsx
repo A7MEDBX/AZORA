@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { fetchExperienceBySlug, fetchExperiences, fetchReviews } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { ExperienceDetailTemplate } from '@/templates';
+import { PageHero } from '@/components/common/PageHero';
 
 export default function ExperienceDetailPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -48,7 +49,9 @@ export default function ExperienceDetailPage() {
     );
   }
 
-  if (!experience) return null;
+  if (isLoading || !experience) {
+    return <PageHero variant="detail" align="start" isLoading />;
+  }
 
   const relatedExperiences = relatedList.filter(e => e.id !== experience.id);
 

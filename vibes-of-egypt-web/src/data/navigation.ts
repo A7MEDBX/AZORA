@@ -87,7 +87,7 @@ export const TOURS_MEGA_MENU: MegaMenuConfig = {
       items: [
         { label: 'VIP Cairo & Giza Plateau', href: '/tours/cairo-pyramids-gem', description: 'Private Egyptologist & VIP Access' },
         { label: 'Exclusive Luxor West & East Bank', href: '/tours/luxor-east-west-bank', description: 'Valley of Kings & Karnak' },
-        { label: 'Abu Simbel Sun Temples', href: '/tours/abu-simbel-sun-temple', description: 'Colossal Temples of Ramesses II' },
+        { label: 'Abu Simbel Sun Temples', href: '/tours/abu-simbel-temples-private-excursion-from-aswan', description: 'Colossal Temples of Ramesses II' },
         { label: 'Alexandria Day Expedition', href: '/tours/alexandria-greco-roman-day-tour', description: 'Catacombs & Coastal Citadel' },
       ],
     },

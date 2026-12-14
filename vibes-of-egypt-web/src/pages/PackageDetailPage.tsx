@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { fetchPackageBySlug, fetchPackages, fetchReviews } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { PackageDetailTemplate } from '@/templates';
+import { PageHero } from '@/components/common/PageHero';
 
 export default function PackageDetailPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -48,7 +49,9 @@ export default function PackageDetailPage() {
     );
   }
 
-  if (!pkg) return null;
+  if (isLoading || !pkg) {
+    return <PageHero variant="detail" align="start" isLoading />;
+  }
 
   const relatedPackages = categoryPackages.filter(p => p.id !== pkg.id);
 
