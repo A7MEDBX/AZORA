@@ -24,36 +24,48 @@ import styles from './Home.module.css';
 const HERO_SLIDES = [
   {
     id: 'tours',
-    label: 'Iconic Tours',
-    headline: 'Discover the Timeless Wonders of Egypt',
-    subtext:
+    labelKey: 'hero_slide1_label',
+    labelDefault: 'Iconic Tours',
+    headlineKey: 'hero_slide1_headline',
+    headlineDefault: 'Discover the Timeless Wonders of Egypt',
+    subtextKey: 'hero_slide1_subtext',
+    subtextDefault:
       'Private Egyptologist-led tours through Cairo’s Great Pyramids, ancient Luxor temples, and hidden royal tombs.',
     image:
       'https://images.unsplash.com/photo-1503177119275-0aa32b3a9368?auto=format&fit=crop&w=1920&q=85&fm=webp',
   },
   {
     id: 'packages',
-    label: 'Luxury Packages',
-    headline: 'Tailor-Made Egypt Travel Packages',
-    subtext:
+    labelKey: 'hero_slide2_label',
+    labelDefault: 'Luxury Packages',
+    headlineKey: 'hero_slide2_headline',
+    headlineDefault: 'Tailor-Made Egypt Travel Packages',
+    subtextKey: 'hero_slide2_subtext',
+    subtextDefault:
       'Seamlessly curated multi-day itineraries combining 5-star stays, private transfers, and iconic landmarks.',
     image:
       'https://images.unsplash.com/photo-1568322445389-f64ac2515020?auto=format&fit=crop&w=1920&q=85&fm=webp',
   },
   {
     id: 'cruises',
-    label: 'Nile Cruises',
-    headline: 'Sail the Legendary Nile in Pure Elegance',
-    subtext:
+    labelKey: 'hero_slide3_label',
+    labelDefault: 'Nile Cruises',
+    headlineKey: 'hero_slide3_headline',
+    headlineDefault: 'Sail the Legendary Nile in Pure Elegance',
+    subtextKey: 'hero_slide3_subtext',
+    subtextDefault:
       'Unwind aboard luxury Nile cruisers and private Dahabiyas between Luxor and Aswan.',
     image:
       'https://images.unsplash.com/photo-1572252009286-268acec5ca0a?auto=format&fit=crop&w=1920&q=85&fm=webp',
   },
   {
     id: 'experiences',
-    label: 'Unique Experiences',
-    headline: 'Unforgettable Egyptian Experiences',
-    subtext:
+    labelKey: 'hero_slide4_label',
+    labelDefault: 'Unique Experiences',
+    headlineKey: 'hero_slide4_headline',
+    headlineDefault: 'Unforgettable Egyptian Experiences',
+    subtextKey: 'hero_slide4_subtext',
+    subtextDefault:
       'From sunrise hot air balloons over Luxor to Red Sea diving and starry desert safaris.',
     image:
       'https://images.unsplash.com/photo-1539768942893-daf53e448371?auto=format&fit=crop&w=1920&q=85&fm=webp',
@@ -61,7 +73,7 @@ const HERO_SLIDES = [
 ];
 
 export default function HomePage() {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const navigate = useNavigate();
   const [activeSlide, setActiveSlide] = useState(0);
 
@@ -75,9 +87,11 @@ export default function HomePage() {
   const currentSlide = HERO_SLIDES[activeSlide];
 
   usePageMeta({
-    title: 'Curated Luxury Travel & Private Tours',
-    description:
+    title: t('hero_badge', 'Curated Egyptian Luxury'),
+    description: t(
+      'hero_subtitle',
       'Experience the timeless majesty of Egypt with bespoke private tours, luxury Nile Dahabiya charters, and curated cultural expeditions.'
+    ),
   });
 
   const [searchCity, setSearchCity] = useState('all');
@@ -85,14 +99,30 @@ export default function HomePage() {
   const [searchDuration, setSearchDuration] = useState('any');
 
   const { data: destinations, isLoading: loadingDestinations } = useAsyncData(
-    fetchDestinations,
-    [],
+    () => fetchDestinations(language),
+    [language],
     []
   );
-  const { data: tours, isLoading: loadingTours } = useAsyncData(() => fetchTours(), [], []);
-  const { data: packages, isLoading: loadingPackages } = useAsyncData(() => fetchPackages(), [], []);
-  const { data: cruises, isLoading: loadingCruises } = useAsyncData(() => fetchCruises(), [], []);
-  const { data: topReviews } = useAsyncData(() => fetchReviews({ limit: 6 }), [], []);
+  const { data: tours, isLoading: loadingTours } = useAsyncData(
+    () => fetchTours({ lang: language }),
+    [language],
+    []
+  );
+  const { data: packages, isLoading: loadingPackages } = useAsyncData(
+    () => fetchPackages({ lang: language }),
+    [language],
+    []
+  );
+  const { data: cruises, isLoading: loadingCruises } = useAsyncData(
+    () => fetchCruises({ lang: language }),
+    [language],
+    []
+  );
+  const { data: topReviews } = useAsyncData(
+    () => fetchReviews({ limit: 6, lang: language }),
+    [language],
+    []
+  );
 
   const featuredDestinations = (destinations || []).slice(0, 6);
   const featuredTours = (tours || []).slice(0, 4);
@@ -145,10 +175,14 @@ export default function HomePage() {
           <div key={currentSlide.id} className={styles.heroCopyBlock}>
             <div className={styles.heroBadge}>
               <span className={styles.goldDot} />
-              <span>{currentSlide.label}</span>
+              <span>{t(currentSlide.labelKey, currentSlide.labelDefault)}</span>
             </div>
-            <h1 className={styles.heroTitle}>{currentSlide.headline}</h1>
-            <p className={styles.heroSubtitle}>{currentSlide.subtext}</p>
+            <h1 className={styles.heroTitle}>
+              {t(currentSlide.headlineKey, currentSlide.headlineDefault)}
+            </h1>
+            <p className={styles.heroSubtitle}>
+              {t(currentSlide.subtextKey, currentSlide.subtextDefault)}
+            </p>
           </div>
 
           <div className={styles.heroCtaGroup}>
@@ -176,7 +210,9 @@ export default function HomePage() {
                   idx === activeSlide ? styles.slideIndicatorActive : ''
                 }`}
               >
-                <span className={styles.slideIndicatorLabel}>{slide.label}</span>
+                <span className={styles.slideIndicatorLabel}>
+                  {t(slide.labelKey, slide.labelDefault)}
+                </span>
                 <span className={styles.slideIndicatorTrack}>
                   <span key={`${slide.id}-${activeSlide}`} className={styles.slideIndicatorBar} />
                 </span>
@@ -193,11 +229,11 @@ export default function HomePage() {
                 onChange={e => setSearchCity(e.target.value)}
               >
                 <option value="all">{t('search_all_cities', 'All Destinations')}</option>
-                <option value="cairo">Cairo & Giza</option>
-                <option value="luxor">Luxor</option>
-                <option value="aswan">Aswan</option>
-                <option value="nile">Nile River</option>
-                <option value="red sea">Red Sea</option>
+                <option value="cairo">{t('search_city_cairo', 'Cairo & Giza')}</option>
+                <option value="luxor">{t('search_city_luxor', 'Luxor')}</option>
+                <option value="aswan">{t('search_city_aswan', 'Aswan')}</option>
+                <option value="nile">{t('search_city_nile', 'Nile River')}</option>
+                <option value="red sea">{t('search_city_red_sea', 'Red Sea')}</option>
               </select>
             </div>
             <div className={styles.searchDivider}></div>
@@ -208,9 +244,9 @@ export default function HomePage() {
                 onChange={e => setSearchCategory(e.target.value)}
               >
                 <option value="all">{t('search_all_categories', 'All Experiences')}</option>
-                <option value="private-tours">Private Tours</option>
-                <option value="packages">Multi-Day Packages</option>
-                <option value="cruises">Nile & Dahabiya</option>
+                <option value="private-tours">{t('search_cat_tours', 'Private Tours')}</option>
+                <option value="packages">{t('search_cat_packages', 'Multi-Day Packages')}</option>
+                <option value="cruises">{t('search_cat_cruises', 'Nile & Dahabiya')}</option>
               </select>
             </div>
             <div className={styles.searchDivider}></div>
@@ -221,10 +257,10 @@ export default function HomePage() {
                 onChange={e => setSearchDuration(e.target.value)}
               >
                 <option value="any">{t('search_any_duration', 'Any Duration')}</option>
-                <option value="1">1 Day</option>
-                <option value="2-4">2 - 4 Days</option>
-                <option value="5-8">5 - 8 Days</option>
-                <option value="9+">9+ Days</option>
+                <option value="1">{t('search_dur_1', '1 Day')}</option>
+                <option value="2-4">{t('search_dur_2_4', '2 - 4 Days')}</option>
+                <option value="5-8">{t('search_dur_5_8', '5 - 8 Days')}</option>
+                <option value="9+">{t('search_dur_9_plus', '9+ Days')}</option>
               </select>
             </div>
             <button type="submit" className={`${styles.searchBtn} btn btn-primary`}>
@@ -241,14 +277,17 @@ export default function HomePage() {
             <div className={styles.sectionHeader}>
               <div className={styles.sectionHeaderLeft}>
                 <SectionHeading
-                  overline="The Living Canvas"
+                  overline={t('sec_destinations_overline', 'The Living Canvas')}
                   title={t('sec_destinations_title', 'Iconic Destinations')}
-                  subtitle="From Giza’s timeless plateau to the tranquil turquoise bays of the Red Sea and Siwa."
+                  subtitle={t(
+                    'sec_destinations_subtitle',
+                    'From Giza’s timeless plateau to the tranquil turquoise bays of the Red Sea and Siwa.'
+                  )}
                 />
                 <span className={styles.sectionGoldLine} aria-hidden="true" />
               </div>
               <Link to="/destinations" className={styles.viewAllLink}>
-                <span>View All Destinations</span>
+                <span>{t('sec_destinations_view_all', 'View All Destinations')}</span>
                 <span className={styles.viewAllArrow} aria-hidden="true">→</span>
               </Link>
             </div>
@@ -273,14 +312,17 @@ export default function HomePage() {
             <div className={styles.sectionHeader}>
               <div className={styles.sectionHeaderLeft}>
                 <SectionHeading
-                  overline="Bespoke Journeys"
+                  overline={t('sec_tours_overline', 'Bespoke Journeys')}
                   title={t('sec_tours_title', 'Curated Private Tours')}
-                  subtitle="Private Egyptologist-led day excursions crafted for unhurried, insider access."
+                  subtitle={t(
+                    'sec_tours_subtitle',
+                    'Private Egyptologist-led day excursions crafted for unhurried, insider access.'
+                  )}
                 />
                 <span className={styles.sectionGoldLine} aria-hidden="true" />
               </div>
               <Link to="/tours" className={styles.viewAllLink}>
-                <span>View All Tours</span>
+                <span>{t('sec_tours_view_all', 'View All Tours')}</span>
                 <span className={styles.viewAllArrow} aria-hidden="true">→</span>
               </Link>
             </div>
@@ -305,14 +347,17 @@ export default function HomePage() {
             <div className={styles.sectionHeader}>
               <div className={styles.sectionHeaderLeft}>
                 <SectionHeading
-                  overline="Complete Expeditions"
-                  title="Signature Multi-Day Packages"
-                  subtitle="Seamless end-to-end luxury circuits pairing five-star palaces, domestic flights, and Nile voyages."
+                  overline={t('sec_packages_overline', 'Complete Expeditions')}
+                  title={t('sec_packages_title', 'Signature Multi-Day Packages')}
+                  subtitle={t(
+                    'sec_packages_subtitle',
+                    'Seamless end-to-end luxury circuits pairing five-star palaces, domestic flights, and Nile voyages.'
+                  )}
                 />
                 <span className={styles.sectionGoldLine} aria-hidden="true" />
               </div>
               <Link to="/packages" className={styles.viewAllLink}>
-                <span>View All Packages</span>
+                <span>{t('sec_packages_view_all', 'View All Packages')}</span>
                 <span className={styles.viewAllArrow} aria-hidden="true">→</span>
               </Link>
             </div>
@@ -337,14 +382,17 @@ export default function HomePage() {
             <div className={styles.sectionHeader}>
               <div className={styles.sectionHeaderLeft}>
                 <SectionHeading
-                  overline="Sail in Royalty"
+                  overline={t('sec_cruises_overline', 'Sail in Royalty')}
                   title={t('sec_cruises_title', 'Nile & Dahabiya Cruises')}
-                  subtitle="Intimate boutique Dahabiyas and five-star Nile cruisers gliding between Luxor and Aswan."
+                  subtitle={t(
+                    'sec_cruises_subtitle',
+                    'Intimate boutique Dahabiyas and five-star Nile cruisers gliding between Luxor and Aswan.'
+                  )}
                 />
                 <span className={styles.sectionGoldLine} aria-hidden="true" />
               </div>
               <Link to="/nile-cruises" className={styles.viewAllLink}>
-                <span>View All Cruises</span>
+                <span>{t('sec_cruises_view_all', 'View All Cruises')}</span>
                 <span className={styles.viewAllArrow} aria-hidden="true">→</span>
               </Link>
             </div>
@@ -369,8 +417,11 @@ export default function HomePage() {
             <Reveal>
               <ReviewsSection
                 reviews={topReviews}
-                title="Top Traveler Reviews"
-                subtitle="Authentic reflections from guests who explored Egypt with our private Egyptologists."
+                title={t('sec_reviews_title', 'Top Traveler Reviews')}
+                subtitle={t(
+                  'sec_reviews_subtitle',
+                  'Authentic reflections from guests who explored Egypt with our private Egyptologists.'
+                )}
               />
             </Reveal>
           </Container>
@@ -378,13 +429,20 @@ export default function HomePage() {
       )}
 
       {/* Upgraded Luxury "Why Travel With Vibes of Egypt" Showcase */}
-      <section className={styles.whySection} aria-label="Why Travel With Vibes of Egypt">
+      <section className={styles.whySection} aria-label={t('sec_why_title', 'Why Travel With Vibes of Egypt')}>
         <Container size="standard">
           <div className={styles.whyHeader}>
-            <span className={styles.whyEyebrow}>The Vibes of Egypt Standard</span>
-            <h2 className={styles.whyHeading}>Why Travel With Vibes of Egypt</h2>
+            <span className={styles.whyEyebrow}>
+              {t('sec_why_overline', 'The Vibes of Egypt Standard')}
+            </span>
+            <h2 className={styles.whyHeading}>
+              {t('sec_why_title', 'Why Travel With Vibes of Egypt')}
+            </h2>
             <p className={styles.whySubtitle}>
-              Every private journey is orchestrated with Egyptian hospitality, academic depth, and effortless logistical precision.
+              {t(
+                'sec_why_subtitle',
+                'Every private journey is orchestrated with Egyptian hospitality, academic depth, and effortless logistical precision.'
+              )}
             </p>
             <span className={styles.whyGoldLine} aria-hidden="true" />
           </div>
@@ -400,9 +458,12 @@ export default function HomePage() {
                 </span>
                 <span className={styles.whyIndex}>01</span>
               </div>
-              <h3 className={styles.whyCardTitle}>24/7 Private Concierge</h3>
+              <h3 className={styles.whyCardTitle}>{t('why_card1_title', '24/7 Private Concierge')}</h3>
               <p className={styles.whyCardDesc}>
-                Dedicated WhatsApp &amp; phone support from airport VIP meet-and-assist through every transfer, dining reservation, and departure.
+                {t(
+                  'why_card1_desc',
+                  'Dedicated WhatsApp & phone support from airport VIP meet-and-assist through every transfer, dining reservation, and departure.'
+                )}
               </p>
             </article>
 
@@ -418,9 +479,12 @@ export default function HomePage() {
                 </span>
                 <span className={styles.whyIndex}>02</span>
               </div>
-              <h3 className={styles.whyCardTitle}>Master Egyptologists</h3>
+              <h3 className={styles.whyCardTitle}>{t('why_card2_title', 'Master Egyptologists')}</h3>
               <p className={styles.whyCardDesc}>
-                Licensed, university-trained historians offering private, unhurried access to Egypt’s pyramids, royal tombs, and living heritage.
+                {t(
+                  'why_card2_desc',
+                  'Licensed, university-trained historians offering private, unhurried access to Egypt’s pyramids, royal tombs, and living heritage.'
+                )}
               </p>
             </article>
 
@@ -434,9 +498,14 @@ export default function HomePage() {
                 </span>
                 <span className={styles.whyIndex}>03</span>
               </div>
-              <h3 className={styles.whyCardTitle}>100% Tailor-Made Itineraries</h3>
+              <h3 className={styles.whyCardTitle}>
+                {t('why_card3_title', '100% Tailor-Made Itineraries')}
+              </h3>
               <p className={styles.whyCardDesc}>
-                Handcrafted routes, 5-star landmark hotels, and private air-conditioned transfers designed around your pace and curiosities.
+                {t(
+                  'why_card3_desc',
+                  'Handcrafted routes, 5-star landmark hotels, and private air-conditioned transfers designed around your pace and curiosities.'
+                )}
               </p>
             </article>
 
@@ -450,9 +519,14 @@ export default function HomePage() {
                 </span>
                 <span className={styles.whyIndex}>04</span>
               </div>
-              <h3 className={styles.whyCardTitle}>Transparent &amp; Flexible Booking</h3>
+              <h3 className={styles.whyCardTitle}>
+                {t('why_card4_title', 'Transparent & Flexible Booking')}
+              </h3>
               <p className={styles.whyCardDesc}>
-                Clear all-inclusive pricing with zero hidden fees, instant confirmation, and flexible rescheduling for total peace of mind.
+                {t(
+                  'why_card4_desc',
+                  'Clear all-inclusive pricing with zero hidden fees, instant confirmation, and flexible rescheduling for total peace of mind.'
+                )}
               </p>
             </article>
           </div>
@@ -460,13 +534,17 @@ export default function HomePage() {
       </section>
 
       {/* Homepage-Only Prominent Accepted Payment Methods Section */}
-      <section className={styles.homePaymentSection} aria-label="Accepted Payment Methods">
+      <section className={styles.homePaymentSection} aria-label={t('pay_heading', 'Secure & Flexible Payment Methods')}>
         <Container size="standard" className={styles.homePaymentInner}>
           <div className={styles.homePaymentHeader}>
-            <span className={styles.homePaymentEyebrow}>Global Payment Security</span>
-            <h2 className={styles.homePaymentHeading}>Secure &amp; Flexible Payment Methods</h2>
+            <span className={styles.homePaymentEyebrow}>
+              {t('pay_overline', 'Global Payment Security')}
+            </span>
+            <h2 className={styles.homePaymentHeading}>
+              {t('pay_heading', 'Secure & Flexible Payment Methods')}
+            </h2>
             <p className={styles.homePaymentSubtitle}>
-              Encrypted international transactions with instant booking confirmation
+              {t('pay_subtitle', 'Encrypted international transactions with instant booking confirmation')}
             </p>
           </div>
 

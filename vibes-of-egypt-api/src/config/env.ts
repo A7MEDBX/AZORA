@@ -27,6 +27,12 @@ const envSchema = z.object({
   CLOUDINARY_CLOUD_NAME: z.string().trim().optional().or(z.literal('')),
   CLOUDINARY_API_KEY: z.string().trim().optional().or(z.literal('')),
   CLOUDINARY_API_SECRET: z.string().trim().optional().or(z.literal('')),
+  DEEPL_API_KEY: z.string().trim().optional().or(z.literal('')),
+  DEEPL_API_URL: z.string().trim().optional().or(z.literal('')),
+  GOOGLE_TRANSLATE_API_KEY: z.string().trim().optional().or(z.literal('')),
+  LIBRETRANSLATE_URL: z.string().trim().optional().or(z.literal('')),
+  LIBRETRANSLATE_API_KEY: z.string().trim().optional().or(z.literal('')),
+  AUTO_TRANSLATE_ENABLED: z.string().trim().optional().default('true'),
 });
 
 const parsed = envSchema.safeParse(process.env);

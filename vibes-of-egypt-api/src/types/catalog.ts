@@ -15,6 +15,7 @@ export interface DestinationSummaryDto {
   name: string;
   category?: string;
   image?: string;
+  translations?: TranslationsMap;
 }
 
 export interface DestinationDto {

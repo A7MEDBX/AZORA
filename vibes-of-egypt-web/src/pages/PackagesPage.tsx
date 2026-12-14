@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLanguage } from '@/context/LanguageContext';
 import { fetchPackages } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { Container, EmptyState, CardGridSkeleton } from '@/components/ui';
@@ -9,12 +10,19 @@ import { usePageMeta } from '@/hooks/usePageMeta';
 import styles from './Packages.module.css';
 
 export default function PackagesPage() {
-  const { data: packages, isLoading } = useAsyncData(() => fetchPackages(), [], []);
+  const { language, t } = useLanguage();
+  const { data: packages, isLoading } = useAsyncData(
+    () => fetchPackages({ lang: language }),
+    [language],
+    []
+  );
 
   usePageMeta({
-    title: 'Luxury Travel Packages & All-Inclusive Itineraries',
-    description:
+    title: t('page_packages_title', 'Comprehensive Tour Packages'),
+    description: t(
+      'page_packages_subtitle',
       'End-to-end luxury itineraries combining Cairo, Nile Cruises, Abu Simbel, and Red Sea resorts with five-star accommodations and private Egyptologist guides.'
+    )
   });
 
   const list = packages || [];
@@ -22,9 +30,12 @@ export default function PackagesPage() {
   return (
     <div className={styles.pageWrap}>
       <PageHero
-        overline="Seamless Multi-Day Expeditions"
-        title="Comprehensive Tour Packages"
-        subtitle="End-to-end luxury itineraries combining Cairo, Nile Cruises, Abu Simbel, and Red Sea resorts with five-star accommodations and private Egyptologist guides."
+        overline={t('page_packages_overline', 'Seamless Multi-Day Expeditions')}
+        title={t('page_packages_title', 'Comprehensive Tour Packages')}
+        subtitle={t(
+          'page_packages_subtitle',
+          'End-to-end luxury itineraries combining Cairo, Nile Cruises, Abu Simbel, and Red Sea resorts with five-star accommodations and private Egyptologist guides.'
+        )}
         imageUrl={PAGE_COVERS.packages.url}
         imageAlt={PAGE_COVERS.packages.alt}
         objectPosition={PAGE_COVERS.packages.objectPosition}
@@ -43,9 +54,12 @@ export default function PackagesPage() {
           ) : (
             <EmptyState
               icon="🧳"
-              title="No Packages Available"
-              description="Multi-day signature packages will appear here shortly."
-              actionText="Search All Journeys"
+              title={t('page_packages_empty_title', 'No Packages Available')}
+              description={t(
+                'page_packages_empty_desc',
+                'Multi-day signature packages will appear here shortly.'
+              )}
+              actionText={t('page_packages_empty_cta', 'Search All Journeys')}
               actionTo="/search"
             />
           )}

@@ -1,3 +1,4 @@
+import { resolveRequestedLanguage } from '../config/languages';
 import { getSupabaseClient } from '../config/supabase';
 import { mapCruise } from '../mappers/cruise.mapper';
 import { mapDestination } from '../mappers/destination.mapper';
@@ -24,6 +25,7 @@ import type {
 } from '../types/database';
 import type { SearchQuery, SearchType } from '../validators/search.validator';
 import { sanitizePostgrestSearch } from '../utils/sanitize';
+import { ensureRowsTranslatedForLang } from './translation.service';
 
 export interface SearchResultsResponse {
   query: string;
@@ -43,6 +45,7 @@ export async function searchCatalog(params: SearchQuery): Promise<SearchResultsR
   const supabase = getSupabaseClient();
   const pattern = sanitizePostgrestSearch(params.q);
   const targetType = params.type;
+  const lang = resolveRequestedLanguage(params.lang);
 
   if (!pattern) {
     return {
@@ -79,7 +82,9 @@ export async function searchCatalog(params: SearchQuery): Promise<SearchResultsR
           if (error) {
             throw new AppError(`Search destinations failed: ${error.message}`, 500, 'DATABASE_ERROR');
           }
-          return ((data ?? []) as DestinationRow[]).map((row) => mapDestination(row, 0));
+          const rows = (data ?? []) as DestinationRow[];
+          await ensureRowsTranslatedForLang('destinations', rows, lang);
+          return rows.map((row) => mapDestination(row, 0));
         })()
       : Promise.resolve<DestinationDto[]>([]),
 
@@ -87,7 +92,7 @@ export async function searchCatalog(params: SearchQuery): Promise<SearchResultsR
       ? (async (): Promise<TourDto[]> => {
           const { data, error } = await supabase
             .from('tours')
-            .select('*, destination:destinations(id, slug, name, category, image_url)')
+            .select('*, destination:destinations(id, slug, name, category, image_url, translations)')
             .eq('is_published', true)
             .or(
               `title.ilike.${pattern},subheadline.ilike.${pattern},overview.ilike.${pattern},description.ilike.${pattern},category.ilike.${pattern}`
@@ -98,7 +103,9 @@ export async function searchCatalog(params: SearchQuery): Promise<SearchResultsR
           if (error) {
             throw new AppError(`Search tours failed: ${error.message}`, 500, 'DATABASE_ERROR');
           }
-          return ((data ?? []) as TourRow[]).map(mapTour);
+          const rows = (data ?? []) as TourRow[];
+          await ensureRowsTranslatedForLang('tours', rows, lang);
+          return rows.map(mapTour);
         })()
       : Promise.resolve<TourDto[]>([]),
 
@@ -111,7 +118,7 @@ export async function searchCatalog(params: SearchQuery): Promise<SearchResultsR
               *,
               package_destinations (
                 sort_order,
-                destination:destinations (id, slug, name, category, image_url, is_published)
+                destination:destinations (id, slug, name, category, image_url, translations, is_published)
               )
             `
             )
@@ -125,7 +132,9 @@ export async function searchCatalog(params: SearchQuery): Promise<SearchResultsR
           if (error) {
             throw new AppError(`Search packages failed: ${error.message}`, 500, 'DATABASE_ERROR');
           }
-          return ((data ?? []) as PackageRow[]).map((row) => mapPackage(row));
+          const rows = (data ?? []) as PackageRow[];
+          await ensureRowsTranslatedForLang('packages', rows, lang);
+          return rows.map((row) => mapPackage(row));
         })()
       : Promise.resolve<PackageDto[]>([]),
 
@@ -144,7 +153,9 @@ export async function searchCatalog(params: SearchQuery): Promise<SearchResultsR
           if (error) {
             throw new AppError(`Search cruises failed: ${error.message}`, 500, 'DATABASE_ERROR');
           }
-          return ((data ?? []) as CruiseRow[]).map(mapCruise);
+          const rows = (data ?? []) as CruiseRow[];
+          await ensureRowsTranslatedForLang('cruises', rows, lang);
+          return rows.map(mapCruise);
         })()
       : Promise.resolve<CruiseDto[]>([]),
 
@@ -152,7 +163,7 @@ export async function searchCatalog(params: SearchQuery): Promise<SearchResultsR
       ? (async (): Promise<ExperienceDto[]> => {
           const { data, error } = await supabase
             .from('experiences')
-            .select('*, destination:destinations(id, slug, name, category, image_url)')
+            .select('*, destination:destinations(id, slug, name, category, image_url, translations)')
             .eq('is_published', true)
             .or(
               `title.ilike.${pattern},location.ilike.${pattern},description.ilike.${pattern},category.ilike.${pattern}`
@@ -163,7 +174,9 @@ export async function searchCatalog(params: SearchQuery): Promise<SearchResultsR
           if (error) {
             throw new AppError(`Search experiences failed: ${error.message}`, 500, 'DATABASE_ERROR');
           }
-          return ((data ?? []) as ExperienceRow[]).map(mapExperience);
+          const rows = (data ?? []) as ExperienceRow[];
+          await ensureRowsTranslatedForLang('experiences', rows, lang);
+          return rows.map(mapExperience);
         })()
       : Promise.resolve<ExperienceDto[]>([]),
 
@@ -182,7 +195,9 @@ export async function searchCatalog(params: SearchQuery): Promise<SearchResultsR
           if (error) {
             throw new AppError(`Search journal failed: ${error.message}`, 500, 'DATABASE_ERROR');
           }
-          return ((data ?? []) as JournalArticleRow[]).map(mapJournalArticle);
+          const rows = (data ?? []) as JournalArticleRow[];
+          await ensureRowsTranslatedForLang('journal_articles', rows, lang);
+          return rows.map(mapJournalArticle);
         })()
       : Promise.resolve<JournalArticleDto[]>([]),
   ]);

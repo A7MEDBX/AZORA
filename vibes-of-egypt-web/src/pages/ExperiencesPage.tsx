@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLanguage } from '@/context/LanguageContext';
 import { fetchExperiences } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { Container, EmptyState, CardGridSkeleton } from '@/components/ui';
@@ -9,12 +10,19 @@ import { usePageMeta } from '@/hooks/usePageMeta';
 import styles from './Experiences.module.css';
 
 export default function ExperiencesPage() {
-  const { data: experiences, isLoading } = useAsyncData(() => fetchExperiences(), [], []);
+  const { language, t } = useLanguage();
+  const { data: experiences, isLoading } = useAsyncData(
+    () => fetchExperiences({ lang: language }),
+    [language],
+    []
+  );
 
   usePageMeta({
-    title: 'Signature Egyptian Experiences & Desert Safaris',
-    description:
-      'From sunrise hot air ballooning in Luxor to private White Desert stargazing camps, immerse yourself in hand-crafted Egyptian encounters.'
+    title: t('page_experiences_title', 'Bespoke Egyptian Experiences'),
+    description: t(
+      'page_experiences_subtitle',
+      'Beyond traditional sight-seeing: float in hot air balloons over Luxor at dawn, dive pristine Red Sea coral walls, and savor royal Bedouin dinners under the Sinai stars.'
+    )
   });
 
   const list = experiences || [];
@@ -22,9 +30,12 @@ export default function ExperiencesPage() {
   return (
     <div className={styles.pageWrap}>
       <PageHero
-        overline="Unforgettable Sensations"
-        title="Bespoke Egyptian Experiences"
-        subtitle="Beyond traditional sight-seeing: float in hot air balloons over Luxor at dawn, dive pristine Red Sea coral walls, and savor royal Bedouin dinners under the Sinai stars."
+        overline={t('page_experiences_overline', 'Unforgettable Sensations')}
+        title={t('page_experiences_title', 'Bespoke Egyptian Experiences')}
+        subtitle={t(
+          'page_experiences_subtitle',
+          'Beyond traditional sight-seeing: float in hot air balloons over Luxor at dawn, dive pristine Red Sea coral walls, and savor royal Bedouin dinners under the Sinai stars.'
+        )}
         imageUrl={PAGE_COVERS.experiences.url}
         imageAlt={PAGE_COVERS.experiences.alt}
         objectPosition={PAGE_COVERS.experiences.objectPosition}
@@ -43,9 +54,12 @@ export default function ExperiencesPage() {
           ) : (
             <EmptyState
               icon="✨"
-              title="No Experiences Available"
-              description="Curated Egyptian experiences will appear here shortly."
-              actionText="Search All Journeys"
+              title={t('page_experiences_empty_title', 'No Experiences Available')}
+              description={t(
+                'page_experiences_empty_desc',
+                'Curated Egyptian experiences will appear here shortly.'
+              )}
+              actionText={t('page_packages_empty_cta', 'Search All Journeys')}
               actionTo="/search"
             />
           )}

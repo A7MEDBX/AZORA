@@ -1,5 +1,6 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { useLanguage } from '@/context/LanguageContext';
 import { fetchCruiseBySlug, fetchCruises, fetchReviews } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { CruiseDetailTemplate } from '@/templates';
@@ -7,19 +8,20 @@ import { PageHero } from '@/components/common/PageHero';
 
 export default function CruiseDetailPage() {
   const { slug } = useParams<{ slug: string }>();
+  const { language, t } = useLanguage();
   const { data: cruise, isLoading } = useAsyncData(
-    () => (slug ? fetchCruiseBySlug(slug) : Promise.resolve(null)),
-    [slug],
+    () => (slug ? fetchCruiseBySlug(slug, language) : Promise.resolve(null)),
+    [slug, language],
     null
   );
   const { data: relatedList } = useAsyncData(
-    () => (cruise ? fetchCruises({ type: cruise.cruiseType }) : Promise.resolve([])),
-    [cruise?.cruiseType],
+    () => (cruise ? fetchCruises({ type: cruise.cruiseType, lang: language }) : Promise.resolve([])),
+    [cruise?.cruiseType, language],
     []
   );
   const { data: reviews } = useAsyncData(
-    () => (slug ? fetchReviews({ targetType: 'cruise', targetId: slug }) : Promise.resolve([])),
-    [slug],
+    () => (slug ? fetchReviews({ targetType: 'cruise', targetId: slug, lang: language }) : Promise.resolve([])),
+    [slug, language],
     []
   );
 
@@ -27,10 +29,10 @@ export default function CruiseDetailPage() {
     return (
       <div style={{ padding: '8rem 2rem', textAlign: 'center' }}>
         <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '2rem', marginBottom: '1rem' }}>
-          Cruise Vessel Not Found
+          {t('notfound_cruise_title', 'Cruise Vessel Not Found')}
         </h2>
         <p style={{ color: 'var(--color-gray-600)', marginBottom: '1.5rem' }}>
-          The requested river vessel or sailing itinerary could not be found.
+          {t('notfound_cruise_desc', 'The requested river vessel or sailing itinerary could not be found.')}
         </p>
         <Link
           to="/nile-cruises"
@@ -43,7 +45,7 @@ export default function CruiseDetailPage() {
             borderRadius: '9999px'
           }}
         >
-          ← Return to All Nile Cruises
+          {t('notfound_cruise_cta', '← Return to All Nile Cruises')}
         </Link>
       </div>
     );

@@ -14,29 +14,38 @@ export interface ExperienceCardProps {
 export const ExperienceCard: React.FC<ExperienceCardProps> = ({
   experience,
   className = '',
-  actionText = 'View Details',
+  actionText,
 }) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const displayTitle = getLocalizedValue(experience, 'title', language);
+  const displayCategory =
+    getLocalizedValue(experience, 'category', language) || t('card_experience_default', 'Experience');
+  const displayBadge = getLocalizedValue(experience, 'badge', language);
+  const displayDiscount = getLocalizedValue(experience, 'discount', language);
   const highlights = getLocalizedList(experience, 'highlights', language).slice(0, 3);
-  const duration = experience.duration || 'Flexible';
+  const duration =
+    getLocalizedValue(experience, 'duration', language) || t('card_flexible', 'Flexible');
   const brief =
     getLocalizedValue(experience, 'description', language) ||
-    'An exclusive handcrafted Egyptian travel experience.';
-  const locationLabel = experience.destination?.name || experience.location || 'Egypt';
+    t('card_experience_brief_default', 'An exclusive handcrafted Egyptian travel experience.');
+  const locationLabel =
+    (experience.destination ? getLocalizedValue(experience.destination, 'name', language) : '') ||
+    getLocalizedValue(experience, 'location', language) ||
+    t('card_egypt', 'Egypt');
+  const buttonLabel = actionText || t('btn_view_details', 'View Details');
 
   return (
     <article className={`${styles.cardShell} ${className}`}>
       <div className={styles.imageWrap}>
         <img
           src={experience.image}
-          alt={experience.title}
+          alt={displayTitle}
           className={styles.cardImg}
           loading="lazy"
           decoding="async"
         />
         <div className={styles.imageTopBar}>
-          {experience.badge ? <span className={styles.badge}>{experience.badge}</span> : <span />}
+          {displayBadge ? <span className={styles.badge}>{displayBadge}</span> : <span />}
           <span className={styles.tagTopRight}>
             <svg className={styles.tagIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
               <circle cx="12" cy="12" r="10" />
@@ -45,12 +54,12 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
             <span>{duration}</span>
           </span>
         </div>
-        {experience.discount && <span className={styles.discountBadge}>{experience.discount}</span>}
+        {displayDiscount && <span className={styles.discountBadge}>{displayDiscount}</span>}
       </div>
 
       <div className={styles.cardBody}>
         <div className={styles.metaRow}>
-          <span className={styles.categoryTag}>{experience.category || 'Experience'}</span>
+          <span className={styles.categoryTag}>{displayCategory}</span>
           <span className={styles.metaDot}>•</span>
           <span className={styles.metaItem}>
             <svg className={styles.metaSvg} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
@@ -74,7 +83,9 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
 
         {highlights.length > 0 && (
           <div className={styles.highlightsBox}>
-            <span className={styles.highlightsLabel}>Curated Highlights</span>
+            <span className={styles.highlightsLabel}>
+              {t('card_curated_highlights', 'Curated Highlights')}
+            </span>
             <ul className={styles.highlightsList}>
               {highlights.map((h, i) => (
                 <li key={i} className={styles.highlightItem}>
@@ -90,17 +101,17 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
 
         <div className={styles.cardFooter}>
           <div className={styles.priceGroup}>
-            <span className={styles.priceFrom}>From</span>
+            <span className={styles.priceFrom}>{t('from_price', 'From')}</span>
             <div>
               {experience.originalPrice && experience.originalPrice > experience.price && (
                 <span className={styles.originalPrice}>${experience.originalPrice}</span>
               )}
               <span className={styles.priceVal}>${experience.price}</span>
-              <span className={styles.pricePer}> / person</span>
+              <span className={styles.pricePer}> {t('per_person_slash', '/ person')}</span>
             </div>
           </div>
           <Link to={`/experiences/${experience.slug || experience.id}`} className={styles.cardActionBtn}>
-            {actionText}
+            {buttonLabel}
           </Link>
         </div>
       </div>

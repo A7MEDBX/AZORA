@@ -17,6 +17,7 @@ export const searchQuerySchema = z.object({
     .min(1, 'Search query "q" must be at least 1 character')
     .max(100, 'Search query "q" must be at most 100 characters'),
   type: z.enum(SEARCH_TYPES).default('all'),
+  lang: z.string().trim().min(2).max(16).optional(),
 });
 
 export type SearchType = (typeof SEARCH_TYPES)[number];

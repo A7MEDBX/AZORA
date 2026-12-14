@@ -1,21 +1,24 @@
 import React from 'react';
+import { useLanguage } from '@/context/LanguageContext';
 import { Container } from '@/components/ui';
 import { PageHero } from '@/components/common/PageHero';
 import { PAGE_COVERS } from '@/constants/pageCovers';
 import { usePageMeta } from '@/hooks/usePageMeta';
 
 export default function TermsAndConditionsPage() {
+  const { t } = useLanguage();
+
   usePageMeta({
-    title: 'Terms & Conditions of Service',
-    description:
-      'Standard conditions of agreement for bespoke private journeys, luxury Nile charters, and curated expeditions arranged by Vibes of Egypt.'
+    title: t('terms_title', 'Terms & Conditions'),
+    description: t('terms_subtitle')
   });
+
   return (
     <div>
       <PageHero
-        overline="Legal & Service Agreement"
-        title="Terms & Conditions"
-        subtitle="Standard conditions of agreement for bespoke private journeys, luxury Nile charters, and curated expeditions arranged by Vibes of Egypt."
+        overline={t('terms_overline', 'Legal & Service Agreement')}
+        title={t('terms_title', 'Terms & Conditions')}
+        subtitle={t('terms_subtitle')}
         imageUrl={PAGE_COVERS.termsAndConditions.url}
         imageAlt={PAGE_COVERS.termsAndConditions.alt}
         objectPosition={PAGE_COVERS.termsAndConditions.objectPosition}
@@ -26,38 +29,30 @@ export default function TermsAndConditionsPage() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem', lineHeight: 1.7, color: 'var(--color-gray-700)' }}>
             <div>
               <h2 style={{ fontFamily: 'var(--font-heading)', color: 'var(--color-midnight-black)', marginBottom: '0.75rem' }}>
-                1. Booking & Itinerary Confirmation
+                {t('terms_h1')}
               </h2>
-              <p>
-                All bespoke itineraries, private guide arrangements, and vessel reservations are formalized upon receipt of an agreed initial reservation deposit. Your personal itinerary document outlines all inclusions, private transfers, domestic flights, and private curatorial guidance.
-              </p>
+              <p>{t('terms_p1')}</p>
             </div>
 
             <div>
               <h2 style={{ fontFamily: 'var(--font-heading)', color: 'var(--color-midnight-black)', marginBottom: '0.75rem' }}>
-                2. Payments & Pricing Guarantee
+                {t('terms_h2')}
               </h2>
-              <p>
-                Quoted rates are guaranteed in USD once confirmed. A 25% deposit secures your hotels and cruise staterooms. The balance is settled 30 days prior to your arrival in Egypt. Vibes of Egypt guarantees zero hidden surcharges or post-booking fuel fee escalation.
-              </p>
+              <p>{t('terms_p2')}</p>
             </div>
 
             <div>
               <h2 style={{ fontFamily: 'var(--font-heading)', color: 'var(--color-midnight-black)', marginBottom: '0.75rem' }}>
-                3. Private Permits & Antiquities Regulations
+                {t('terms_h3')}
               </h2>
-              <p>
-                Visits to pharaonic monuments, royal tombs (including King Tutankhamun and Queen Nefertari), and desert nature reserves adhere strictly to permits issued by the Egyptian Ministry of Tourism and Antiquities. In rare circumstances of archaeological conservation closures, comparable private arrangements are guaranteed.
-              </p>
+              <p>{t('terms_p3')}</p>
             </div>
 
             <div>
               <h2 style={{ fontFamily: 'var(--font-heading)', color: 'var(--color-midnight-black)', marginBottom: '0.75rem' }}>
-                4. Liability & Travel Insurance
+                {t('terms_h4')}
               </h2>
-              <p>
-                Vibes of Egypt maintains comprehensive commercial liability coverage for all ground and maritime transportation. Guests are required to maintain comprehensive international travel medical and emergency repatriation insurance for the duration of their visit.
-              </p>
+              <p>{t('terms_p4')}</p>
             </div>
           </div>
         </Container>

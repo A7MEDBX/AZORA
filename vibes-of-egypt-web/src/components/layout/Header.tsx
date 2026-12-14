@@ -109,7 +109,7 @@ export const Header: React.FC = () => {
               type="button"
               className={styles.searchTriggerBtn}
               onClick={() => setSearchOpen(true)}
-              aria-label="Search"
+              aria-label={t('nav_search', 'Search')}
             >
               <svg className={styles.searchIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <circle cx="11" cy="11" r="8" />
@@ -130,7 +130,7 @@ export const Header: React.FC = () => {
               type="button"
               className={styles.mobileToggle}
               onClick={() => setMobileMenuOpen(true)}
-              aria-label="Open navigation"
+              aria-label={t('nav_open_menu', 'Open navigation')}
             >
               <span className={styles.hamburgerBar} />
               <span className={styles.hamburgerBar} />

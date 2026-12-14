@@ -24,7 +24,7 @@ export const Footer: React.FC = () => {
               )}
             </p>
             <span className={styles.licenseTag}>
-              Egyptian Ministry of Tourism Lic. #2948
+              {t('footer_license_tag', 'Egyptian Ministry of Tourism Lic. #2948')}
             </span>
 
             <div className={styles.socialRow} aria-label="Social Media">
@@ -89,7 +89,7 @@ export const Footer: React.FC = () => {
 
             {/* Compact Accepted Payment Logos under Social Media */}
             <div className={styles.footerPaymentsWrap} aria-label="Accepted payment methods">
-              <span className={styles.footerPaymentsLabel}>We Accept</span>
+              <span className={styles.footerPaymentsLabel}>{t('footer_we_accept', 'We Accept')}</span>
               <div className={styles.footerPaymentsRow}>
                 <VisaLogo variant="dark" className={styles.footerPayVisa} />
                 <MastercardLogo variant="dark" className={styles.footerPayMaster} />
@@ -103,7 +103,7 @@ export const Footer: React.FC = () => {
             <h4 className={styles.colHeading}>{t('footer_explore', 'Explore')}</h4>
             <ul className={styles.linkList}>
               <li><Link to="/destinations">{t('nav_destinations', 'Destinations')}</Link></li>
-              <li><Link to="/tours">{t('nav_tours', 'Private Tours')}</Link></li>
+              <li><Link to="/tours">{t('nav_private_tours', 'Private Tours')}</Link></li>
               <li><Link to="/packages">{t('nav_packages', 'Tour Packages')}</Link></li>
               <li><Link to="/nile-cruises">{t('nav_cruises', 'Nile Cruises')}</Link></li>
               <li><Link to="/experiences">{t('nav_experiences', 'Experiences')}</Link></li>
@@ -117,10 +117,10 @@ export const Footer: React.FC = () => {
             <ul className={styles.linkList}>
               <li><Link to="/about">{t('nav_about', 'About Us')}</Link></li>
               <li><Link to="/journal">{t('nav_journal', 'Travel Journal')}</Link></li>
-              <li><Link to="/travel-tips">Travel Tips</Link></li>
+              <li><Link to="/travel-tips">{t('nav_travel_tips', 'Travel Tips')}</Link></li>
               <li><Link to="/plan-your-trip">{t('btn_plan_trip', 'Plan Your Journey')}</Link></li>
-              <li><Link to="/faq">FAQ</Link></li>
-              <li><Link to="/contact">Contact Us</Link></li>
+              <li><Link to="/faq">{t('nav_faq', 'FAQ')}</Link></li>
+              <li><Link to="/contact">{t('nav_contact', 'Contact Us')}</Link></li>
             </ul>
           </div>
 
@@ -140,7 +140,7 @@ export const Footer: React.FC = () => {
                     rel="noopener noreferrer"
                     className={styles.contactSubLink}
                   >
-                    WhatsApp Concierge
+                    {t('footer_whatsapp_concierge', 'WhatsApp Concierge')}
                   </a>
                 </div>
               </li>
@@ -161,8 +161,8 @@ export const Footer: React.FC = () => {
                   <circle cx="12" cy="10" r="3" />
                 </svg>
                 <div className={styles.contactText}>
-                  <span>26th of July Corridor, Zamalek</span>
-                  <span className={styles.contactSub}>Cairo, Arab Republic of Egypt</span>
+                  <span>{t('footer_address_line1', '26th of July Corridor, Zamalek')}</span>
+                  <span className={styles.contactSub}>{t('footer_address_line2', 'Cairo, Arab Republic of Egypt')}</span>
                 </div>
               </li>
 
@@ -172,8 +172,8 @@ export const Footer: React.FC = () => {
                   <polyline points="12 6 12 12 16 14" />
                 </svg>
                 <div className={styles.contactText}>
-                  <span>24/7 Dedicated Concierge</span>
-                  <span className={styles.contactSub}>Office: Sun – Thu, 9:00 AM – 7:00 PM EET</span>
+                  <span>{t('footer_hours_title', '24/7 Dedicated Concierge')}</span>
+                  <span className={styles.contactSub}>{t('footer_hours_sub', 'Office: Sun – Thu, 9:00 AM – 7:00 PM EET')}</span>
                 </div>
               </li>
             </ul>
@@ -184,15 +184,15 @@ export const Footer: React.FC = () => {
         <div className={styles.copyrightBar}>
           <Container size="standard" className={styles.copyrightInner}>
             <span className={styles.copyrightText}>
-              © {currentYear} Vibes of Egypt. All rights reserved.
+              © {currentYear} Vibes of Egypt. {t('footer_copyright_rights', 'All rights reserved.')}
             </span>
 
             <nav className={styles.legalLinks} aria-label="Legal">
-              <Link to="/privacy-policy">Privacy Policy</Link>
+              <Link to="/privacy-policy">{t('footer_privacy', 'Privacy Policy')}</Link>
               <span className={styles.legalDot} aria-hidden="true">•</span>
-              <Link to="/terms-and-conditions">Terms &amp; Conditions</Link>
+              <Link to="/terms-and-conditions">{t('footer_terms', 'Terms & Conditions')}</Link>
               <span className={styles.legalDot} aria-hidden="true">•</span>
-              <Link to="/cancellation-policy">Cancellation Policy</Link>
+              <Link to="/cancellation-policy">{t('footer_cancellation', 'Cancellation Policy')}</Link>
             </nav>
           </Container>
         </div>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { useLanguage } from '@/context/LanguageContext';
 import { fetchJournalArticleBySlug, fetchJournalArticles } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { ArticleDetailTemplate } from '@/templates';
@@ -7,21 +8,26 @@ import { PageHero } from '@/components/common/PageHero';
 
 export default function JournalDetailPage() {
   const { slug } = useParams<{ slug: string }>();
+  const { language, t } = useLanguage();
   const { data: article, isLoading } = useAsyncData(
-    () => (slug ? fetchJournalArticleBySlug(slug) : Promise.resolve(null)),
-    [slug],
+    () => (slug ? fetchJournalArticleBySlug(slug, language) : Promise.resolve(null)),
+    [slug, language],
     null
   );
-  const { data: allArticles } = useAsyncData(() => fetchJournalArticles(), [], []);
+  const { data: allArticles } = useAsyncData(
+    () => fetchJournalArticles({ lang: language }),
+    [language],
+    []
+  );
 
   if (!article && !isLoading) {
     return (
       <div style={{ padding: '8rem 2rem', textAlign: 'center' }}>
         <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '2rem', marginBottom: '1rem' }}>
-          Dispatch Not Found
+          {t('notfound_article_title', 'Dispatch Not Found')}
         </h2>
         <p style={{ color: 'var(--color-gray-600)', marginBottom: '1.5rem' }}>
-          This journal article could not be located in our archives.
+          {t('notfound_article_desc', 'This journal article could not be located in our archives.')}
         </p>
         <Link
           to="/journal"
@@ -34,7 +40,7 @@ export default function JournalDetailPage() {
             borderRadius: '9999px'
           }}
         >
-          ← Return to Journal
+          {t('notfound_article_cta', '← Return to Journal')}
         </Link>
       </div>
     );

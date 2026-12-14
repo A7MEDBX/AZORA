@@ -10,21 +10,30 @@ import { usePageMeta } from '@/hooks/usePageMeta';
 import styles from './Destinations.module.css';
 
 export default function DestinationsPage() {
-  const { t } = useLanguage();
-  const { data: destinations, isLoading } = useAsyncData(fetchDestinations, [], []);
+  const { language, t } = useLanguage();
+  const { data: destinations, isLoading } = useAsyncData(
+    () => fetchDestinations(language),
+    [language],
+    []
+  );
 
   usePageMeta({
-    title: 'Destinations of Egypt — 19 Ancient & Coastal Sanctuaries',
-    description:
-      'From the monumental Pyramids of Giza to the tranquil Nile cataracts of Aswan, the Western Desert oases, and the azure coral sanctuaries of the Red Sea.'
+    title: t('page_destinations_title', 'Destinations of Egypt'),
+    description: t(
+      'page_destinations_subtitle',
+      'From the monumental Pyramids of Giza to the tranquil Nile cataracts of Aswan and the azure coral sanctuaries of the Red Sea.'
+    )
   });
 
   return (
     <div className={styles.pageWrap}>
       <PageHero
-        overline="Visual Atlas of Antiquity"
-        title={`${t('nav_destinations', 'Destinations')} of Egypt`}
-        subtitle="From the monumental Pyramids of Giza to the tranquil Nile cataracts of Aswan and the azure coral sanctuaries of the Red Sea."
+        overline={t('page_destinations_overline', 'Visual Atlas of Antiquity')}
+        title={t('page_destinations_title', 'Destinations of Egypt')}
+        subtitle={t(
+          'page_destinations_subtitle',
+          'From the monumental Pyramids of Giza to the tranquil Nile cataracts of Aswan and the azure coral sanctuaries of the Red Sea.'
+        )}
         imageUrl={PAGE_COVERS.destinations.url}
         imageAlt={PAGE_COVERS.destinations.alt}
         objectPosition={PAGE_COVERS.destinations.objectPosition}

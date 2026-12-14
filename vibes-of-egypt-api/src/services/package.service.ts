@@ -1,3 +1,8 @@
+import {
+  DEFAULT_LANGUAGE,
+  resolveRequestedLanguage,
+  type SupportedLanguage,
+} from '../config/languages';
 import { getSupabaseClient } from '../config/supabase';
 import { mapPackage } from '../mappers/package.mapper';
 import { AppError } from '../types/api';
@@ -6,6 +11,7 @@ import type { PackageRow } from '../types/database';
 import { cachedCatalogQuery } from '../utils/catalogCache';
 import type { PackagesQuery } from '../validators/catalog.validator';
 import { applyActiveOffer, getActiveOffersMap } from './offer.service';
+import { ensureRowsTranslatedForLang } from './translation.service';
 
 const PACKAGE_LIST_SELECT = `
   *,
@@ -17,6 +23,7 @@ const PACKAGE_LIST_SELECT = `
       name,
       category,
       image_url,
+      translations,
       is_published
     )
   )
@@ -32,6 +39,7 @@ const PACKAGE_DETAIL_SELECT = `
       name,
       category,
       image_url,
+      translations,
       is_published
     )
   ),
@@ -52,13 +60,15 @@ const PACKAGE_DETAIL_SELECT = `
       slug,
       name,
       category,
-      image_url
+      image_url,
+      translations
     )
   )
 `;
 
 export async function listPackages(filters: PackagesQuery): Promise<PackageDto[]> {
-  const cacheKey = `packages:list:${filters.category ?? ''}:${String(filters.featured ?? '')}`;
+  const lang = resolveRequestedLanguage(filters.lang);
+  const cacheKey = `packages:list:${lang}:${filters.category ?? ''}:${String(filters.featured ?? '')}`;
 
   return cachedCatalogQuery(cacheKey, async () => {
     const supabase = getSupabaseClient();
@@ -78,21 +88,25 @@ export async function listPackages(filters: PackagesQuery): Promise<PackageDto[]
 
     const [{ data, error }, offersMap] = await Promise.all([
       query.order('sort_order', { ascending: true }).order('created_at', { ascending: false }),
-      getActiveOffersMap(),
+      getActiveOffersMap(lang),
     ]);
 
     if (error) {
       throw new AppError(`Failed to fetch packages: ${error.message}`, 500, 'DATABASE_ERROR');
     }
 
-    return ((data ?? []) as PackageRow[]).map((row) =>
-      applyActiveOffer(mapPackage(row), 'package', offersMap)
-    );
+    const rows = (data ?? []) as PackageRow[];
+    await ensureRowsTranslatedForLang('packages', rows, lang);
+
+    return rows.map((row) => applyActiveOffer(mapPackage(row), 'package', offersMap));
   });
 }
 
-export async function getPackageBySlug(slug: string): Promise<PackageDto> {
-  return cachedCatalogQuery(`packages:slug:${slug}`, async () => {
+export async function getPackageBySlug(
+  slug: string,
+  lang: SupportedLanguage = DEFAULT_LANGUAGE
+): Promise<PackageDto> {
+  return cachedCatalogQuery(`packages:slug:${slug}:${lang}`, async () => {
     const supabase = getSupabaseClient();
 
     const [{ data, error }, offersMap] = await Promise.all([
@@ -102,7 +116,7 @@ export async function getPackageBySlug(slug: string): Promise<PackageDto> {
         .eq('slug', slug)
         .eq('is_published', true)
         .maybeSingle(),
-      getActiveOffersMap(),
+      getActiveOffersMap(lang),
     ]);
 
     if (error) {
@@ -113,6 +127,14 @@ export async function getPackageBySlug(slug: string): Promise<PackageDto> {
       throw new AppError(`Package "${slug}" not found`, 404, 'NOT_FOUND');
     }
 
-    return applyActiveOffer(mapPackage(data as PackageRow), 'package', offersMap);
+    const row = data as PackageRow;
+    const days = Array.isArray(row.package_itinerary_days) ? row.package_itinerary_days : [];
+
+    await Promise.all([
+      ensureRowsTranslatedForLang('packages', [row], lang),
+      ensureRowsTranslatedForLang('package_itinerary_days', days, lang),
+    ]);
+
+    return applyActiveOffer(mapPackage(row), 'package', offersMap);
   });
 }

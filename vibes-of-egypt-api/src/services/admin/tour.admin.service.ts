@@ -4,6 +4,7 @@ import { AppError } from '../../types/api';
 import type { TourDto } from '../../types/catalog';
 import type { TourRow } from '../../types/database';
 import { throwDbError } from '../../utils/dbError';
+import { scheduleRecordTranslation } from '../translation.service';
 import {
   resolveIsPublished,
   type AdminListQuery,
@@ -100,7 +101,9 @@ export async function createAdminTour(input: CreateTourInput): Promise<AdminTour
     .single();
 
   if (error || !data) throwDbError(error ?? { message: 'Insert failed' }, 'Failed to create tour');
-  return toAdminDto(data as TourRow);
+  const row = data as TourRow;
+  scheduleRecordTranslation('tours', row as unknown as Record<string, unknown>);
+  return toAdminDto(row);
 }
 
 export async function updateAdminTour(id: string, input: UpdateTourInput): Promise<AdminTourDto> {
@@ -144,7 +147,9 @@ export async function updateAdminTour(id: string, input: UpdateTourInput): Promi
   if (error) throwDbError(error, 'Failed to update tour');
   if (!data) throw new AppError(`Tour "${id}" not found`, 404, 'NOT_FOUND');
 
-  return toAdminDto(data as TourRow);
+  const row = data as TourRow;
+  scheduleRecordTranslation('tours', row as unknown as Record<string, unknown>);
+  return toAdminDto(row);
 }
 
 export async function deleteAdminTour(id: string): Promise<void> {

@@ -270,6 +270,7 @@ export interface SearchResultItem {
   image: string;
   url: string;
   type: 'Destination' | 'Tour' | 'Package' | 'Cruise' | 'Experience' | 'Article';
+  translations?: Record<string, Record<string, unknown>>;
 }
 
 export const searchCatalog = (query: string): SearchResultItem[] => {

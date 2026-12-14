@@ -25,21 +25,30 @@ function getOfferTargetUrl(offer: SpecialOffer): string {
 }
 
 export default function SpecialOffersPage() {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   usePageMeta({
-    title: 'Exclusive Special Offers & Seasonal Privileges',
-    description:
+    title: t('page_offers_title', 'Special Seasonal Offers'),
+    description: t(
+      'page_offers_subtitle',
       'Curated promotional opportunities for early bookings, seasonal Dahabiya charters, and complimentary domestic flights.'
+    )
   });
 
-  const { data: offers, isLoading } = useAsyncData(fetchSpecialOffers, [], []);
+  const { data: offers, isLoading } = useAsyncData(
+    () => fetchSpecialOffers(language),
+    [language],
+    []
+  );
 
   return (
     <div className={styles.pageWrap}>
       <PageHero
-        overline="Limited Availability"
-        title="Special Seasonal Offers"
-        subtitle="Curated promotional opportunities for early bookings, seasonal Dahabiya charters, and complementary domestic flights."
+        overline={t('page_offers_overline', 'Limited Availability')}
+        title={t('page_offers_title', 'Special Seasonal Offers')}
+        subtitle={t(
+          'page_offers_subtitle',
+          'Curated promotional opportunities for early bookings, seasonal Dahabiya charters, and complimentary domestic flights.'
+        )}
         imageUrl={PAGE_COVERS.specialOffers.url}
         imageAlt={PAGE_COVERS.specialOffers.alt}
         objectPosition={PAGE_COVERS.specialOffers.objectPosition}
@@ -55,51 +64,61 @@ export default function SpecialOffersPage() {
               {offers.map(offer => {
                 const offerTitle = getLocalizedValue(offer, 'title', language);
                 const offerDesc = getLocalizedValue(offer, 'description', language);
+                const offerDiscount = getLocalizedValue(offer, 'discount', language);
+                const offerBadge = getLocalizedValue(offer, 'badge', language);
+                const offerCategory = getLocalizedValue(offer, 'category', language);
                 return (
-                <article key={offer.id} className={styles.card}>
-                  <div className={styles.imageWrap}>
-                    <img
-                      src={offer.image}
-                      alt={offerTitle}
-                      className={styles.cardImg}
-                      loading="lazy"
-                    />
-                    <span className={styles.promoBadge}>
-                      {offer.discount || offer.badge || 'Special Offer'}
-                    </span>
-                  </div>
-                  <div className={styles.cardBody}>
-                    <span className={styles.categoryTag}>{offer.category}</span>
-                    <h3 className={styles.title}>{offerTitle}</h3>
-                    <p className={styles.overview}>{offerDesc}</p>
-                    <div className={styles.cardFooter}>
-                      <div>
-                        <span className={styles.originalPrice}>${offer.originalPrice}</span>
-                        <span className={styles.currentPrice}>${offer.discountedPrice}</span>
-                      </div>
-                      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                        <Link to={getOfferTargetUrl(offer)} className={styles.btn} style={{ background: 'transparent', border: '1px solid var(--color-gray-300)', color: 'var(--color-midnight-black)' }}>
-                          Details
-                        </Link>
-                        <Link
-                          to={`/plan-your-trip?type=${encodeURIComponent(offer.targetType)}&slug=${encodeURIComponent(offer.slug)}`}
-                          className={styles.btn}
-                        >
-                          Claim Offer
-                        </Link>
+                  <article key={offer.id} className={styles.card}>
+                    <div className={styles.imageWrap}>
+                      <img
+                        src={offer.image}
+                        alt={offerTitle}
+                        className={styles.cardImg}
+                        loading="lazy"
+                      />
+                      <span className={styles.promoBadge}>
+                        {offerDiscount || offerBadge || t('page_offers_badge_fallback', 'Special Offer')}
+                      </span>
+                    </div>
+                    <div className={styles.cardBody}>
+                      <span className={styles.categoryTag}>{offerCategory}</span>
+                      <h3 className={styles.title}>{offerTitle}</h3>
+                      <p className={styles.overview}>{offerDesc}</p>
+                      <div className={styles.cardFooter}>
+                        <div>
+                          <span className={styles.originalPrice}>${offer.originalPrice}</span>
+                          <span className={styles.currentPrice}>${offer.discountedPrice}</span>
+                        </div>
+                        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                          <Link
+                            to={getOfferTargetUrl(offer)}
+                            className={styles.btn}
+                            style={{ background: 'transparent', border: '1px solid var(--color-gray-300)', color: 'var(--color-midnight-black)' }}
+                          >
+                            {t('btn_details', 'Details')}
+                          </Link>
+                          <Link
+                            to={`/plan-your-trip?type=${encodeURIComponent(offer.targetType)}&slug=${encodeURIComponent(offer.slug)}`}
+                            className={styles.btn}
+                          >
+                            {t('btn_claim_offer', 'Claim Offer')}
+                          </Link>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </article>
+                  </article>
                 );
               })}
             </div>
           ) : !isLoading ? (
             <EmptyState
               icon="✨"
-              title="No Active Special Offers"
-              description="Our seasonal privileges are currently being refreshed. Explore our curated packages and private tours."
-              actionText="Explore Packages"
+              title={t('page_offers_empty_title', 'No Active Special Offers')}
+              description={t(
+                'page_offers_empty_desc',
+                'Our seasonal privileges are currently being refreshed. Explore our curated packages and private tours.'
+              )}
+              actionText={t('btn_explore_packages', 'Explore Packages')}
               actionTo="/packages"
             />
           ) : null}

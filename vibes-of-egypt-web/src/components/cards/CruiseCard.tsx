@@ -14,31 +14,41 @@ export interface CruiseCardProps {
 export const CruiseCard: React.FC<CruiseCardProps> = ({
   cruise,
   className = '',
-  actionText = 'View Details',
+  actionText,
 }) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const displayTitle = getLocalizedValue(cruise, 'title', language);
-  const vesselType = cruise.vesselType || cruise.type || 'Luxury Nile Cruise';
+  const vesselType =
+    getLocalizedValue(cruise, 'vesselType', language) ||
+    getLocalizedValue(cruise, 'cruiseType', language) ||
+    cruise.type ||
+    t('card_cruise_default', 'Luxury Nile Cruise');
+  const displayCruiseType =
+    getLocalizedValue(cruise, 'cruiseType', language) || t('nav_cruises', 'Nile Cruises');
+  const displayDiscount = getLocalizedValue(cruise, 'discount', language);
   const duration =
-    cruise.duration ||
-    (cruise.durationNights ? `${cruise.durationNights} Nights` : '4 Nights');
-  const route = cruise.route || 'Luxor to Aswan';
+    getLocalizedValue(cruise, 'duration', language) ||
+    (cruise.durationNights
+      ? `${cruise.durationNights} ${t('nights', 'Nights')}`
+      : `4 ${t('nights', 'Nights')}`);
+  const route = getLocalizedValue(cruise, 'route', language) || 'Luxor – Aswan';
   const brief =
     getLocalizedValue(cruise, 'lead', language) ||
     getLocalizedValue(cruise, 'description', language) ||
-    'Exclusive luxury Nile voyage with private Egyptologist guidance.';
+    t('card_cruise_brief_default', 'Exclusive luxury Nile voyage with private Egyptologist guidance.');
   const localizedHighlights = getLocalizedList(cruise, 'highlights', language);
   const localizedAmenities = getLocalizedList(cruise, 'amenities', language);
   const highlights = (
     localizedHighlights.length > 0 ? localizedHighlights : localizedAmenities
   ).slice(0, 3);
+  const buttonLabel = actionText || t('btn_view_details', 'View Details');
 
   return (
     <article className={`${styles.cardShell} ${className}`}>
       <div className={styles.imageWrap}>
         <img
           src={cruise.image}
-          alt={cruise.title}
+          alt={displayTitle}
           className={styles.cardImg}
           loading="lazy"
           decoding="async"
@@ -53,12 +63,12 @@ export const CruiseCard: React.FC<CruiseCardProps> = ({
             <span>{duration}</span>
           </span>
         </div>
-        {cruise.discount && <span className={styles.discountBadge}>{cruise.discount}</span>}
+        {displayDiscount && <span className={styles.discountBadge}>{displayDiscount}</span>}
       </div>
 
       <div className={styles.cardBody}>
         <div className={styles.metaRow}>
-          <span className={styles.categoryTag}>{cruise.cruiseType || 'Nile Cruise'}</span>
+          <span className={styles.categoryTag}>{displayCruiseType}</span>
           <span className={styles.metaDot}>•</span>
           <span className={styles.metaItem}>
             <svg className={styles.metaSvg} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
@@ -82,7 +92,9 @@ export const CruiseCard: React.FC<CruiseCardProps> = ({
 
         {highlights.length > 0 && (
           <div className={styles.highlightsBox}>
-            <span className={styles.highlightsLabel}>Vessel Highlights</span>
+            <span className={styles.highlightsLabel}>
+              {t('card_vessel_highlights', 'Vessel Highlights')}
+            </span>
             <ul className={styles.highlightsList}>
               {highlights.map((item, idx) => (
                 <li key={idx} className={styles.highlightItem}>
@@ -98,17 +110,17 @@ export const CruiseCard: React.FC<CruiseCardProps> = ({
 
         <div className={styles.cardFooter}>
           <div className={styles.priceGroup}>
-            <span className={styles.priceFrom}>From</span>
+            <span className={styles.priceFrom}>{t('from_price', 'From')}</span>
             <div>
               {cruise.originalPrice && cruise.originalPrice > cruise.price && (
                 <span className={styles.originalPrice}>${cruise.originalPrice}</span>
               )}
               <span className={styles.priceVal}>${cruise.price}</span>
-              <span className={styles.pricePer}> / cabin</span>
+              <span className={styles.pricePer}> {t('per_cabin', '/ cabin')}</span>
             </div>
           </div>
           <Link to={`/nile-cruises/${cruise.slug || cruise.id}`} className={styles.cardActionBtn}>
-            {actionText}
+            {buttonLabel}
           </Link>
         </div>
       </div>

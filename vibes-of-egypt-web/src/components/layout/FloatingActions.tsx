@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useLanguage } from '@/context/LanguageContext';
 import styles from './FloatingActions.module.css';
 
 const WHATSAPP_URL =
@@ -8,6 +9,7 @@ const CIRCLE_RADIUS = 21;
 const CIRCLE_CIRCUMFERENCE = 2 * Math.PI * CIRCLE_RADIUS;
 
 export const FloatingActions: React.FC = () => {
+  const { t } = useLanguage();
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
 
@@ -50,8 +52,8 @@ export const FloatingActions: React.FC = () => {
       <button
         type="button"
         onClick={scrollToTop}
-        aria-label="Back to top"
-        title="Back to top"
+        aria-label={t('back_to_top', 'Back to top')}
+        title={t('back_to_top', 'Back to top')}
         className={`${styles.backToTopBtn} ${showBackToTop ? styles.backToTopVisible : ''}`}
       >
         <svg className={styles.progressRing} viewBox="0 0 48 48" aria-hidden="true">
@@ -93,11 +95,11 @@ export const FloatingActions: React.FC = () => {
         href={WHATSAPP_URL}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Chat with Concierge on WhatsApp"
+        aria-label={t('whatsapp_aria', 'Chat with Concierge on WhatsApp')}
         className={styles.whatsappBtn}
       >
         <span className={styles.whatsappPulse} aria-hidden="true" />
-        <span className={styles.whatsappTooltip}>Chat with Concierge</span>
+        <span className={styles.whatsappTooltip}>{t('whatsapp_tooltip', 'Chat with Concierge')}</span>
         <svg
           className={styles.whatsappIcon}
           viewBox="0 0 32 32"

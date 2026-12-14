@@ -10,7 +10,12 @@ import {
 import { PageHero } from '@/components/common/PageHero';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useLanguage } from '@/context/LanguageContext';
-import { getLocalizedList, getLocalizedValue } from '@/utils/localize';
+import {
+  getLocalizedList,
+  getLocalizedTransField,
+  getLocalizedTransList,
+  getLocalizedValue,
+} from '@/utils/localize';
 import type { ExperienceDetailTemplateProps } from './types';
 import styles from './ExperienceDetailTemplate.module.css';
 
@@ -18,12 +23,46 @@ export const ExperienceDetailTemplate: React.FC<ExperienceDetailTemplateProps> =
   experience,
   reviews = [],
 }) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const displayTitle = getLocalizedValue(experience, 'title', language);
   const displayDescription = getLocalizedValue(experience, 'description', language);
+  const displayCategory = getLocalizedValue(experience, 'category', language);
+  const displayBadge = getLocalizedValue(experience, 'badge', language);
+  const displayDuration = getLocalizedValue(experience, 'duration', language);
+  const displayLocation =
+    getLocalizedValue(experience, 'location', language) ||
+    (experience.destination ? getLocalizedValue(experience.destination, 'name', language) : '');
+  const displayDiscount = getLocalizedValue(experience, 'discount', language);
+  const displayCta =
+    getLocalizedValue(experience, 'inquiryCta', language) ||
+    t('detail_reserve_experience', 'Reserve Experience');
+  const displayTiming = getLocalizedTransField(
+    experience,
+    'timing',
+    language,
+    experience.practicalInfo?.timing ?? ''
+  );
+  const displayDifficulty = getLocalizedTransField(
+    experience,
+    'physicalLevel',
+    language,
+    experience.practicalInfo?.physicalLevel ?? ''
+  );
+  const displayDressCode = getLocalizedTransField(
+    experience,
+    'dressCode',
+    language,
+    experience.practicalInfo?.dressCode ?? ''
+  );
+  const includedList = getLocalizedTransList(
+    experience,
+    'practicalIncluded',
+    language,
+    experience.practicalInfo?.included ?? []
+  );
 
   usePageMeta({
-    title: `${displayTitle} — Signature Experience`,
+    title: `${displayTitle} — ${t('nav_experiences', 'Experiences')}`,
     description: displayDescription,
     image: experience.image
   });
@@ -37,7 +76,6 @@ export const ExperienceDetailTemplate: React.FC<ExperienceDetailTemplateProps> =
       ].filter((url): url is string => Boolean(url && url.trim()))
     )
   );
-  const includedList = experience.practicalInfo?.included || [];
 
   return (
     <div className={styles.pageWrap}>
@@ -52,15 +90,15 @@ export const ExperienceDetailTemplate: React.FC<ExperienceDetailTemplateProps> =
           <>
             <Breadcrumbs
               items={[
-                { label: 'Experiences', path: '/experiences' },
-                { label: experience.category, path: '/experiences' },
+                { label: t('nav_experiences', 'Experiences'), path: '/experiences' },
+                { label: displayCategory, path: '/experiences' },
                 { label: displayTitle }
               ]}
             />
             <div className={styles.metaBadges}>
-              <span className={styles.categoryBadge}>{experience.category}</span>
-              {experience.badge && <span className={styles.badge}>{experience.badge}</span>}
-              {experience.discount && (
+              <span className={styles.categoryBadge}>{displayCategory}</span>
+              {displayBadge && <span className={styles.badge}>{displayBadge}</span>}
+              {displayDiscount && (
                 <span
                   style={{
                     background: 'linear-gradient(135deg, #b91c1c, #dc2626)',
@@ -73,22 +111,23 @@ export const ExperienceDetailTemplate: React.FC<ExperienceDetailTemplateProps> =
                     letterSpacing: '0.06em',
                   }}
                 >
-                  {experience.discount}
+                  {displayDiscount}
                 </span>
               )}
               <span className={styles.ratingBadge}>
-                ⭐ {experience.rating || 4.9} ({experience.reviewsCount || 240} reviews)
+                ⭐ {experience.rating || 4.9} ({experience.reviewsCount || 240}{' '}
+                {t('detail_reviews_word', 'reviews')})
               </span>
             </div>
           </>
         }
       >
         <p className={styles.quickDetails}>
-          <span>📍 {experience.location}</span>
+          <span>📍 {displayLocation}</span>
           <span>•</span>
-          <span>⏱️ {experience.duration}</span>
+          <span>⏱️ {displayDuration}</span>
           <span>•</span>
-          <span>✨ Curated Luxury Encounter</span>
+          <span>✨ {t('detail_curated_luxury_encounter', 'Curated Luxury Encounter')}</span>
         </p>
       </PageHero>
 
@@ -99,12 +138,16 @@ export const ExperienceDetailTemplate: React.FC<ExperienceDetailTemplateProps> =
             {/* Left Column: Details */}
             <div className={styles.mainCol}>
               <div className={styles.card}>
-                <h2 className={styles.cardHeading}>Experience Essence</h2>
+                <h2 className={styles.cardHeading}>
+                  {t('detail_experience_essence', 'Experience Essence')}
+                </h2>
                 <p className={styles.overviewText}>{displayDescription}</p>
 
                 {highlightsList.length > 0 && (
                   <>
-                    <h3 className={styles.subHeading}>Signature Highlights</h3>
+                    <h3 className={styles.subHeading}>
+                      {t('detail_signature_highlights', 'Signature Highlights')}
+                    </h3>
                     <div className={styles.highlightsGrid}>
                       {highlightsList.map((highlight, index) => (
                         <div key={index} className={styles.highlightItem}>
@@ -119,21 +162,25 @@ export const ExperienceDetailTemplate: React.FC<ExperienceDetailTemplateProps> =
                 {/* Linked Destination */}
                 <LinkedDestinationsSection
                   destinations={experience.destination ? [experience.destination] : undefined}
-                  title="Featured Destination"
+                  title={t('linked_featured_destination', 'Featured Destination')}
                 />
 
                 {/* Gallery */}
                 {gallery.length > 0 && (
                   <div className={styles.gallerySection}>
-                    <h3 className={styles.subHeading}>Experience Visuals</h3>
-                    <ImageGallery images={gallery} alt={experience.title} />
+                    <h3 className={styles.subHeading}>
+                      {t('detail_experience_visuals', 'Experience Visuals')}
+                    </h3>
+                    <ImageGallery images={gallery} alt={displayTitle} />
                   </div>
                 )}
 
                 {/* Included Services */}
                 {includedList.length > 0 && (
                   <>
-                    <h3 className={styles.subHeading}>Included in this Experience</h3>
+                    <h3 className={styles.subHeading}>
+                      {t('detail_included_experience', 'Included in this Experience')}
+                    </h3>
                     <div className={styles.inclusionsList}>
                       {includedList.map((item, index) => (
                         <div key={index} className={styles.inclusionItem}>
@@ -148,7 +195,7 @@ export const ExperienceDetailTemplate: React.FC<ExperienceDetailTemplateProps> =
                 {/* Reviews */}
                 <ReviewsSection
                   reviews={reviews}
-                  title="Traveler Reviews for This Experience"
+                  title={t('detail_reviews_experience', 'Traveler Reviews for This Experience')}
                   compact
                 />
               </div>
@@ -159,8 +206,8 @@ export const ExperienceDetailTemplate: React.FC<ExperienceDetailTemplateProps> =
               <div className={styles.bookingCard}>
                 <div className={styles.priceRow}>
                   <div>
-                    <span className={styles.priceFrom}>From</span>
-                    {experience.discount && (
+                    <span className={styles.priceFrom}>{t('from_price', 'From')}</span>
+                    {displayDiscount && (
                       <span
                         style={{
                           display: 'inline-block',
@@ -174,7 +221,7 @@ export const ExperienceDetailTemplate: React.FC<ExperienceDetailTemplateProps> =
                           textTransform: 'uppercase',
                         }}
                       >
-                        {experience.discount}
+                        {displayDiscount}
                       </span>
                     )}
                     <div>
@@ -191,36 +238,36 @@ export const ExperienceDetailTemplate: React.FC<ExperienceDetailTemplateProps> =
                         </span>
                       )}
                       <span className={styles.priceVal}>${experience.price}</span>
-                      <span className={styles.pricePer}> / person</span>
+                      <span className={styles.pricePer}> {t('per_person_slash', '/ person')}</span>
                     </div>
                   </div>
                 </div>
 
                 <div className={styles.factsList}>
                   <div className={styles.factRow}>
-                    <span className={styles.factLabel}>Location</span>
-                    <span className={styles.factVal}>{experience.location}</span>
+                    <span className={styles.factLabel}>{t('detail_location', 'Location')}</span>
+                    <span className={styles.factVal}>{displayLocation}</span>
                   </div>
                   <div className={styles.factRow}>
-                    <span className={styles.factLabel}>Duration</span>
-                    <span className={styles.factVal}>{experience.duration}</span>
+                    <span className={styles.factLabel}>{t('detail_duration', 'Duration')}</span>
+                    <span className={styles.factVal}>{displayDuration}</span>
                   </div>
-                  {experience.practicalInfo?.timing && (
+                  {displayTiming && (
                     <div className={styles.factRow}>
-                      <span className={styles.factLabel}>Timing</span>
-                      <span className={styles.factVal}>{experience.practicalInfo.timing}</span>
+                      <span className={styles.factLabel}>{t('detail_timing', 'Timing')}</span>
+                      <span className={styles.factVal}>{displayTiming}</span>
                     </div>
                   )}
-                  {experience.practicalInfo?.physicalLevel && (
+                  {displayDifficulty && (
                     <div className={styles.factRow}>
-                      <span className={styles.factLabel}>Difficulty</span>
-                      <span className={styles.factVal}>{experience.practicalInfo.physicalLevel}</span>
+                      <span className={styles.factLabel}>{t('detail_difficulty', 'Difficulty')}</span>
+                      <span className={styles.factVal}>{displayDifficulty}</span>
                     </div>
                   )}
-                  {experience.practicalInfo?.dressCode && (
+                  {displayDressCode && (
                     <div className={styles.factRow}>
-                      <span className={styles.factLabel}>Dress Code</span>
-                      <span className={styles.factVal}>{experience.practicalInfo.dressCode}</span>
+                      <span className={styles.factLabel}>{t('detail_dress_code', 'Dress Code')}</span>
+                      <span className={styles.factVal}>{displayDressCode}</span>
                     </div>
                   )}
                 </div>
@@ -229,7 +276,7 @@ export const ExperienceDetailTemplate: React.FC<ExperienceDetailTemplateProps> =
                   to={`/plan-your-trip?type=experience&slug=${encodeURIComponent(experience.slug || experience.id)}`}
                   className={styles.bookBtn}
                 >
-                  {experience.inquiryCta || 'Reserve Experience'}
+                  {displayCta}
                 </Link>
               </div>
             </aside>

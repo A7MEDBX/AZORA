@@ -11,6 +11,7 @@ import {
 } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { useLanguage } from '@/context/LanguageContext';
+import { getLocalizedTransField, getLocalizedValue } from '@/utils/localize';
 import { submitTripPlan } from '@/services/inquiriesService';
 import styles from './TripPlanner.module.css';
 
@@ -51,23 +52,6 @@ interface TripPlannerData {
   specialRequests: string;
 }
 
-const MODE1_STEPS = [
-  'Confirm Journey',
-  'Trip Preferences',
-  'Traveler Details',
-  'Review & Send',
-];
-
-const MODE2_STEPS = [
-  'Destinations',
-  'Dates & Duration',
-  'Travel Party',
-  'Interests',
-  'Style & Budget',
-  'Contact Info',
-  'Review',
-];
-
 function parseQueryTarget(params: URLSearchParams): { type: SelectedTripType; slug: string } | null {
   const explicitType = params.get('type')?.toLowerCase() as SelectedTripType | undefined;
   const explicitSlug = params.get('slug')?.trim();
@@ -95,25 +79,126 @@ function parseQueryTarget(params: URLSearchParams): { type: SelectedTripType; sl
   return null;
 }
 
-function formatTypeLabel(type: SelectedTripType): string {
-  switch (type) {
-    case 'tour':
-      return 'Private Day Tour';
-    case 'package':
-      return 'Multi-Day Package';
-    case 'cruise':
-      return 'Nile Cruise';
-    case 'experience':
-      return 'Curated Experience';
-    case 'destination':
-      return 'Destination Journey';
-  }
-}
-
 export const TripPlanner: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { language } = useLanguage();
-  const { data: destinations } = useAsyncData(fetchDestinations, [], []);
+  const { language, t } = useLanguage();
+  const { data: destinations } = useAsyncData(
+    () => fetchDestinations(language),
+    [language],
+    []
+  );
+
+  const formatTypeLabel = (type: SelectedTripType): string => {
+    switch (type) {
+      case 'tour':
+        return t('planner_type_tour', 'Private Day Tour');
+      case 'package':
+        return t('planner_type_package', 'Multi-Day Package');
+      case 'cruise':
+        return t('planner_type_cruise', 'Nile Cruise');
+      case 'experience':
+        return t('planner_type_experience', 'Curated Experience');
+      case 'destination':
+        return t('planner_type_destination', 'Destination Journey');
+    }
+  };
+
+  const mode1Steps = [
+    t('planner_m1_step1', 'Confirm Journey'),
+    t('planner_m1_step2', 'Trip Preferences'),
+    t('planner_m1_step3', 'Traveler Details'),
+    t('planner_m1_step4', 'Review & Send'),
+  ];
+
+  const mode2Steps = [
+    t('planner_m2_step1', 'Destinations'),
+    t('planner_m2_step2', 'Dates & Duration'),
+    t('planner_m2_step3', 'Travel Party'),
+    t('planner_m2_step4', 'Interests'),
+    t('planner_m2_step5', 'Style & Budget'),
+    t('planner_m2_step6', 'Contact Info'),
+    t('planner_m2_step7', 'Review'),
+  ];
+
+  const durationCards = [
+    {
+      value: '4 - 7 Days',
+      title: t('planner_dur1_title', '4 - 7 Days'),
+      desc: t('planner_dur1_desc', 'Highlights: Cairo, Pyramids & Luxor'),
+    },
+    {
+      value: '8 - 10 Days',
+      title: t('planner_dur2_title', '8 - 10 Days'),
+      desc: t('planner_dur2_desc', 'The Classic: Cairo, Pyramids & 4-Night Luxury Cruise'),
+    },
+    {
+      value: '11 - 14 Days',
+      title: t('planner_dur3_title', '11 - 14 Days'),
+      desc: t('planner_dur3_desc', 'The Grand Tour: Cairo, Nile Cruise & Red Sea Resort'),
+    },
+    {
+      value: '15+ Days',
+      title: t('planner_dur4_title', '15+ Days'),
+      desc: t('planner_dur4_desc', 'Comprehensive Odyssey: Nile, Oases & Desert Safaris'),
+    },
+  ];
+
+  const travelerTypeCards = [
+    {
+      icon: '🥂',
+      value: 'Couples / Romance',
+      title: t('planner_party_couples_title', 'Couples / Romance'),
+      desc: t('planner_party_couples_desc', 'Private suites, candlelit dinners, tranquil Dahabiya'),
+    },
+    {
+      icon: '👨‍👩‍👧‍👦',
+      value: 'Family with Children',
+      title: t('planner_party_family_title', 'Family with Children'),
+      desc: t('planner_party_family_desc', 'Kid-friendly Egyptologist treasure hunts & resorts'),
+    },
+    {
+      icon: '🧭',
+      value: 'Solo Discerning Traveler',
+      title: t('planner_party_solo_title', 'Solo Discerning Traveler'),
+      desc: t('planner_party_solo_desc', 'Dedicated personal guide, driver & full flexibility'),
+    },
+    {
+      icon: '🏛️',
+      value: 'Private Friends / Group',
+      title: t('planner_party_group_title', 'Private Friends / Group'),
+      desc: t('planner_party_group_desc', 'Full vessel charter or private villa experiences'),
+    },
+  ];
+
+  const interestOptions = [
+    { value: 'Antiquities & Royal Tombs', label: t('planner_int_antiquities', 'Antiquities & Royal Tombs') },
+    { value: 'Nile Sailing / Dahabiya', label: t('planner_int_nile', 'Nile Sailing / Dahabiya') },
+    { value: 'Grand Egyptian Museum VIP', label: t('planner_int_gem', 'Grand Egyptian Museum VIP') },
+    { value: 'Hot Air Balloon Sunrise', label: t('planner_int_balloon', 'Hot Air Balloon Sunrise') },
+    { value: 'Desert Safaris & Stargazing', label: t('planner_int_desert', 'Desert Safaris & Stargazing') },
+    { value: 'Red Sea Diving & Coral Reefs', label: t('planner_int_redsea', 'Red Sea Diving & Coral Reefs') },
+    { value: 'Authentic Nubian Encounters', label: t('planner_int_nubian', 'Authentic Nubian Encounters') },
+    { value: 'Historic Culinary & Food Tours', label: t('planner_int_culinary', 'Historic Culinary & Food Tours') },
+    { value: 'Relaxation & Five-Star Spas', label: t('planner_int_spa', 'Relaxation & Five-Star Spas') },
+  ];
+
+  const styleOptions = [
+    {
+      value: 'Ultra Luxury 5★ Suites',
+      title: t('planner_style1_title', 'Ultra Luxury 5★ Suites'),
+      desc: t('planner_style1_desc', 'Four Seasons, St. Regis, Sofitel Old Cataract Palace, Private Dahabiya'),
+    },
+    {
+      value: 'Boutique Heritage & River Yacht',
+      title: t('planner_style2_title', 'Boutique Heritage & River Yacht'),
+      desc: t('planner_style2_desc', 'Intimate historical hotels, exclusive 6-suite Dahabiya sailings'),
+    },
+    {
+      value: 'Classic 5★ Comfort',
+      title: t('planner_style3_title', 'Classic 5★ Comfort'),
+      desc: t('planner_style3_desc', 'Deluxe international 5-star hotels & modern luxury river cruisers'),
+    },
+  ];
 
   const queryTarget = useMemo(() => parseQueryTarget(searchParams), [searchParams]);
   const isSpecificMode = Boolean(queryTarget);
@@ -133,7 +218,7 @@ export const TripPlanner: React.FC = () => {
     destinations: ['cairo-giza', 'luxor'],
     travelDates: '',
     flexibleDates: true,
-    duration: '8-10 Days',
+    duration: '8 - 10 Days',
     partySize: '2 Travelers (Couples)',
     adultsCount: 2,
     childrenCount: 0,
@@ -148,7 +233,7 @@ export const TripPlanner: React.FC = () => {
     specialRequests: '',
   });
 
-  // Load selected item details for Mode 1 (persists cleanly across refreshes via URL params)
+  // Load selected item details for Mode 1 (persists cleanly across refreshes & language changes)
   useEffect(() => {
     const travelersParam = searchParams.get('travelers');
     const dateParam = searchParams.get('date');
@@ -173,101 +258,134 @@ export const TripPlanner: React.FC = () => {
 
     let cancelled = false;
     setLoadingTrip(true);
-    setCurrentStep(1);
     setErrorMsg('');
 
     const loadItem = async (): Promise<SelectedTripInfo | null> => {
       const { type, slug } = queryTarget;
+      const perPersonUnit = t('per_person_slash', '/ person');
+      const perCabinUnit = t('per_cabin', '/ cabin');
+      const egyptLabel = t('card_egypt', 'Egypt');
+
       if (type === 'tour') {
-        const item = await fetchTourBySlug(slug);
+        const item = await fetchTourBySlug(slug, language);
         if (!item) return null;
         return {
           type,
           slug: item.slug || slug,
-          title: item.title,
-          category: item.category || 'Private Tour',
-          duration: item.duration,
-          destination: item.destinationName || item.city || 'Egypt',
+          title: getLocalizedValue(item, 'title', language),
+          category: getLocalizedValue(item, 'category', language) || t('private_tour', 'Private Tour'),
+          duration: getLocalizedValue(item, 'duration', language),
+          destination:
+            (item.destination ? getLocalizedValue(item.destination, 'name', language) : '') ||
+            getLocalizedValue(item, 'city', language) ||
+            item.destinationName ||
+            egyptLabel,
           price: item.price,
           originalPrice: item.originalPrice,
-          discount: item.discount,
-          priceUnit: '/ person',
+          discount: getLocalizedValue(item, 'discount', language) || undefined,
+          priceUnit: perPersonUnit,
           image: item.image,
-          description: item.overview || item.description,
+          description:
+            getLocalizedValue(item, 'overview', language) ||
+            getLocalizedValue(item, 'description', language),
           detailUrl: `/tours/${item.slug || slug}`,
         };
       }
       if (type === 'package') {
-        const item = await fetchPackageBySlug(slug);
+        const item = await fetchPackageBySlug(slug, language);
         if (!item) return null;
         return {
           type,
           slug: item.slug || slug,
-          title: item.title,
-          category: item.category || 'Signature Package',
-          duration: item.duration || `${item.durationDays} Days / ${item.durationNights} Nights`,
-          destination: item.route || item.destinationsCovered?.join(' • ') || 'Egypt',
+          title: getLocalizedValue(item, 'title', language),
+          category: getLocalizedValue(item, 'category', language) || t('card_package_default', 'Package'),
+          duration:
+            getLocalizedValue(item, 'duration', language) ||
+            `${item.durationDays} ${t('days', 'Days')} / ${item.durationNights} ${t('nights', 'Nights')}`,
+          destination:
+            getLocalizedValue(item, 'route', language) ||
+            item.destinationsCovered?.join(' • ') ||
+            egyptLabel,
           price: item.price,
           originalPrice: item.originalPrice,
-          discount: item.discount,
-          priceUnit: '/ person',
+          discount: getLocalizedValue(item, 'discount', language) || undefined,
+          priceUnit: perPersonUnit,
           image: item.image,
-          description: item.overview || item.description,
+          description:
+            getLocalizedValue(item, 'overview', language) ||
+            getLocalizedValue(item, 'description', language),
           detailUrl: `/packages/${item.slug || slug}`,
         };
       }
       if (type === 'cruise') {
-        const item = await fetchCruiseBySlug(slug);
+        const item = await fetchCruiseBySlug(slug, language);
         if (!item) return null;
         return {
           type,
           slug: item.slug || slug,
-          title: item.title,
-          category: item.vesselType || item.cruiseType || 'Nile Cruise',
-          duration: item.duration || `${item.durationNights} Nights`,
-          destination: item.route || 'Luxor – Aswan',
+          title: getLocalizedValue(item, 'title', language),
+          category:
+            getLocalizedValue(item, 'vesselType', language) ||
+            getLocalizedValue(item, 'cruiseType', language) ||
+            t('nav_cruises', 'Nile Cruises'),
+          duration:
+            getLocalizedValue(item, 'duration', language) ||
+            `${item.durationNights} ${t('nights', 'Nights')}`,
+          destination: getLocalizedValue(item, 'route', language) || 'Luxor – Aswan',
           price: item.price,
           originalPrice: item.originalPrice,
-          discount: item.discount,
-          priceUnit: '/ cabin',
+          discount: getLocalizedValue(item, 'discount', language) || undefined,
+          priceUnit: perCabinUnit,
           image: item.image,
-          description: item.lead || item.description,
+          description:
+            getLocalizedValue(item, 'lead', language) ||
+            getLocalizedValue(item, 'description', language),
           detailUrl: `/nile-cruises/${item.slug || slug}`,
         };
       }
       if (type === 'experience') {
-        const item = await fetchExperienceBySlug(slug);
+        const item = await fetchExperienceBySlug(slug, language);
         if (!item) return null;
         return {
           type,
           slug: item.slug || slug,
-          title: item.title,
-          category: item.category || 'Curated Experience',
-          duration: item.duration,
-          destination: item.destination?.name || item.location || 'Egypt',
+          title: getLocalizedValue(item, 'title', language),
+          category:
+            getLocalizedValue(item, 'category', language) ||
+            t('planner_type_experience', 'Curated Experience'),
+          duration: getLocalizedValue(item, 'duration', language),
+          destination:
+            (item.destination ? getLocalizedValue(item.destination, 'name', language) : '') ||
+            getLocalizedValue(item, 'location', language) ||
+            egyptLabel,
           price: item.price,
           originalPrice: item.originalPrice,
-          discount: item.discount,
-          priceUnit: '/ person',
+          discount: getLocalizedValue(item, 'discount', language) || undefined,
+          priceUnit: perPersonUnit,
           image: item.image,
-          description: item.description,
+          description: getLocalizedValue(item, 'description', language),
           detailUrl: `/experiences/${item.slug || slug}`,
         };
       }
-      const destRes = await fetchDestinationBySlug(slug);
+      const destRes = await fetchDestinationBySlug(slug, language);
       if (!destRes?.destination) return null;
       const d = destRes.destination;
+      const dName = getLocalizedValue(d, 'name', language);
       return {
         type: 'destination',
         slug: d.slug || slug,
-        title: `Bespoke ${d.name} Journey`,
-        category: d.category || 'Destination',
-        duration: d.practicalInfo?.recommendedStay || 'Flexible Duration',
-        destination: d.name,
+        title: `${t('detail_plan_bespoke_journey', 'Plan Bespoke Journey')} — ${dName}`,
+        category: getLocalizedValue(d, 'category', language) || t('search_type_destination', 'Destination'),
+        duration:
+          getLocalizedTransField(d, 'recommendedStay', language, d.practicalInfo?.recommendedStay ?? '') ||
+          t('card_flexible', 'Flexible'),
+        destination: dName,
         price: d.startingPrice || undefined,
-        priceUnit: '/ person',
+        priceUnit: perPersonUnit,
         image: d.heroImage || d.image,
-        description: d.shortDescription || d.description,
+        description:
+          getLocalizedValue(d, 'shortDescription', language) ||
+          getLocalizedValue(d, 'description', language),
         detailUrl: `/destinations/${d.slug || slug}`,
       };
     };
@@ -278,7 +396,6 @@ export const TripPlanner: React.FC = () => {
         if (info) {
           setSelectedTrip(info);
         } else {
-          // Graceful fallback card if slug was not found in API
           setSelectedTrip({
             type: queryTarget.type,
             slug: queryTarget.slug,
@@ -312,7 +429,7 @@ export const TripPlanner: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [queryTarget, searchParams]);
+  }, [queryTarget, searchParams, language]);
 
   const switchToCustomMode = () => {
     setSearchParams({});
@@ -350,20 +467,20 @@ export const TripPlanner: React.FC = () => {
   const validateContactFields = (): boolean => {
     const errs: Record<string, string> = {};
     if (data.fullName.trim().length < 2) {
-      errs.fullName = 'Please provide your full name (at least 2 characters).';
+      errs.fullName = t('planner_err_name', 'Please provide your full name (at least 2 characters).');
     }
     if (
       !data.email.trim() ||
       !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(data.email.trim())
     ) {
-      errs.email = 'Please enter a valid email address (e.g. name@example.com).';
+      errs.email = t('planner_err_email', 'Please enter a valid email address (e.g. name@example.com).');
     }
     if (data.phone.trim().length < 6) {
-      errs.phone = 'Please enter a valid phone or WhatsApp number (at least 6 digits).';
+      errs.phone = t('planner_err_phone', 'Please enter a valid phone or WhatsApp number (at least 6 digits).');
     }
     setFieldErrors(errs);
     if (Object.keys(errs).length > 0) {
-      setErrorMsg('Please complete all required traveler contact fields below.');
+      setErrorMsg(t('planner_err_contact_all', 'Please complete all required traveler contact fields below.'));
       return false;
     }
     return true;
@@ -381,11 +498,11 @@ export const TripPlanner: React.FC = () => {
     }
 
     if (currentStep === 1 && data.destinations.length === 0) {
-      setErrorMsg('Please select at least one Egyptian destination for your journey.');
+      setErrorMsg(t('planner_err_dest', 'Please select at least one Egyptian destination for your journey.'));
       return false;
     }
     if (currentStep === 4 && data.interests.length === 0) {
-      setErrorMsg('Please select at least one area of interest.');
+      setErrorMsg(t('planner_err_interest', 'Please select at least one area of interest.'));
       return false;
     }
     if (currentStep === 6) {
@@ -471,7 +588,6 @@ export const TripPlanner: React.FC = () => {
         setSubmissionMode(result.mode);
         setIsSubmitted(true);
       } else {
-        // Mode 2: Standard Custom Trip Planner submission (100% preserved)
         const parsedAdults = parseInt(data.partySize, 10);
         const adultsCount = Number.isNaN(parsedAdults) ? 2 : Math.max(1, parsedAdults);
         const parsedDuration = parseInt(data.duration, 10);
@@ -515,7 +631,7 @@ export const TripPlanner: React.FC = () => {
           const fieldMessages = Object.entries(err.fieldErrors)
             .map(([field, message]) => `${field}: ${message}`)
             .join(' • ');
-          setErrorMsg(`Please check your entries: ${fieldMessages}`);
+          setErrorMsg(`${t('contact_err_review', 'Please review the highlighted fields below and try again.')} (${fieldMessages})`);
         } else {
           setErrorMsg(err.message);
         }
@@ -523,7 +639,7 @@ export const TripPlanner: React.FC = () => {
         setErrorMsg(
           err instanceof Error
             ? err.message
-            : 'Unable to transmit your request. Please check your network and try again.'
+            : t('planner_err_network', 'Unable to transmit your request. Please check your network and try again.')
         );
       }
     } finally {
@@ -531,12 +647,35 @@ export const TripPlanner: React.FC = () => {
     }
   };
 
-  const stepLabels = isSpecificMode ? MODE1_STEPS : MODE2_STEPS;
+  const stepLabels = isSpecificMode ? mode1Steps : mode2Steps;
   const totalSteps = stepLabels.length;
   const progressPercent = Math.min(100, Math.round((currentStep / totalSteps) * 100));
 
+  const formatAdultsChildren = () => {
+    const adultsText = `${data.adultsCount} ${
+      data.adultsCount === 1
+        ? t('planner_adult_single', 'Adult')
+        : t('planner_adult_plural', 'Adults')
+    }`;
+    if (data.childrenCount > 0) {
+      return `${adultsText}, ${data.childrenCount} ${
+        data.childrenCount === 1
+          ? t('planner_child_single', 'Child')
+          : t('planner_child_plural', 'Children')
+      }`;
+    }
+    return adultsText;
+  };
+
+  const selectedDestinationLabels = data.destinations
+    .map((slug) => {
+      const match = destinations.find((d) => d.slug === slug);
+      return match ? getLocalizedValue(match, 'name', language) : slug;
+    })
+    .join(', ');
+
   // ============================================================================
-  // Success State (Shared for both Mode 1 & Mode 2)
+  // Success State
   // ============================================================================
   if (isSubmitted) {
     return (
@@ -545,18 +684,22 @@ export const TripPlanner: React.FC = () => {
           <div className={styles.successIcon}>✨</div>
           <h2 className={styles.successHeading}>
             {isSpecificMode && selectedTrip
-              ? 'Trip Request Received'
-              : 'Bespoke Journey Requested'}
+              ? t('planner_success_specific_title', 'Trip Request Received')
+              : t('planner_success_custom_title', 'Bespoke Journey Requested')}
           </h2>
-          <div className={styles.refNumber}>Inquiry Reference: {submissionRef}</div>
+          <div className={styles.refNumber}>
+            {t('planner_success_ref', 'Inquiry Reference:')} {submissionRef}
+          </div>
           <p className={styles.successText}>
-            Thank you, <strong>{data.fullName}</strong>. Your{' '}
+            {t('planner_success_thank_you', 'Thank you,')} <strong>{data.fullName}</strong>.{' '}
             {isSpecificMode && selectedTrip
-              ? `request for "${selectedTrip.title}"`
-              : 'customized itinerary blueprint'}{' '}
-            has been dispatched to our Senior Egyptologist Curatorial Directorate. A dedicated
-            Concierge Director will send a tailored confirmation and quotation to{' '}
-            <strong>{data.email}</strong> within 24 hours.
+              ? `${t('planner_success_request_for', 'Your request for')} "${selectedTrip.title}"`
+              : t('planner_success_blueprint', 'Your customized itinerary blueprint')}{' '}
+            {t(
+              'planner_success_body_after',
+              'has been dispatched to our Senior Egyptologist Curatorial Directorate. A dedicated Concierge Director will send a tailored confirmation and quotation within 24 hours to'
+            )}{' '}
+            <strong>{data.email}</strong>.
           </p>
 
           {submissionMode === 'dev' && (
@@ -580,46 +723,61 @@ export const TripPlanner: React.FC = () => {
             {isSpecificMode && selectedTrip ? (
               <>
                 <div className={styles.reviewItem}>
-                  <span className={styles.reviewLabel}>Selected Journey:</span>
+                  <span className={styles.reviewLabel}>
+                    {t('planner_review_selected_journey', 'Selected Journey:')}
+                  </span>
                   <span className={styles.reviewValue}>{selectedTrip.title}</span>
                 </div>
                 <div className={styles.reviewItem}>
-                  <span className={styles.reviewLabel}>Journey Type:</span>
+                  <span className={styles.reviewLabel}>
+                    {t('planner_review_journey_type', 'Journey Type:')}
+                  </span>
                   <span className={styles.reviewValue}>{formatTypeLabel(selectedTrip.type)}</span>
                 </div>
                 <div className={styles.reviewItem}>
-                  <span className={styles.reviewLabel}>Travelers:</span>
-                  <span className={styles.reviewValue}>
-                    {data.adultsCount} Adult{data.adultsCount === 1 ? '' : 's'}
-                    {data.childrenCount > 0
-                      ? `, ${data.childrenCount} Child${data.childrenCount === 1 ? '' : 'ren'}`
-                      : ''}
+                  <span className={styles.reviewLabel}>
+                    {t('planner_review_travelers', 'Travelers:')}
                   </span>
+                  <span className={styles.reviewValue}>{formatAdultsChildren()}</span>
                 </div>
                 <div className={styles.reviewItem}>
-                  <span className={styles.reviewLabel}>Preferred Date:</span>
+                  <span className={styles.reviewLabel}>
+                    {t('planner_review_date', 'Preferred Travel Date:')}
+                  </span>
                   <span className={styles.reviewValue}>
-                    {data.travelDates || 'Flexible dates'}
+                    {data.travelDates || t('planner_review_flexible_dates', 'Flexible dates')}
                   </span>
                 </div>
               </>
             ) : (
               <>
                 <div className={styles.reviewItem}>
-                  <span className={styles.reviewLabel}>Selected Destinations:</span>
-                  <span className={styles.reviewValue}>{data.destinations.join(', ')}</span>
+                  <span className={styles.reviewLabel}>
+                    {t('planner_review_destinations', 'Destinations:')}
+                  </span>
+                  <span className={styles.reviewValue}>{selectedDestinationLabels}</span>
                 </div>
                 <div className={styles.reviewItem}>
-                  <span className={styles.reviewLabel}>Expedition Duration:</span>
-                  <span className={styles.reviewValue}>{data.duration}</span>
+                  <span className={styles.reviewLabel}>
+                    {t('planner_review_duration', 'Duration & Timing:')}
+                  </span>
+                  <span className={styles.reviewValue}>
+                    {durationCards.find((c) => c.value === data.duration)?.title || data.duration}
+                  </span>
                 </div>
                 <div className={styles.reviewItem}>
-                  <span className={styles.reviewLabel}>Travel Party:</span>
+                  <span className={styles.reviewLabel}>
+                    {t('planner_review_party', 'Travel Party:')}
+                  </span>
                   <span className={styles.reviewValue}>{data.partySize}</span>
                 </div>
                 <div className={styles.reviewItem}>
-                  <span className={styles.reviewLabel}>Travel Style &amp; Tier:</span>
-                  <span className={styles.reviewValue}>{data.travelStyle}</span>
+                  <span className={styles.reviewLabel}>
+                    {t('planner_review_hospitality', 'Hospitality Standard:')}
+                  </span>
+                  <span className={styles.reviewValue}>
+                    {styleOptions.find((s) => s.value === data.travelStyle)?.title || data.travelStyle}
+                  </span>
                 </div>
               </>
             )}
@@ -627,7 +785,7 @@ export const TripPlanner: React.FC = () => {
 
           <div className={styles.successActions}>
             <Link to="/filter" className={styles.backBtn}>
-              Explore More Journeys
+              {t('planner_success_explore_more', 'Explore More Journeys')}
             </Link>
             <button
               type="button"
@@ -638,7 +796,7 @@ export const TripPlanner: React.FC = () => {
               className={styles.nextBtn}
               style={{ marginLeft: 0 }}
             >
-              Plan Another Journey
+              {t('planner_success_plan_another', 'Plan Another Journey')}
             </button>
           </div>
         </div>
@@ -654,15 +812,20 @@ export const TripPlanner: React.FC = () => {
       {/* Mode Header */}
       <div className={styles.modeHeader}>
         <span className={styles.modePill}>
-          <span>{isSpecificMode ? '✦ Specific Trip Request' : '✦ Bespoke Custom Planner'}</span>
+          <span>
+            ✦{' '}
+            {isSpecificMode
+              ? t('planner_mode_specific_pill', 'Specific Trip Request')
+              : t('planner_mode_custom_pill', 'Bespoke Custom Planner')}
+          </span>
         </span>
         {isSpecificMode ? (
           <button type="button" onClick={switchToCustomMode} className={styles.modeSwitchBtn}>
-            Switch to Custom Trip Planner
+            {t('planner_switch_to_custom', 'Switch to Custom Trip Planner')}
           </button>
         ) : (
           <Link to="/filter" className={styles.modeSwitchBtn}>
-            Or Browse Ready-Made Journeys →
+            {t('planner_browse_ready', 'Or Browse Ready-Made Journeys →')}
           </Link>
         )}
       </div>
@@ -675,7 +838,7 @@ export const TripPlanner: React.FC = () => {
             const isActive = stepNum === currentStep;
             const isDone = stepNum < currentStep;
             return (
-              <div key={label} className={styles.stepperItem}>
+              <div key={`${index}-${label}`} className={styles.stepperItem}>
                 <span
                   className={`${styles.stepperCircle} ${
                     isActive
@@ -703,33 +866,36 @@ export const TripPlanner: React.FC = () => {
         </div>
         <div className={styles.stepHeaderMeta}>
           <span>
-            Step {currentStep} of {totalSteps} — {stepLabels[currentStep - 1]}
+            {t('planner_step_label', 'Step')} {currentStep} {t('planner_step_of', 'of')}{' '}
+            {totalSteps} — {stepLabels[currentStep - 1]}
           </span>
-          <span>{progressPercent}% Complete</span>
+          <span>
+            {progressPercent}% {t('planner_step_complete', 'Complete')}
+          </span>
         </div>
       </div>
 
       {errorMsg && <div className={styles.errorMessage}>{errorMsg}</div>}
 
       <form onSubmit={handleSubmit} noValidate>
-        {/* ==================================================================
-            MODE 1: SPECIFIC TRIP REQUEST (4 Focused Steps)
-            ================================================================== */}
         {isSpecificMode ? (
           <>
             {/* Mode 1 — Step 1: Confirm Selected Journey */}
             {currentStep === 1 && (
               <div className={styles.stepBody}>
-                <h3 className={styles.stepTitle}>Confirm Your Selected Journey</h3>
+                <h3 className={styles.stepTitle}>
+                  {t('planner_m1_s1_title', 'Confirm Your Selected Journey')}
+                </h3>
                 <p className={styles.stepSub}>
-                  Review your chosen itinerary below. In the next steps you will select your travel
-                  dates, party size, and contact details so our concierge can finalize your private
-                  reservation.
+                  {t(
+                    'planner_m1_s1_sub',
+                    'Review your chosen itinerary below. In the next steps you will select your travel dates, party size, and contact details so our concierge can finalize your private reservation.'
+                  )}
                 </p>
 
                 {loadingTrip ? (
                   <div className={styles.reviewBox} style={{ textAlign: 'center', color: '#7c776d' }}>
-                    Loading your selected journey details...
+                    {t('planner_loading_trip', 'Loading your selected journey details...')}
                   </div>
                 ) : selectedTrip ? (
                   <div className={styles.selectedJourneyCard}>
@@ -773,23 +939,25 @@ export const TripPlanner: React.FC = () => {
                               ${selectedTrip.price}
                             </span>
                             <span className={styles.selectedPriceUnit}>
-                              {selectedTrip.priceUnit || '/ person'}
+                              {selectedTrip.priceUnit || t('per_person_slash', '/ person')}
                             </span>
                           </div>
                         ) : (
-                          <span className={styles.selectedPriceUnit}>Custom Quotation</span>
+                          <span className={styles.selectedPriceUnit}>
+                            {t('planner_custom_quotation', 'Custom Quotation')}
+                          </span>
                         )}
 
                         <div className={styles.selectedJourneyActions}>
                           <Link to="/filter" className={styles.subtleActionLink}>
-                            Change Trip
+                            {t('planner_change_trip', 'Change Trip')}
                           </Link>
                           <button
                             type="button"
                             onClick={switchToCustomMode}
                             className={styles.subtleActionLink}
                           >
-                            Custom Planner
+                            {t('planner_custom_planner_btn', 'Custom Planner')}
                           </button>
                         </div>
                       </div>
@@ -802,15 +970,21 @@ export const TripPlanner: React.FC = () => {
             {/* Mode 1 — Step 2: Trip Preferences */}
             {currentStep === 2 && (
               <div className={styles.stepBody}>
-                <h3 className={styles.stepTitle}>Select Your Travel Dates &amp; Preferences</h3>
+                <h3 className={styles.stepTitle}>
+                  {t('planner_m1_s2_title', 'Select Your Travel Dates & Preferences')}
+                </h3>
                 <p className={styles.stepSub}>
-                  Tell us when you plan to travel and how many guests will be joining this private
-                  journey.
+                  {t(
+                    'planner_m1_s2_sub',
+                    'Tell us when you plan to travel and how many guests will be joining this private journey.'
+                  )}
                 </p>
 
                 <div className={styles.fieldsGrid}>
                   <div className={styles.formGroup}>
-                    <label htmlFor="m1-date">Preferred Start Date</label>
+                    <label htmlFor="m1-date">
+                      {t('planner_preferred_start_date', 'Preferred Start Date')}
+                    </label>
                     <input
                       id="m1-date"
                       type="date"
@@ -823,7 +997,9 @@ export const TripPlanner: React.FC = () => {
                   </div>
 
                   <div className={styles.formGroup}>
-                    <label htmlFor="m1-flex">Date Flexibility</label>
+                    <label htmlFor="m1-flex">
+                      {t('planner_date_flexibility', 'Date Flexibility')}
+                    </label>
                     <select
                       id="m1-flex"
                       value={data.flexibleDates ? 'yes' : 'no'}
@@ -832,13 +1008,13 @@ export const TripPlanner: React.FC = () => {
                       }
                       className={styles.select}
                     >
-                      <option value="yes">Dates are flexible (± 1–2 weeks)</option>
-                      <option value="no">Exact dates fixed</option>
+                      <option value="yes">{t('planner_flex_yes', 'Dates are flexible (± 1–2 weeks)')}</option>
+                      <option value="no">{t('planner_flex_no', 'Exact dates fixed')}</option>
                     </select>
                   </div>
 
                   <div className={styles.formGroup}>
-                    <label htmlFor="m1-adults">Adults (12+ Years)</label>
+                    <label htmlFor="m1-adults">{t('planner_adults_label', 'Adults (12+ Years)')}</label>
                     <select
                       id="m1-adults"
                       value={data.adultsCount}
@@ -849,14 +1025,19 @@ export const TripPlanner: React.FC = () => {
                     >
                       {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12].map((num) => (
                         <option key={num} value={num}>
-                          {num} Adult{num === 1 ? '' : 's'}
+                          {num}{' '}
+                          {num === 1
+                            ? t('planner_adult_single', 'Adult')
+                            : t('planner_adult_plural', 'Adults')}
                         </option>
                       ))}
                     </select>
                   </div>
 
                   <div className={styles.formGroup}>
-                    <label htmlFor="m1-children">Children (Under 12)</label>
+                    <label htmlFor="m1-children">
+                      {t('planner_children_label', 'Children (Under 12)')}
+                    </label>
                     <select
                       id="m1-children"
                       value={data.childrenCount}
@@ -868,8 +1049,12 @@ export const TripPlanner: React.FC = () => {
                       {[0, 1, 2, 3, 4, 5, 6].map((num) => (
                         <option key={num} value={num}>
                           {num === 0
-                            ? 'No Children'
-                            : `${num} Child${num === 1 ? '' : 'ren'}`}
+                            ? t('planner_no_children', 'No Children')
+                            : `${num} ${
+                                num === 1
+                                  ? t('planner_child_single', 'Child')
+                                  : t('planner_child_plural', 'Children')
+                              }`}
                         </option>
                       ))}
                     </select>
@@ -881,15 +1066,19 @@ export const TripPlanner: React.FC = () => {
             {/* Mode 1 — Step 3: Traveler Details */}
             {currentStep === 3 && (
               <div className={styles.stepBody}>
-                <h3 className={styles.stepTitle}>Your Contact &amp; Traveler Details</h3>
+                <h3 className={styles.stepTitle}>
+                  {t('planner_m1_s3_title', 'Your Contact & Traveler Details')}
+                </h3>
                 <p className={styles.stepSub}>
-                  Our Cairo-based concierge will send your personalized itinerary confirmation and
-                  pricing directly to you.
+                  {t(
+                    'planner_m1_s3_sub',
+                    'Our Cairo-based concierge will send your personalized itinerary confirmation and pricing directly to you.'
+                  )}
                 </p>
 
                 <div className={styles.fieldsGrid}>
                   <div className={styles.formGroup}>
-                    <label htmlFor="m1-name">Full Name *</label>
+                    <label htmlFor="m1-name">{t('planner_full_name', 'Full Name *')}</label>
                     <input
                       id="m1-name"
                       type="text"
@@ -898,7 +1087,7 @@ export const TripPlanner: React.FC = () => {
                         setData((prev) => ({ ...prev, fullName: e.target.value }));
                         setFieldErrors((prev) => ({ ...prev, fullName: '' }));
                       }}
-                      placeholder="e.g. Sarah Mitchell"
+                      placeholder="Sarah Mitchell"
                       className={styles.input}
                       required
                     />
@@ -908,7 +1097,7 @@ export const TripPlanner: React.FC = () => {
                   </div>
 
                   <div className={styles.formGroup}>
-                    <label htmlFor="m1-email">Email Address *</label>
+                    <label htmlFor="m1-email">{t('planner_email', 'Email Address *')}</label>
                     <input
                       id="m1-email"
                       type="email"
@@ -917,7 +1106,7 @@ export const TripPlanner: React.FC = () => {
                         setData((prev) => ({ ...prev, email: e.target.value }));
                         setFieldErrors((prev) => ({ ...prev, email: '' }));
                       }}
-                      placeholder="e.g. sarah@example.com"
+                      placeholder="sarah@example.com"
                       className={styles.input}
                       required
                     />
@@ -927,7 +1116,9 @@ export const TripPlanner: React.FC = () => {
                   </div>
 
                   <div className={styles.formGroup}>
-                    <label htmlFor="m1-phone">Phone / WhatsApp (with Country Code) *</label>
+                    <label htmlFor="m1-phone">
+                      {t('planner_phone', 'Phone / WhatsApp (with Country Code) *')}
+                    </label>
                     <input
                       id="m1-phone"
                       type="tel"
@@ -936,7 +1127,7 @@ export const TripPlanner: React.FC = () => {
                         setData((prev) => ({ ...prev, phone: e.target.value }));
                         setFieldErrors((prev) => ({ ...prev, phone: '' }));
                       }}
-                      placeholder="+1 415 555 0198"
+                      placeholder="+49 170 1234567"
                       className={styles.input}
                       required
                     />
@@ -946,20 +1137,24 @@ export const TripPlanner: React.FC = () => {
                   </div>
 
                   <div className={styles.formGroup}>
-                    <label htmlFor="m1-country">Nationality / Country</label>
+                    <label htmlFor="m1-country">
+                      {t('planner_nationality', 'Nationality / Country')}
+                    </label>
                     <input
                       id="m1-country"
                       type="text"
                       value={data.country}
                       onChange={(e) => setData((prev) => ({ ...prev, country: e.target.value }))}
-                      placeholder="United States / United Kingdom"
+                      placeholder={t('planner_nationality', 'Nationality / Country')}
                       className={styles.input}
                     />
                   </div>
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label htmlFor="m1-notes">Special Requests or Notes</label>
+                  <label htmlFor="m1-notes">
+                    {t('planner_special_requests', 'Special Requests or Notes')}
+                  </label>
                   <textarea
                     id="m1-notes"
                     rows={3}
@@ -967,7 +1162,10 @@ export const TripPlanner: React.FC = () => {
                     onChange={(e) =>
                       setData((prev) => ({ ...prev, specialRequests: e.target.value }))
                     }
-                    placeholder="Hotel pickup address, dietary preferences, celebration notes, or language preference for your Egyptologist..."
+                    placeholder={t(
+                      'planner_special_requests_placeholder',
+                      'Hotel pickup address, dietary preferences, celebration notes, or language preference for your Egyptologist...'
+                    )}
                     className={styles.textarea}
                   />
                 </div>
@@ -977,10 +1175,14 @@ export const TripPlanner: React.FC = () => {
             {/* Mode 1 — Step 4: Review & Send Request */}
             {currentStep === 4 && (
               <div className={styles.stepBody}>
-                <h3 className={styles.stepTitle}>Review &amp; Confirm Your Trip Request</h3>
+                <h3 className={styles.stepTitle}>
+                  {t('planner_m1_s4_title', 'Review & Confirm Your Trip Request')}
+                </h3>
                 <p className={styles.stepSub}>
-                  Verify your selected journey and contact information below before dispatching your
-                  inquiry.
+                  {t(
+                    'planner_m1_s4_sub',
+                    'Verify your selected journey and contact information below before dispatching your inquiry.'
+                  )}
                 </p>
 
                 {selectedTrip && (
@@ -1030,41 +1232,52 @@ export const TripPlanner: React.FC = () => {
 
                 <div className={styles.reviewBox}>
                   <div className={styles.reviewItem}>
-                    <span className={styles.reviewLabel}>Traveler Name:</span>
+                    <span className={styles.reviewLabel}>
+                      {t('planner_review_traveler_name', 'Traveler Name:')}
+                    </span>
                     <span className={styles.reviewValue}>{data.fullName}</span>
                   </div>
                   <div className={styles.reviewItem}>
-                    <span className={styles.reviewLabel}>Email &amp; Phone:</span>
+                    <span className={styles.reviewLabel}>
+                      {t('planner_review_email_phone', 'Email & Phone:')}
+                    </span>
                     <span className={styles.reviewValue}>
                       {data.email} • {data.phone}
                     </span>
                   </div>
                   {data.country && (
                     <div className={styles.reviewItem}>
-                      <span className={styles.reviewLabel}>Nationality / Country:</span>
+                      <span className={styles.reviewLabel}>
+                        {t('planner_review_country', 'Nationality / Country:')}
+                      </span>
                       <span className={styles.reviewValue}>{data.country}</span>
                     </div>
                   )}
                   <div className={styles.reviewItem}>
-                    <span className={styles.reviewLabel}>Preferred Travel Date:</span>
+                    <span className={styles.reviewLabel}>
+                      {t('planner_review_date', 'Preferred Travel Date:')}
+                    </span>
                     <span className={styles.reviewValue}>
                       {data.travelDates
-                        ? `${data.travelDates} (${data.flexibleDates ? 'Flexible' : 'Fixed'})`
-                        : 'Flexible dates'}
+                        ? `${data.travelDates} (${
+                            data.flexibleDates
+                              ? t('planner_review_flexible', 'Flexible')
+                              : t('planner_review_fixed', 'Fixed')
+                          })`
+                        : t('planner_review_flexible_dates', 'Flexible dates')}
                     </span>
                   </div>
                   <div className={styles.reviewItem}>
-                    <span className={styles.reviewLabel}>Travel Party:</span>
-                    <span className={styles.reviewValue}>
-                      {data.adultsCount} Adult{data.adultsCount === 1 ? '' : 's'}
-                      {data.childrenCount > 0
-                        ? `, ${data.childrenCount} Child${data.childrenCount === 1 ? '' : 'ren'}`
-                        : ''}
+                    <span className={styles.reviewLabel}>
+                      {t('planner_review_party', 'Travel Party:')}
                     </span>
+                    <span className={styles.reviewValue}>{formatAdultsChildren()}</span>
                   </div>
                   {data.specialRequests.trim() && (
                     <div className={styles.reviewItem}>
-                      <span className={styles.reviewLabel}>Special Requests:</span>
+                      <span className={styles.reviewLabel}>
+                        {t('planner_review_requests', 'Special Requests:')}
+                      </span>
                       <span className={styles.reviewValue}>{data.specialRequests.trim()}</span>
                     </div>
                   )}
@@ -1073,20 +1286,23 @@ export const TripPlanner: React.FC = () => {
             )}
           </>
         ) : (
-          /* ==================================================================
-             MODE 2: GENERAL CUSTOM TRIP PLANNER (Existing 7-Step Flow Preserved)
-             ================================================================== */
+          /* MODE 2: GENERAL CUSTOM TRIP PLANNER */
           <>
             {currentStep === 1 && (
               <div className={styles.stepBody}>
-                <h3 className={styles.stepTitle}>Where would you like to travel?</h3>
+                <h3 className={styles.stepTitle}>
+                  {t('planner_m2_s1_title', 'Where would you like to travel?')}
+                </h3>
                 <p className={styles.stepSub}>
-                  Select all regions you wish to experience. You may combine multiple cultural and
-                  coastal stops.
+                  {t(
+                    'planner_m2_s1_sub',
+                    'Select all regions you wish to experience. You may combine multiple cultural and coastal stops.'
+                  )}
                 </p>
                 <div className={styles.destChips}>
                   {destinations.map((d) => {
                     const active = data.destinations.includes(d.slug);
+                    const destName = getLocalizedValue(d, 'name', language);
                     return (
                       <button
                         key={d.slug}
@@ -1094,7 +1310,7 @@ export const TripPlanner: React.FC = () => {
                         onClick={() => toggleDestination(d.slug)}
                         className={`${styles.destChip} ${active ? styles.destChipActive : ''}`}
                       >
-                        <span>{d.name}</span>
+                        <span>{destName}</span>
                         <span>{active ? '✓' : '+'}</span>
                       </button>
                     );
@@ -1105,31 +1321,22 @@ export const TripPlanner: React.FC = () => {
 
             {currentStep === 2 && (
               <div className={styles.stepBody}>
-                <h3 className={styles.stepTitle}>When &amp; how long do you plan to journey?</h3>
+                <h3 className={styles.stepTitle}>
+                  {t('planner_m2_s2_title', 'When & how long do you plan to journey?')}
+                </h3>
                 <p className={styles.stepSub}>
-                  Choose your ideal journey duration and tentative travel window.
+                  {t(
+                    'planner_m2_s2_sub',
+                    'Choose your ideal journey duration and tentative travel window.'
+                  )}
                 </p>
                 <div className={styles.optionsGrid}>
-                  {[
-                    { title: '4 - 7 Days', desc: 'Highlights: Cairo, Pyramids & Luxor' },
-                    {
-                      title: '8 - 10 Days',
-                      desc: 'The Classic: Cairo, Pyramids & 4-Night Luxury Cruise',
-                    },
-                    {
-                      title: '11 - 14 Days',
-                      desc: 'The Grand Tour: Cairo, Nile Cruise & Red Sea Resort',
-                    },
-                    {
-                      title: '15+ Days',
-                      desc: 'Comprehensive Odyssey: Nile, Oases & Desert Safaris',
-                    },
-                  ].map((opt) => (
+                  {durationCards.map((opt) => (
                     <div
-                      key={opt.title}
-                      onClick={() => setData((prev) => ({ ...prev, duration: opt.title }))}
+                      key={opt.value}
+                      onClick={() => setData((prev) => ({ ...prev, duration: opt.value }))}
                       className={`${styles.optionCard} ${
-                        data.duration === opt.title ? styles.optionCardActive : ''
+                        data.duration === opt.value ? styles.optionCardActive : ''
                       }`}
                     >
                       <div className={styles.optionIcon}>⏳</div>
@@ -1141,7 +1348,7 @@ export const TripPlanner: React.FC = () => {
 
                 <div className={styles.fieldsGrid}>
                   <div className={styles.formGroup}>
-                    <label>Preferred Travel Dates / Month</label>
+                    <label>{t('planner_preferred_dates_month', 'Preferred Travel Dates / Month')}</label>
                     <input
                       type="date"
                       value={data.travelDates}
@@ -1152,7 +1359,7 @@ export const TripPlanner: React.FC = () => {
                     />
                   </div>
                   <div className={styles.formGroup}>
-                    <label>Date Flexibility</label>
+                    <label>{t('planner_date_flexibility', 'Date Flexibility')}</label>
                     <select
                       value={data.flexibleDates ? 'yes' : 'no'}
                       onChange={(e) =>
@@ -1160,8 +1367,8 @@ export const TripPlanner: React.FC = () => {
                       }
                       className={styles.select}
                     >
-                      <option value="yes">Dates are flexible (± 1-2 weeks)</option>
-                      <option value="no">Exact dates fixed</option>
+                      <option value="yes">{t('planner_flex_yes', 'Dates are flexible (± 1–2 weeks)')}</option>
+                      <option value="no">{t('planner_flex_no', 'Exact dates fixed')}</option>
                     </select>
                   </div>
                 </div>
@@ -1170,62 +1377,45 @@ export const TripPlanner: React.FC = () => {
 
             {currentStep === 3 && (
               <div className={styles.stepBody}>
-                <h3 className={styles.stepTitle}>Who is traveling in your party?</h3>
+                <h3 className={styles.stepTitle}>
+                  {t('planner_m2_s3_title', 'Who is traveling in your party?')}
+                </h3>
                 <p className={styles.stepSub}>
-                  All our journeys are 100% private. We customize pacing to suit your specific
-                  party.
+                  {t(
+                    'planner_m2_s3_sub',
+                    'All our journeys are 100% private. We customize pacing to suit your specific party.'
+                  )}
                 </p>
                 <div className={styles.optionsGrid}>
-                  {[
-                    {
-                      icon: '🥂',
-                      type: 'Couples / Romance',
-                      desc: 'Private suites, candlelit dinners, tranquil Dahabiya',
-                    },
-                    {
-                      icon: '👨‍👩‍👧‍👦',
-                      type: 'Family with Children',
-                      desc: 'Kid-friendly Egyptologist treasure hunts & resorts',
-                    },
-                    {
-                      icon: '🧭',
-                      type: 'Solo Discerning Traveler',
-                      desc: 'Dedicated personal guide, driver & full flexibility',
-                    },
-                    {
-                      icon: '🏛️',
-                      type: 'Private Friends / Group',
-                      desc: 'Full vessel charter or private villa experiences',
-                    },
-                  ].map((item) => (
+                  {travelerTypeCards.map((item) => (
                     <div
-                      key={item.type}
-                      onClick={() => setData((prev) => ({ ...prev, travelerType: item.type }))}
+                      key={item.value}
+                      onClick={() => setData((prev) => ({ ...prev, travelerType: item.value }))}
                       className={`${styles.optionCard} ${
-                        data.travelerType === item.type ? styles.optionCardActive : ''
+                        data.travelerType === item.value ? styles.optionCardActive : ''
                       }`}
                     >
                       <div className={styles.optionIcon}>{item.icon}</div>
-                      <h4 className={styles.optionTitle}>{item.type}</h4>
+                      <h4 className={styles.optionTitle}>{item.title}</h4>
                       <p className={styles.optionDesc}>{item.desc}</p>
                     </div>
                   ))}
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label>Number of Guests</label>
+                  <label>{t('planner_num_guests', 'Number of Guests')}</label>
                   <select
                     value={data.partySize}
                     onChange={(e) => setData((prev) => ({ ...prev, partySize: e.target.value }))}
                     className={styles.select}
                   >
-                    <option value="1 Traveler (Solo)">1 Traveler (Solo)</option>
-                    <option value="2 Travelers (Couples)">2 Travelers (Couples)</option>
-                    <option value="3 Travelers">3 Travelers</option>
-                    <option value="4 Travelers (Family)">4 Travelers (Family)</option>
-                    <option value="5-8 Travelers (Small Group)">5-8 Travelers (Small Group)</option>
+                    <option value="1 Traveler (Solo)">{t('planner_guests_1', '1 Traveler (Solo)')}</option>
+                    <option value="2 Travelers (Couples)">{t('planner_guests_2', '2 Travelers (Couples)')}</option>
+                    <option value="3 Travelers">{t('planner_guests_3', '3 Travelers')}</option>
+                    <option value="4 Travelers (Family)">{t('planner_guests_4', '4 Travelers (Family)')}</option>
+                    <option value="5-8 Travelers (Small Group)">{t('planner_guests_5_8', '5-8 Travelers (Small Group)')}</option>
                     <option value="9+ Travelers (Private Charter)">
-                      9+ Travelers (Private Charter)
+                      {t('planner_guests_9_plus', '9+ Travelers (Private Charter)')}
                     </option>
                   </select>
                 </div>
@@ -1234,31 +1424,26 @@ export const TripPlanner: React.FC = () => {
 
             {currentStep === 4 && (
               <div className={styles.stepBody}>
-                <h3 className={styles.stepTitle}>What passions define your voyage?</h3>
+                <h3 className={styles.stepTitle}>
+                  {t('planner_m2_s4_title', 'What passions define your voyage?')}
+                </h3>
                 <p className={styles.stepSub}>
-                  Select all activities you would like integrated into your bespoke itinerary.
+                  {t(
+                    'planner_m2_s4_sub',
+                    'Select all activities you would like integrated into your bespoke itinerary.'
+                  )}
                 </p>
                 <div className={styles.destChips}>
-                  {[
-                    'Antiquities & Royal Tombs',
-                    'Nile Sailing / Dahabiya',
-                    'Grand Egyptian Museum VIP',
-                    'Hot Air Balloon Sunrise',
-                    'Desert Safaris & Stargazing',
-                    'Red Sea Diving & Coral Reefs',
-                    'Authentic Nubian Encounters',
-                    'Historic Culinary & Food Tours',
-                    'Relaxation & Five-Star Spas',
-                  ].map((interest) => {
-                    const active = data.interests.includes(interest);
+                  {interestOptions.map((interest) => {
+                    const active = data.interests.includes(interest.value);
                     return (
                       <button
-                        key={interest}
+                        key={interest.value}
                         type="button"
-                        onClick={() => toggleInterest(interest)}
+                        onClick={() => toggleInterest(interest.value)}
                         className={`${styles.destChip} ${active ? styles.destChipActive : ''}`}
                       >
-                        <span>{interest}</span>
+                        <span>{interest.label}</span>
                         <span>{active ? '✓' : '+'}</span>
                       </button>
                     );
@@ -1269,30 +1454,22 @@ export const TripPlanner: React.FC = () => {
 
             {currentStep === 5 && (
               <div className={styles.stepBody}>
-                <h3 className={styles.stepTitle}>Preferred Hospitality &amp; Style</h3>
+                <h3 className={styles.stepTitle}>
+                  {t('planner_m2_s5_title', 'Preferred Hospitality & Style')}
+                </h3>
                 <p className={styles.stepSub}>
-                  Select your desired accommodation standard and preliminary budget guidance.
+                  {t(
+                    'planner_m2_s5_sub',
+                    'Select your desired accommodation standard and preliminary budget guidance.'
+                  )}
                 </p>
                 <div className={styles.optionsGrid}>
-                  {[
-                    {
-                      title: 'Ultra Luxury 5★ Suites',
-                      desc: 'Four Seasons, St. Regis, Sofitel Old Cataract Palace, Private Dahabiya',
-                    },
-                    {
-                      title: 'Boutique Heritage & River Yacht',
-                      desc: 'Intimate historical hotels, exclusive 6-suite Dahabiya sailings',
-                    },
-                    {
-                      title: 'Classic 5★ Comfort',
-                      desc: 'Deluxe international 5-star hotels & modern luxury river cruisers',
-                    },
-                  ].map((style) => (
+                  {styleOptions.map((style) => (
                     <div
-                      key={style.title}
-                      onClick={() => setData((prev) => ({ ...prev, travelStyle: style.title }))}
+                      key={style.value}
+                      onClick={() => setData((prev) => ({ ...prev, travelStyle: style.value }))}
                       className={`${styles.optionCard} ${
-                        data.travelStyle === style.title ? styles.optionCardActive : ''
+                        data.travelStyle === style.value ? styles.optionCardActive : ''
                       }`}
                     >
                       <div className={styles.optionIcon}>👑</div>
@@ -1303,7 +1480,12 @@ export const TripPlanner: React.FC = () => {
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label>Estimated Target Budget (Per Person, Excluding International Airfare)</label>
+                  <label>
+                    {t(
+                      'planner_budget_label',
+                      'Estimated Target Budget (Per Person, Excluding International Airfare)'
+                    )}
+                  </label>
                   <select
                     value={data.budgetPerPerson}
                     onChange={(e) =>
@@ -1312,16 +1494,16 @@ export const TripPlanner: React.FC = () => {
                     className={styles.select}
                   >
                     <option value="$2,000 - $3,500 / person">
-                      $2,000 – $3,500 / person (Classic Luxury)
+                      {t('planner_budget_1', '$2,000 – $3,500 / person (Classic Luxury)')}
                     </option>
                     <option value="$3,500 - $6,000 / person">
-                      $3,500 – $6,000 / person (Signature Egypt)
+                      {t('planner_budget_2', '$3,500 – $6,000 / person (Signature Egypt)')}
                     </option>
                     <option value="$6,000 - $10,000+ / person">
-                      $6,000 – $10,000+ / person (Ultra Luxury &amp; Dahabiya)
+                      {t('planner_budget_3', '$6,000 – $10,000+ / person (Ultra Luxury & Dahabiya)')}
                     </option>
                     <option value="Flexible / Undecided">
-                      Flexible / Open to Curator Recommendations
+                      {t('planner_budget_4', 'Flexible / Open to Curator Recommendations')}
                     </option>
                   </select>
                 </div>
@@ -1330,18 +1512,23 @@ export const TripPlanner: React.FC = () => {
 
             {currentStep === 6 && (
               <div className={styles.stepBody}>
-                <h3 className={styles.stepTitle}>Where shall we dispatch your itinerary?</h3>
+                <h3 className={styles.stepTitle}>
+                  {t('planner_m2_s6_title', 'Where shall we dispatch your itinerary?')}
+                </h3>
                 <p className={styles.stepSub}>
-                  Your information is guarded under our strict client confidentiality charter.
+                  {t(
+                    'planner_m2_s6_sub',
+                    'Your information is guarded under our strict client confidentiality charter.'
+                  )}
                 </p>
                 <div className={styles.fieldsGrid}>
                   <div className={styles.formGroup}>
-                    <label>Full Name *</label>
+                    <label>{t('planner_full_name', 'Full Name *')}</label>
                     <input
                       type="text"
                       value={data.fullName}
                       onChange={(e) => setData((prev) => ({ ...prev, fullName: e.target.value }))}
-                      placeholder="e.g. Lord Charles Sterling"
+                      placeholder="Charles Sterling"
                       className={styles.input}
                       required
                     />
@@ -1351,12 +1538,12 @@ export const TripPlanner: React.FC = () => {
                   </div>
 
                   <div className={styles.formGroup}>
-                    <label>Email Address *</label>
+                    <label>{t('planner_email', 'Email Address *')}</label>
                     <input
                       type="email"
                       value={data.email}
                       onChange={(e) => setData((prev) => ({ ...prev, email: e.target.value }))}
-                      placeholder="e.g. sterling@luxuryvoyage.com"
+                      placeholder="sterling@example.com"
                       className={styles.input}
                       required
                     />
@@ -1366,12 +1553,12 @@ export const TripPlanner: React.FC = () => {
                   </div>
 
                   <div className={styles.formGroup}>
-                    <label>Phone / WhatsApp (with Country Code) *</label>
+                    <label>{t('planner_phone', 'Phone / WhatsApp (with Country Code) *')}</label>
                     <input
                       type="tel"
                       value={data.phone}
                       onChange={(e) => setData((prev) => ({ ...prev, phone: e.target.value }))}
-                      placeholder="+44 7911 123456"
+                      placeholder="+49 170 1234567"
                       className={styles.input}
                       required
                     />
@@ -1381,26 +1568,31 @@ export const TripPlanner: React.FC = () => {
                   </div>
 
                   <div className={styles.formGroup}>
-                    <label>Country of Residence</label>
+                    <label>{t('planner_country_residence', 'Country of Residence')}</label>
                     <input
                       type="text"
                       value={data.country}
                       onChange={(e) => setData((prev) => ({ ...prev, country: e.target.value }))}
-                      placeholder="United Kingdom / United States"
+                      placeholder={t('planner_country_residence', 'Country of Residence')}
                       className={styles.input}
                     />
                   </div>
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label>Special Curiosities, Milestones or Accessibility Notes</label>
+                  <label>
+                    {t('planner_m2_notes_label', 'Special Curiosities, Milestones or Accessibility Notes')}
+                  </label>
                   <textarea
                     rows={3}
                     value={data.specialRequests}
                     onChange={(e) =>
                       setData((prev) => ({ ...prev, specialRequests: e.target.value }))
                     }
-                    placeholder="Anniversary celebrations, interest in private tomb openings, dietary needs, or specific Egyptology topics..."
+                    placeholder={t(
+                      'planner_m2_notes_placeholder',
+                      'Anniversary celebrations, interest in private tomb openings, dietary needs, or specific Egyptology topics...'
+                    )}
                     className={styles.textarea}
                   />
                 </div>
@@ -1409,49 +1601,80 @@ export const TripPlanner: React.FC = () => {
 
             {currentStep === 7 && (
               <div className={styles.stepBody}>
-                <h3 className={styles.stepTitle}>Review Your Bespoke Blueprint</h3>
+                <h3 className={styles.stepTitle}>
+                  {t('planner_m2_s7_title', 'Review Your Bespoke Blueprint')}
+                </h3>
                 <p className={styles.stepSub}>
-                  Confirm your tailored specifications before our Curatorial Directorate drafts your
-                  proposal.
+                  {t(
+                    'planner_m2_s7_sub',
+                    'Confirm your tailored specifications before our Curatorial Directorate drafts your proposal.'
+                  )}
                 </p>
 
                 <div className={styles.reviewBox}>
                   <div className={styles.reviewItem}>
-                    <span className={styles.reviewLabel}>Guest Name:</span>
+                    <span className={styles.reviewLabel}>
+                      {t('planner_review_guest_name', 'Guest Name:')}
+                    </span>
                     <span className={styles.reviewValue}>{data.fullName}</span>
                   </div>
                   <div className={styles.reviewItem}>
-                    <span className={styles.reviewLabel}>Email &amp; Phone:</span>
+                    <span className={styles.reviewLabel}>
+                      {t('planner_review_email_phone', 'Email & Phone:')}
+                    </span>
                     <span className={styles.reviewValue}>
                       {data.email} • {data.phone}
                     </span>
                   </div>
                   <div className={styles.reviewItem}>
-                    <span className={styles.reviewLabel}>Destinations:</span>
-                    <span className={styles.reviewValue}>{data.destinations.join(', ')}</span>
+                    <span className={styles.reviewLabel}>
+                      {t('planner_review_destinations', 'Destinations:')}
+                    </span>
+                    <span className={styles.reviewValue}>{selectedDestinationLabels}</span>
                   </div>
                   <div className={styles.reviewItem}>
-                    <span className={styles.reviewLabel}>Duration &amp; Timing:</span>
+                    <span className={styles.reviewLabel}>
+                      {t('planner_review_duration', 'Duration & Timing:')}
+                    </span>
                     <span className={styles.reviewValue}>
-                      {data.duration} {data.travelDates ? `(Target: ${data.travelDates})` : ''}
+                      {durationCards.find((c) => c.value === data.duration)?.title || data.duration}{' '}
+                      {data.travelDates ? `(${data.travelDates})` : ''}
                     </span>
                   </div>
                   <div className={styles.reviewItem}>
-                    <span className={styles.reviewLabel}>Party:</span>
+                    <span className={styles.reviewLabel}>
+                      {t('planner_review_party', 'Travel Party:')}
+                    </span>
                     <span className={styles.reviewValue}>
-                      {data.partySize} ({data.travelerType})
+                      {data.partySize} (
+                      {travelerTypeCards.find((c) => c.value === data.travelerType)?.title ||
+                        data.travelerType}
+                      )
                     </span>
                   </div>
                   <div className={styles.reviewItem}>
-                    <span className={styles.reviewLabel}>Interests:</span>
-                    <span className={styles.reviewValue}>{data.interests.join(', ')}</span>
+                    <span className={styles.reviewLabel}>
+                      {t('planner_review_interests', 'Interests:')}
+                    </span>
+                    <span className={styles.reviewValue}>
+                      {data.interests
+                        .map((v) => interestOptions.find((o) => o.value === v)?.label || v)
+                        .join(', ')}
+                    </span>
                   </div>
                   <div className={styles.reviewItem}>
-                    <span className={styles.reviewLabel}>Hospitality Standard:</span>
-                    <span className={styles.reviewValue}>{data.travelStyle}</span>
+                    <span className={styles.reviewLabel}>
+                      {t('planner_review_hospitality', 'Hospitality Standard:')}
+                    </span>
+                    <span className={styles.reviewValue}>
+                      {styleOptions.find((s) => s.value === data.travelStyle)?.title ||
+                        data.travelStyle}
+                    </span>
                   </div>
                   <div className={styles.reviewItem}>
-                    <span className={styles.reviewLabel}>Target Budget:</span>
+                    <span className={styles.reviewLabel}>
+                      {t('planner_review_budget', 'Target Budget:')}
+                    </span>
                     <span className={styles.reviewValue}>{data.budgetPerPerson}</span>
                   </div>
                 </div>
@@ -1467,7 +1690,7 @@ export const TripPlanner: React.FC = () => {
         <div className={styles.btnRow}>
           {currentStep > 1 && (
             <button type="button" onClick={handleBack} className={styles.backBtn}>
-              ← Back
+              {t('planner_back', '← Back')}
             </button>
           )}
 
@@ -1481,7 +1704,7 @@ export const TripPlanner: React.FC = () => {
               }}
               className={styles.nextBtn}
             >
-              Continue to {stepLabels[currentStep]} →
+              {t('planner_continue_to', 'Continue to')} {stepLabels[currentStep]} →
             </button>
           ) : (
             <button
@@ -1491,10 +1714,10 @@ export const TripPlanner: React.FC = () => {
               className={styles.nextBtn}
             >
               {isSubmitting
-                ? 'Transmitting Request...'
+                ? t('planner_submitting', 'Transmitting Request...')
                 : isSpecificMode
-                ? 'Confirm & Send Request ✦'
-                : 'Submit Bespoke Inquiry ✦'}
+                ? t('planner_confirm_send', 'Confirm & Send Request ✦')
+                : t('planner_submit_bespoke', 'Submit Bespoke Inquiry ✦')}
             </button>
           )}
         </div>

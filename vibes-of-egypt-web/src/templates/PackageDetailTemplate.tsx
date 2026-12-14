@@ -18,13 +18,21 @@ export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({
   packageData,
   reviews = [],
 }) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const displayTitle = getLocalizedValue(packageData, 'title', language);
   const displayOverview = getLocalizedValue(packageData, 'overview', language);
   const displayDescription = getLocalizedValue(packageData, 'description', language);
+  const displayCategory = getLocalizedValue(packageData, 'category', language);
+  const displayDuration =
+    getLocalizedValue(packageData, 'duration', language) ||
+    `${packageData.durationDays} ${t('days', 'Days')} / ${packageData.durationNights} ${t('nights', 'Nights')}`;
+  const displayBadge = getLocalizedValue(packageData, 'badge', language);
+  const displayDiscount = getLocalizedValue(packageData, 'discount', language);
+  const displayRoute = getLocalizedValue(packageData, 'route', language);
+  const displayHotels = getLocalizedValue(packageData, 'hotels', language);
 
   usePageMeta({
-    title: `${displayTitle} — Luxury Package`,
+    title: `${displayTitle} — ${t('nav_packages', 'Tour Packages')}`,
     description: displayOverview || displayDescription,
     image: packageData.image
   });
@@ -56,17 +64,15 @@ export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({
           <>
             <Breadcrumbs
               items={[
-                { label: 'Packages', path: '/packages' },
-                { label: packageData.category, path: '/packages' },
+                { label: t('nav_packages', 'Tour Packages'), path: '/packages' },
+                { label: displayCategory, path: '/packages' },
                 { label: displayTitle }
               ]}
             />
             <div className={styles.metaBadges}>
-              <span className={styles.durationBadge}>
-                ⏳ {packageData.duration || `${packageData.durationDays} Days / ${packageData.durationNights} Nights`}
-              </span>
-              {packageData.badge && <span className={styles.badge}>{packageData.badge}</span>}
-              {packageData.discount && (
+              <span className={styles.durationBadge}>⏳ {displayDuration}</span>
+              {displayBadge && <span className={styles.badge}>{displayBadge}</span>}
+              {displayDiscount && (
                 <span
                   style={{
                     background: 'linear-gradient(135deg, #b91c1c, #dc2626)',
@@ -79,17 +85,18 @@ export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({
                     letterSpacing: '0.06em',
                   }}
                 >
-                  {packageData.discount}
+                  {displayDiscount}
                 </span>
               )}
               <span className={styles.ratingBadge}>
-                ⭐ {packageData.rating} ({packageData.reviewsCount || 420} verified reviews)
+                ⭐ {packageData.rating} ({packageData.reviewsCount || 420}{' '}
+                {t('detail_verified_reviews_word', 'verified reviews')})
               </span>
             </div>
           </>
         }
       >
-        <p className={styles.routeText}>📍 {packageData.route}</p>
+        <p className={styles.routeText}>📍 {displayRoute}</p>
       </PageHero>
 
       {/* Main Content Layout */}
@@ -99,12 +106,16 @@ export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({
             {/* Left Column: Details & Master Timeline */}
             <div className={styles.mainCol}>
               <div className={styles.card}>
-                <h2 className={styles.cardHeading}>Expedition Overview</h2>
+                <h2 className={styles.cardHeading}>
+                  {t('detail_expedition_overview', 'Expedition Overview')}
+                </h2>
                 <p className={styles.overviewText}>{displayDescription}</p>
 
                 {highlightsList.length > 0 && (
                   <>
-                    <h3 className={styles.subHeading}>Master Itinerary Highlights</h3>
+                    <h3 className={styles.subHeading}>
+                      {t('detail_master_highlights', 'Master Itinerary Highlights')}
+                    </h3>
                     <div className={styles.highlightsGrid}>
                       {highlightsList.map((highlight, index) => (
                         <div key={index} className={styles.highlightItem}>
@@ -120,68 +131,86 @@ export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({
                 <LinkedDestinationsSection
                   destinations={packageData.destinationDetails}
                   fallbackNames={packageData.destinationsCovered || packageData.destinations}
-                  title="Destinations Covered"
+                  title={t('linked_destinations_covered', 'Destinations Covered')}
                 />
 
                 {/* Gallery */}
                 {gallery.length > 0 && (
                   <div className={styles.gallerySection}>
-                    <h3 className={styles.subHeading}>Journey Gallery</h3>
-                    <ImageGallery images={gallery} alt={packageData.title} />
+                    <h3 className={styles.subHeading}>
+                      {t('detail_journey_gallery', 'Journey Gallery')}
+                    </h3>
+                    <ImageGallery images={gallery} alt={displayTitle} />
                   </div>
                 )}
 
                 {/* Day-by-Day Timeline */}
                 {dailyItinerary.length > 0 && (
                   <>
-                    <h3 className={styles.subHeading}>Day-by-Day Program</h3>
+                    <h3 className={styles.subHeading}>
+                      {t('detail_day_by_day', 'Day-by-Day Program')}
+                    </h3>
                     <div className={styles.timeline}>
                       {dailyItinerary.map((step, idx) => {
                         const dayTitle = getLocalizedValue(step, 'title', language);
                         const dayDesc = getLocalizedValue(step, 'desc', language);
                         const dayMeals = getLocalizedValue(step, 'meals', language);
                         const dayAccom = getLocalizedValue(step, 'accommodation', language);
+                        const stepDestName = step.destination
+                          ? getLocalizedValue(step.destination, 'name', language)
+                          : '';
+                        const dayNumber = step.day || idx + 1;
                         return (
-                        <div key={idx} className={styles.dayCard}>
-                          <div className={styles.dayHeader}>
-                            <span className={styles.dayBadge}>Day {step.day || idx + 1}</span>
-                            <h4 className={styles.dayTitle}>{dayTitle}</h4>
-                          </div>
-                          {step.image && (
-                            <div style={{ margin: '0.85rem 0', borderRadius: '0.65rem', overflow: 'hidden' }}>
-                              <img
-                                src={step.image}
-                                alt={`Day ${step.day || idx + 1}: ${dayTitle}`}
-                                loading="lazy"
-                                style={{
-                                  width: '100%',
-                                  maxHeight: '280px',
-                                  objectFit: 'cover',
-                                  display: 'block',
-                                }}
-                              />
+                          <div key={idx} className={styles.dayCard}>
+                            <div className={styles.dayHeader}>
+                              <span className={styles.dayBadge}>
+                                {t('detail_day_label', 'Day')} {dayNumber}
+                              </span>
+                              <h4 className={styles.dayTitle}>{dayTitle}</h4>
                             </div>
-                          )}
-                          <p className={styles.dayDesc}>{dayDesc}</p>
-                          {(dayMeals || dayAccom || step.destination) && (
-                            <div className={styles.dayMeta}>
-                              {step.destination && (
-                                <Link
-                                  to={`/destinations/${step.destination.slug}`}
+                            {step.image && (
+                              <div style={{ margin: '0.85rem 0', borderRadius: '0.65rem', overflow: 'hidden' }}>
+                                <img
+                                  src={step.image}
+                                  alt={`${t('detail_day_label', 'Day')} ${dayNumber}: ${dayTitle}`}
+                                  loading="lazy"
                                   style={{
-                                    color: 'var(--color-egyptian-gold)',
-                                    fontWeight: 600,
-                                    textDecoration: 'none',
+                                    width: '100%',
+                                    maxHeight: '280px',
+                                    objectFit: 'cover',
+                                    display: 'block',
                                   }}
-                                >
-                                  📍 {step.destination.name}
-                                </Link>
-                              )}
-                              {dayMeals && <span>🍽️ Meals: {dayMeals}</span>}
-                              {dayAccom && <span>🏨 Stay: {dayAccom}</span>}
-                            </div>
-                          )}
-                        </div>
+                                />
+                              </div>
+                            )}
+                            <p className={styles.dayDesc}>{dayDesc}</p>
+                            {(dayMeals || dayAccom || step.destination) && (
+                              <div className={styles.dayMeta}>
+                                {step.destination && (
+                                  <Link
+                                    to={`/destinations/${step.destination.slug}`}
+                                    style={{
+                                      color: 'var(--color-egyptian-gold)',
+                                      fontWeight: 600,
+                                      textDecoration: 'none',
+                                    }}
+                                  >
+                                    📍 {stepDestName}
+                                  </Link>
+                                )}
+                                {dayMeals && (
+                                  <span>
+                                    🍽️ {t('detail_meals_label', 'Meals:')} {dayMeals}
+                                  </span>
+                                )}
+                                {dayAccom && (
+                                  <span>
+                                    🏨 {t('detail_stay_label', 'Stay:')} {dayAccom}
+                                  </span>
+                                )}
+                              </div>
+                            )}
+                          </div>
                         );
                       })}
                     </div>
@@ -191,7 +220,9 @@ export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({
                 {/* Inclusions */}
                 {inclusionsList.length > 0 && (
                   <>
-                    <h3 className={styles.subHeading}>Comprehensive Inclusions</h3>
+                    <h3 className={styles.subHeading}>
+                      {t('detail_comprehensive_inclusions', 'Comprehensive Inclusions')}
+                    </h3>
                     <div className={styles.inclusionsList}>
                       {inclusionsList.map((item, index) => (
                         <div key={index} className={styles.inclusionItem}>
@@ -206,7 +237,9 @@ export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({
                 {/* Exclusions */}
                 {exclusionsList.length > 0 && (
                   <>
-                    <h3 className={styles.subHeading}>Package Exclusions</h3>
+                    <h3 className={styles.subHeading}>
+                      {t('detail_package_exclusions', 'Package Exclusions')}
+                    </h3>
                     <div className={styles.inclusionsList}>
                       {exclusionsList.map((item, index) => (
                         <div key={index} className={styles.exclusionItem}>
@@ -221,7 +254,7 @@ export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({
                 {/* Reviews */}
                 <ReviewsSection
                   reviews={reviews}
-                  title="Traveler Reviews for This Package"
+                  title={t('detail_reviews_package', 'Traveler Reviews for This Package')}
                   compact
                 />
               </div>
@@ -232,8 +265,8 @@ export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({
               <div className={styles.bookingCard}>
                 <div className={styles.priceRow}>
                   <div>
-                    <span className={styles.priceFrom}>Starting from</span>
-                    {packageData.discount && (
+                    <span className={styles.priceFrom}>{t('starting_from', 'Starting from')}</span>
+                    {displayDiscount && (
                       <span
                         style={{
                           display: 'inline-block',
@@ -247,7 +280,7 @@ export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({
                           textTransform: 'uppercase',
                         }}
                       >
-                        {packageData.discount}
+                        {displayDiscount}
                       </span>
                     )}
                     <div>
@@ -264,7 +297,7 @@ export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({
                         </span>
                       )}
                       <span className={styles.priceVal}>${packageData.price}</span>
-                      <span className={styles.pricePer}> / person</span>
+                      <span className={styles.pricePer}> {t('per_person_slash', '/ person')}</span>
                     </div>
                   </div>
                 </div>
@@ -273,24 +306,34 @@ export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({
                   <div className={styles.featureItem}>
                     <span className={styles.featureIcon}>🏛️</span>
                     <div>
-                      <span className={styles.featureTitle}>Accredited Guidance</span>
-                      <span className={styles.featureSubtitle}>Private Egyptologist on every tour</span>
+                      <span className={styles.featureTitle}>
+                        {t('detail_accredited_guidance', 'Accredited Guidance')}
+                      </span>
+                      <span className={styles.featureSubtitle}>
+                        {t('detail_accredited_guidance_sub', 'Private Egyptologist on every tour')}
+                      </span>
                     </div>
                   </div>
 
                   <div className={styles.featureItem}>
                     <span className={styles.featureIcon}>🏨</span>
                     <div>
-                      <span className={styles.featureTitle}>Curated Luxury Hotels</span>
-                      <span className={styles.featureSubtitle}>{packageData.hotels}</span>
+                      <span className={styles.featureTitle}>
+                        {t('detail_curated_hotels', 'Curated Luxury Hotels')}
+                      </span>
+                      <span className={styles.featureSubtitle}>{displayHotels}</span>
                     </div>
                   </div>
 
                   <div className={styles.featureItem}>
                     <span className={styles.featureIcon}>✈️</span>
                     <div>
-                      <span className={styles.featureTitle}>Domestic Flights Included</span>
-                      <span className={styles.featureSubtitle}>Seamless private airport transfers</span>
+                      <span className={styles.featureTitle}>
+                        {t('detail_domestic_flights', 'Domestic Flights Included')}
+                      </span>
+                      <span className={styles.featureSubtitle}>
+                        {t('detail_domestic_flights_sub', 'Seamless private airport transfers')}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -299,11 +342,11 @@ export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({
                   to={`/plan-your-trip?type=package&slug=${encodeURIComponent(packageData.slug || packageData.id)}`}
                   className={styles.quoteBtn}
                 >
-                  Request Bespoke Quotation
+                  {t('detail_request_quotation', 'Request Bespoke Quotation')}
                 </Link>
 
                 <p className={styles.customNote}>
-                  ✦ 100% customizable. You can adjust duration, hotel tiers, and route pacing to your exact preferences.
+                  ✦ {t('detail_customizable_note', '100% customizable. You can adjust duration, hotel tiers, and route pacing to your exact preferences.')}
                 </p>
               </div>
             </aside>

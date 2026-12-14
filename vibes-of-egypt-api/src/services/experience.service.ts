@@ -1,3 +1,8 @@
+import {
+  DEFAULT_LANGUAGE,
+  resolveRequestedLanguage,
+  type SupportedLanguage,
+} from '../config/languages';
 import { getSupabaseClient } from '../config/supabase';
 import { mapExperience } from '../mappers/experience.mapper';
 import { AppError } from '../types/api';
@@ -6,9 +11,11 @@ import type { ExperienceRow } from '../types/database';
 import { cachedCatalogQuery } from '../utils/catalogCache';
 import type { ExperiencesQuery } from '../validators/catalog.validator';
 import { applyActiveOffer, getActiveOffersMap } from './offer.service';
+import { ensureRowsTranslatedForLang } from './translation.service';
 
 export async function listExperiences(filters: ExperiencesQuery): Promise<ExperienceDto[]> {
-  const cacheKey = `experiences:list:${filters.category ?? ''}:${filters.destination ?? ''}:${String(filters.featured ?? '')}`;
+  const lang = resolveRequestedLanguage(filters.lang);
+  const cacheKey = `experiences:list:${lang}:${filters.category ?? ''}:${filters.destination ?? ''}:${String(filters.featured ?? '')}`;
 
   return cachedCatalogQuery(cacheKey, async () => {
     const supabase = getSupabaseClient();
@@ -40,7 +47,7 @@ export async function listExperiences(filters: ExperiencesQuery): Promise<Experi
 
     let query = supabase
       .from('experiences')
-      .select('*, destination:destinations(id, slug, name, category, image_url)')
+      .select('*, destination:destinations(id, slug, name, category, image_url, translations)')
       .eq('is_published', true);
 
     if (filters.category && filters.category.toLowerCase() !== 'all') {
@@ -57,31 +64,35 @@ export async function listExperiences(filters: ExperiencesQuery): Promise<Experi
 
     const [{ data, error }, offersMap] = await Promise.all([
       query.order('sort_order', { ascending: true }).order('created_at', { ascending: false }),
-      getActiveOffersMap(),
+      getActiveOffersMap(lang),
     ]);
 
     if (error) {
       throw new AppError(`Failed to fetch experiences: ${error.message}`, 500, 'DATABASE_ERROR');
     }
 
-    return ((data ?? []) as ExperienceRow[]).map((row) =>
-      applyActiveOffer(mapExperience(row), 'experience', offersMap)
-    );
+    const rows = (data ?? []) as ExperienceRow[];
+    await ensureRowsTranslatedForLang('experiences', rows, lang);
+
+    return rows.map((row) => applyActiveOffer(mapExperience(row), 'experience', offersMap));
   });
 }
 
-export async function getExperienceBySlug(slug: string): Promise<ExperienceDto> {
-  return cachedCatalogQuery(`experiences:slug:${slug}`, async () => {
+export async function getExperienceBySlug(
+  slug: string,
+  lang: SupportedLanguage = DEFAULT_LANGUAGE
+): Promise<ExperienceDto> {
+  return cachedCatalogQuery(`experiences:slug:${slug}:${lang}`, async () => {
     const supabase = getSupabaseClient();
 
     const [{ data, error }, offersMap] = await Promise.all([
       supabase
         .from('experiences')
-        .select('*, destination:destinations(id, slug, name, category, image_url)')
+        .select('*, destination:destinations(id, slug, name, category, image_url, translations)')
         .eq('slug', slug)
         .eq('is_published', true)
         .maybeSingle(),
-      getActiveOffersMap(),
+      getActiveOffersMap(lang),
     ]);
 
     if (error) {
@@ -92,6 +103,9 @@ export async function getExperienceBySlug(slug: string): Promise<ExperienceDto> 
       throw new AppError(`Experience "${slug}" not found`, 404, 'NOT_FOUND');
     }
 
-    return applyActiveOffer(mapExperience(data as ExperienceRow), 'experience', offersMap);
+    const row = data as ExperienceRow;
+    await ensureRowsTranslatedForLang('experiences', [row], lang);
+
+    return applyActiveOffer(mapExperience(row), 'experience', offersMap);
   });
 }

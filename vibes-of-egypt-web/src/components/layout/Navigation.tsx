@@ -158,9 +158,13 @@ export const Navigation: React.FC<NavigationProps> = ({ className = '' }) => {
                       onClick={() => setActiveMenu(null)}
                       role="menuitem"
                     >
-                      <span className={styles.compactDropdownTitle}>{sub.label}</span>
+                      <span className={styles.compactDropdownTitle}>
+                        {sub.labelKey ? t(sub.labelKey, sub.label) : sub.label}
+                      </span>
                       {sub.description && (
-                        <span className={styles.compactDropdownDesc}>{sub.description}</span>
+                        <span className={styles.compactDropdownDesc}>
+                          {sub.descKey ? t(sub.descKey, sub.description) : sub.description}
+                        </span>
                       )}
                     </Link>
                   ))}

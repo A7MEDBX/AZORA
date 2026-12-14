@@ -1,5 +1,6 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { useLanguage } from '@/context/LanguageContext';
 import { fetchExperienceBySlug, fetchExperiences, fetchReviews } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { ExperienceDetailTemplate } from '@/templates';
@@ -7,19 +8,20 @@ import { PageHero } from '@/components/common/PageHero';
 
 export default function ExperienceDetailPage() {
   const { slug } = useParams<{ slug: string }>();
+  const { language, t } = useLanguage();
   const { data: experience, isLoading } = useAsyncData(
-    () => (slug ? fetchExperienceBySlug(slug) : Promise.resolve(null)),
-    [slug],
+    () => (slug ? fetchExperienceBySlug(slug, language) : Promise.resolve(null)),
+    [slug, language],
     null
   );
   const { data: relatedList } = useAsyncData(
-    () => (experience ? fetchExperiences({ category: experience.category }) : Promise.resolve([])),
-    [experience?.category],
+    () => (experience ? fetchExperiences({ category: experience.category, lang: language }) : Promise.resolve([])),
+    [experience?.category, language],
     []
   );
   const { data: reviews } = useAsyncData(
-    () => (slug ? fetchReviews({ targetType: 'experience', targetId: slug }) : Promise.resolve([])),
-    [slug],
+    () => (slug ? fetchReviews({ targetType: 'experience', targetId: slug, lang: language }) : Promise.resolve([])),
+    [slug, language],
     []
   );
 
@@ -27,10 +29,10 @@ export default function ExperienceDetailPage() {
     return (
       <div style={{ padding: '8rem 2rem', textAlign: 'center' }}>
         <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '2rem', marginBottom: '1rem' }}>
-          Experience Not Found
+          {t('notfound_experience_title', 'Experience Not Found')}
         </h2>
         <p style={{ color: 'var(--color-gray-600)', marginBottom: '1.5rem' }}>
-          This curated encounter could not be located.
+          {t('notfound_experience_desc', 'This curated encounter could not be located.')}
         </p>
         <Link
           to="/experiences"
@@ -43,7 +45,7 @@ export default function ExperienceDetailPage() {
             borderRadius: '9999px'
           }}
         >
-          ← Return to All Experiences
+          {t('notfound_experience_cta', '← Return to All Experiences')}
         </Link>
       </div>
     );

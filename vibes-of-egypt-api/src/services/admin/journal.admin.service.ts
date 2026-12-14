@@ -4,6 +4,7 @@ import { AppError } from '../../types/api';
 import type { JournalArticleDto } from '../../types/catalog';
 import type { JournalArticleRow } from '../../types/database';
 import { throwDbError } from '../../utils/dbError';
+import { scheduleRecordTranslation } from '../translation.service';
 import {
   resolveIsPublished,
   type AdminListQuery,
@@ -100,7 +101,9 @@ export async function createAdminJournalArticle(
     throwDbError(error ?? { message: 'Insert failed' }, 'Failed to create journal article');
   }
 
-  return toAdminDto(data as JournalArticleRow);
+  const row = data as JournalArticleRow;
+  scheduleRecordTranslation('journal_articles', row as unknown as Record<string, unknown>);
+  return toAdminDto(row);
 }
 
 export async function updateAdminJournalArticle(
@@ -147,7 +150,9 @@ export async function updateAdminJournalArticle(
   if (error) throwDbError(error, 'Failed to update journal article');
   if (!data) throw new AppError(`Journal article "${id}" not found`, 404, 'NOT_FOUND');
 
-  return toAdminDto(data as JournalArticleRow);
+  const row = data as JournalArticleRow;
+  scheduleRecordTranslation('journal_articles', row as unknown as Record<string, unknown>);
+  return toAdminDto(row);
 }
 
 export async function deleteAdminJournalArticle(id: string): Promise<void> {

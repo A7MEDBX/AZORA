@@ -1,4 +1,5 @@
-export type SupportedLanguage = 'en' | 'ar' | 'de' | 'fr' | 'es' | 'ja' | 'ru';
+import type { SupportedLanguage } from '@/config/languages';
+export type { SupportedLanguage };
 
 export type TranslationsMap = Record<string, Record<string, unknown>>;
 
@@ -17,6 +18,7 @@ export interface DestinationSummary {
   name: string;
   category?: string;
   image?: string;
+  translations?: TranslationsMap;
 }
 
 export interface Destination {
@@ -224,6 +226,7 @@ export interface JournalArticle {
   category: string;
   readTime: string;
   date: string;
+  publishedAt?: string;
   author: string;
   authorRole?: string;
   authorAvatar?: string;

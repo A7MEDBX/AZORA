@@ -1,5 +1,6 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { useLanguage } from '@/context/LanguageContext';
 import { fetchTourBySlug, fetchTours, fetchReviews } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { TourDetailTemplate } from '@/templates';
@@ -7,19 +8,20 @@ import { PageHero } from '@/components/common/PageHero';
 
 export default function TourDetailPage() {
   const { slug } = useParams<{ slug: string }>();
+  const { language, t } = useLanguage();
   const { data: tour, isLoading } = useAsyncData(
-    () => (slug ? fetchTourBySlug(slug) : Promise.resolve(null)),
-    [slug],
+    () => (slug ? fetchTourBySlug(slug, language) : Promise.resolve(null)),
+    [slug, language],
     null
   );
   const { data: categoryTours } = useAsyncData(
-    () => (tour ? fetchTours({ category: tour.category }) : Promise.resolve([])),
-    [tour?.category],
+    () => (tour ? fetchTours({ category: tour.category, lang: language }) : Promise.resolve([])),
+    [tour?.category, language],
     []
   );
   const { data: reviews } = useAsyncData(
-    () => (slug ? fetchReviews({ targetType: 'tour', targetId: slug }) : Promise.resolve([])),
-    [slug],
+    () => (slug ? fetchReviews({ targetType: 'tour', targetId: slug, lang: language }) : Promise.resolve([])),
+    [slug, language],
     []
   );
 
@@ -27,10 +29,10 @@ export default function TourDetailPage() {
     return (
       <div style={{ padding: '8rem 2rem', textAlign: 'center' }}>
         <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '2rem', marginBottom: '1rem' }}>
-          Tour Not Found
+          {t('notfound_tour_title', 'Tour Not Found')}
         </h2>
         <p style={{ color: 'var(--color-gray-600)', marginBottom: '1.5rem' }}>
-          This tour route may have been updated or moved.
+          {t('notfound_tour_desc', 'This tour route may have been updated or moved.')}
         </p>
         <Link
           to="/tours"
@@ -43,7 +45,7 @@ export default function TourDetailPage() {
             borderRadius: '9999px'
           }}
         >
-          ← Return to All Tours
+          {t('notfound_tour_cta', '← Return to All Tours')}
         </Link>
       </div>
     );
@@ -53,7 +55,7 @@ export default function TourDetailPage() {
     return <PageHero variant="detail" align="start" isLoading />;
   }
 
-  const relatedTours = categoryTours.filter(t => t.id !== tour.id);
+  const relatedTours = categoryTours.filter(item => item.id !== tour.id);
 
   return <TourDetailTemplate tour={tour} relatedTours={relatedTours} reviews={reviews} />;
 }

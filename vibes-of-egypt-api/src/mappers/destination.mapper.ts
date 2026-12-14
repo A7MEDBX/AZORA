@@ -18,6 +18,9 @@ export function mapDestinationSummary(
     name: dest.name,
     ...(dest.category ? { category: dest.category } : {}),
     ...(dest.image_url ? { image: dest.image_url } : {}),
+    ...(dest.translations && Object.keys(dest.translations).length > 0
+      ? { translations: dest.translations }
+      : {}),
   };
 }
 

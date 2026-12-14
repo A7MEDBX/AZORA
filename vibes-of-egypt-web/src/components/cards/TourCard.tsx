@@ -14,52 +14,66 @@ export interface TourCardProps {
 export const TourCard: React.FC<TourCardProps> = ({
   tour,
   className = '',
-  actionText = 'View Details',
+  actionText,
 }) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const displayTitle = getLocalizedValue(tour, 'title', language);
-  const cityName = tour.destinationName || tour.city || 'Egypt';
+  const displayCategory =
+    getLocalizedValue(tour, 'category', language) || t('private_tour', 'Private Tour');
+  const displayBadge = getLocalizedValue(tour, 'badge', language);
+  const displayDuration = getLocalizedValue(tour, 'duration', language);
+  const displayDiscount = getLocalizedValue(tour, 'discount', language);
+  const cityName =
+    (tour.destination ? getLocalizedValue(tour.destination, 'name', language) : '') ||
+    getLocalizedValue(tour, 'city', language) ||
+    tour.destinationName ||
+    t('card_egypt', 'Egypt');
   const brief =
     getLocalizedValue(tour, 'overview', language) ||
     getLocalizedValue(tour, 'subheadline', language) ||
     getLocalizedValue(tour, 'description', language);
   const localizedHighlights = getLocalizedList(tour, 'highlights', language);
+  const localizedIncluded = getLocalizedList(tour, 'included', language);
   const highlights = (
     localizedHighlights.length > 0
       ? localizedHighlights
+      : localizedIncluded.length > 0
+      ? localizedIncluded
       : Array.isArray(tour.inclusions)
       ? tour.inclusions
       : []
   ).slice(0, 3);
+
+  const buttonLabel = actionText || t('btn_view_details', 'View Details');
 
   return (
     <article className={`${styles.cardShell} ${className}`}>
       <div className={styles.imageWrap}>
         <img
           src={tour.image}
-          alt={tour.title}
+          alt={displayTitle}
           className={styles.cardImg}
           loading="lazy"
           decoding="async"
         />
         <div className={styles.imageTopBar}>
-          {tour.badge ? <span className={styles.badge}>{tour.badge}</span> : <span />}
-          {tour.duration && (
+          {displayBadge ? <span className={styles.badge}>{displayBadge}</span> : <span />}
+          {displayDuration && (
             <span className={styles.tagTopRight}>
               <svg className={styles.tagIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                 <circle cx="12" cy="12" r="10" />
                 <polyline points="12 6 12 12 16 14" />
               </svg>
-              <span>{tour.duration}</span>
+              <span>{displayDuration}</span>
             </span>
           )}
         </div>
-        {tour.discount && <span className={styles.discountBadge}>{tour.discount}</span>}
+        {displayDiscount && <span className={styles.discountBadge}>{displayDiscount}</span>}
       </div>
 
       <div className={styles.cardBody}>
         <div className={styles.metaRow}>
-          <span className={styles.categoryTag}>{tour.category || 'Private Tour'}</span>
+          <span className={styles.categoryTag}>{displayCategory}</span>
           <span className={styles.metaDot}>•</span>
           <span className={styles.metaItem}>
             <svg className={styles.metaSvg} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
@@ -83,7 +97,9 @@ export const TourCard: React.FC<TourCardProps> = ({
 
         {highlights.length > 0 && (
           <div className={styles.highlightsBox}>
-            <span className={styles.highlightsLabel}>Curated Highlights</span>
+            <span className={styles.highlightsLabel}>
+              {t('card_curated_highlights', 'Curated Highlights')}
+            </span>
             <ul className={styles.highlightsList}>
               {highlights.map((h, i) => (
                 <li key={i} className={styles.highlightItem}>
@@ -99,17 +115,17 @@ export const TourCard: React.FC<TourCardProps> = ({
 
         <div className={styles.cardFooter}>
           <div className={styles.priceGroup}>
-            <span className={styles.priceFrom}>From</span>
+            <span className={styles.priceFrom}>{t('from_price', 'From')}</span>
             <div>
               {tour.originalPrice && tour.originalPrice > tour.price && (
                 <span className={styles.originalPrice}>${tour.originalPrice}</span>
               )}
               <span className={styles.priceVal}>${tour.price}</span>
-              <span className={styles.pricePer}> / person</span>
+              <span className={styles.pricePer}> {t('per_person_slash', '/ person')}</span>
             </div>
           </div>
           <Link to={`/tours/${tour.slug || tour.id}`} className={styles.cardActionBtn}>
-            {actionText}
+            {buttonLabel}
           </Link>
         </div>
       </div>

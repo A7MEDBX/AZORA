@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
+import { useLanguage } from '@/context/LanguageContext';
 import type { SearchResultItem } from '@/lib/catalog';
 import { searchCatalogApi } from '@/services/catalogService';
 import { EmptyState } from '@/components/ui';
@@ -17,17 +18,18 @@ const TYPE_PARAM_TO_CATEGORY: Record<string, SearchCategory> = {
 };
 
 const POPULAR_SEARCHES = [
-  'Cairo',
-  'Pyramids',
-  'Luxor',
-  'Aswan',
-  'Nile Cruise',
-  'Dahabiya',
-  'Abu Simbel',
-  'Red Sea',
+  { query: 'Cairo', labelKey: 'search_city_cairo' },
+  { query: 'Pyramids', labelKey: 'mega_dest_cairo_label' },
+  { query: 'Luxor', labelKey: 'search_city_luxor' },
+  { query: 'Aswan', labelKey: 'search_city_aswan' },
+  { query: 'Nile Cruise', labelKey: 'nav_cruises' },
+  { query: 'Dahabiya', labelKey: 'nav_dahabiya' },
+  { query: 'Abu Simbel', labelKey: 'mega_dest_abu_simbel_label' },
+  { query: 'Red Sea', labelKey: 'search_city_red_sea' },
 ];
 
 export const SearchFeature: React.FC = () => {
+  const { language, t } = useLanguage();
   const [searchParams, setSearchParams] = useSearchParams();
   const queryParam = searchParams.get('q') || '';
   const rawCategory = searchParams.get('category') as SearchCategory | null;
@@ -55,7 +57,7 @@ export const SearchFeature: React.FC = () => {
     }
 
     setIsLoading(true);
-    searchCatalogApi(queryParam)
+    searchCatalogApi(queryParam, 'all', language)
       .then((results) => {
         if (!cancelled) {
           setAllResults(results);
@@ -72,7 +74,7 @@ export const SearchFeature: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [queryParam]);
+  }, [queryParam, language]);
 
   const filteredResults = useMemo(() => {
     if (selectedCategory === 'All') return allResults;
@@ -86,6 +88,31 @@ export const SearchFeature: React.FC = () => {
     });
     return counts;
   }, [allResults]);
+
+  const translateTab = (cat: SearchCategory): string => {
+    const map: Record<SearchCategory, string> = {
+      All: t('search_tab_all', 'All Results'),
+      Destination: t('search_tab_destinations', 'Destinations'),
+      Tour: t('search_tab_tours', 'Tours'),
+      Package: t('search_tab_packages', 'Packages'),
+      Cruise: t('search_tab_cruises', 'Cruises'),
+      Experience: t('search_tab_experiences', 'Experiences'),
+      Article: t('search_tab_articles', 'Articles'),
+    };
+    return map[cat] || cat;
+  };
+
+  const translateType = (type: SearchResultItem['type']): string => {
+    const map: Record<SearchResultItem['type'], string> = {
+      Destination: t('search_type_destination', 'Destination'),
+      Tour: t('search_type_tour', 'Tour'),
+      Package: t('search_type_package', 'Package'),
+      Cruise: t('search_type_cruise', 'Cruise'),
+      Experience: t('search_type_experience', 'Experience'),
+      Article: t('search_type_article', 'Article'),
+    };
+    return map[type] || type;
+  };
 
   const runSearch = (term: string, cat: SearchCategory = selectedCategory) => {
     const trimmed = term.trim();
@@ -134,15 +161,18 @@ export const SearchFeature: React.FC = () => {
             type="text"
             value={inputVal}
             onChange={e => setInputVal(e.target.value)}
-            placeholder="Search pyramids, Luxor, packages, Nile cruises, dahabiya..."
+            placeholder={t(
+              'search_feature_placeholder',
+              'Search pyramids, Luxor, packages, Nile cruises, dahabiya...'
+            )}
             className={styles.searchInput}
-            aria-label="Search catalog"
+            aria-label={t('nav_search', 'Search')}
           />
           {inputVal && (
             <button
               type="button"
               onClick={handleClear}
-              aria-label="Clear search query"
+              aria-label={t('search_clear', 'Clear Search')}
               style={{
                 background: 'none',
                 border: 'none',
@@ -156,7 +186,7 @@ export const SearchFeature: React.FC = () => {
             </button>
           )}
           <button type="submit" className={styles.searchBtn}>
-            Search
+            {t('nav_search', 'Search')}
           </button>
         </form>
 
@@ -181,17 +211,17 @@ export const SearchFeature: React.FC = () => {
               marginRight: '0.25rem',
             }}
           >
-            Popular:
+            {t('search_popular_label', 'Popular:')}
           </span>
-          {POPULAR_SEARCHES.map((term) => {
-            const isActive = queryParam.toLowerCase() === term.toLowerCase();
+          {POPULAR_SEARCHES.map((item) => {
+            const isActive = queryParam.toLowerCase() === item.query.toLowerCase();
             return (
               <button
-                key={term}
+                key={item.query}
                 type="button"
                 onClick={() => {
-                  setInputVal(term);
-                  runSearch(term, 'All');
+                  setInputVal(item.query);
+                  runSearch(item.query, 'All');
                 }}
                 style={{
                   padding: '0.35rem 0.85rem',
@@ -207,7 +237,7 @@ export const SearchFeature: React.FC = () => {
                   transition: 'all 0.2s ease',
                 }}
               >
-                {term}
+                {t(item.labelKey, item.query)}
               </button>
             );
           })}
@@ -226,7 +256,7 @@ export const SearchFeature: React.FC = () => {
                 onClick={() => handleTabChange(cat)}
                 className={`${styles.tabBtn} ${selectedCategory === cat ? styles.tabBtnActive : ''}`}
               >
-                <span>{cat === 'All' ? 'All Results' : `${cat}s`}</span>
+                <span>{translateTab(cat)}</span>
                 <span className={styles.tabCount}>{count}</span>
               </button>
             );
@@ -238,12 +268,13 @@ export const SearchFeature: React.FC = () => {
       {queryParam && !isLoading && (
         <div className={styles.resultsMeta}>
           <span className={styles.resultsCount}>
-            Found <strong>{filteredResults.length}</strong> matching{' '}
-            {selectedCategory === 'All' ? 'items' : `${selectedCategory.toLowerCase()}s`} for &ldquo;
-            <strong>{queryParam}</strong>&rdquo;
+            {t('search_found', 'Found')} <strong>{filteredResults.length}</strong>{' '}
+            {t('search_matching', 'matching')}{' '}
+            {selectedCategory === 'All' ? t('search_items', 'items') : translateTab(selectedCategory)}{' '}
+            {t('search_for', 'for')} &ldquo;<strong>{queryParam}</strong>&rdquo;
           </span>
           <button type="button" onClick={handleClear} className={styles.clearBtn}>
-            Clear Search
+            {t('search_clear', 'Clear Search')}
           </button>
         </div>
       )}
@@ -251,7 +282,10 @@ export const SearchFeature: React.FC = () => {
       {/* Results Grid / Loading / EmptyState */}
       {isLoading ? (
         <div style={{ textAlign: 'center', padding: '4rem 1rem', color: 'var(--color-gray-600)' }}>
-          Searching across tours, packages, Nile cruises, destinations, and guides...
+          {t(
+            'search_searching_all',
+            'Searching across tours, packages, Nile cruises, destinations, and guides...'
+          )}
         </div>
       ) : filteredResults.length > 0 ? (
         <div className={styles.resultsGrid}>
@@ -260,12 +294,14 @@ export const SearchFeature: React.FC = () => {
               <img src={item.image} alt={item.title} className={styles.resultImg} loading="lazy" />
               <div className={styles.resultBody}>
                 <div className={styles.resultHeader}>
-                  <span className={styles.typeBadge}>{item.type}</span>
+                  <span className={styles.typeBadge}>{translateType(item.type)}</span>
                   <span className={styles.categoryText}>{item.category}</span>
                 </div>
                 <h3 className={styles.resultTitle}>{item.title}</h3>
                 <p className={styles.resultSnippet}>{item.snippet}</p>
-                <span className={styles.resultLink}>Explore Details →</span>
+                <span className={styles.resultLink}>
+                  {t('search_explore_details', 'Explore Details →')}
+                </span>
               </div>
             </Link>
           ))}
@@ -273,19 +309,23 @@ export const SearchFeature: React.FC = () => {
       ) : queryParam ? (
         <EmptyState
           icon="🏺"
-          title="No Artifacts or Journeys Found"
-          description={`We couldn't locate any matching ${
-            selectedCategory === 'All' ? 'catalog items' : selectedCategory.toLowerCase() + 's'
-          } for "${queryParam}". Try checking spelling or clicking one of the popular searches above.`}
-          actionText="Browse All Destinations"
+          title={t('search_empty_title', 'No Artifacts or Journeys Found')}
+          description={t(
+            'search_empty_desc',
+            'We could not locate any matching catalog items for your query. Try checking spelling or clicking one of the popular searches above.'
+          )}
+          actionText={t('search_empty_cta', 'Browse All Destinations')}
           actionTo="/destinations"
         />
       ) : (
         <EmptyState
           icon="✨"
-          title="Begin Your Egyptian Exploration"
-          description="Enter keywords above or pick a popular topic to search across our accredited private tours, five-star Nile cruises, curated multi-day packages, and travel tips."
-          actionText="Explore Signature Packages"
+          title={t('search_start_title', 'Begin Your Egyptian Exploration')}
+          description={t(
+            'search_start_desc',
+            'Enter keywords above or pick a popular topic to search across our accredited private tours, five-star Nile cruises, curated multi-day packages, and travel tips.'
+          )}
+          actionText={t('search_start_cta', 'Explore Signature Packages')}
           actionTo="/packages"
         />
       )}

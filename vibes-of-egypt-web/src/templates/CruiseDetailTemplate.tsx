@@ -4,7 +4,12 @@ import { Container, Breadcrumbs, ImageGallery, ReviewsSection } from '@/componen
 import { PageHero } from '@/components/common/PageHero';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useLanguage } from '@/context/LanguageContext';
-import { getLocalizedList, getLocalizedValue } from '@/utils/localize';
+import {
+  getLocalizedList,
+  getLocalizedTransField,
+  getLocalizedTransList,
+  getLocalizedValue,
+} from '@/utils/localize';
 import type { CruiseDetailTemplateProps } from './types';
 import styles from './CruiseDetailTemplate.module.css';
 
@@ -12,13 +17,36 @@ export const CruiseDetailTemplate: React.FC<CruiseDetailTemplateProps> = ({
   cruise,
   reviews = [],
 }) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const displayTitle = getLocalizedValue(cruise, 'title', language);
   const displayLead = getLocalizedValue(cruise, 'lead', language);
   const displayDescription = getLocalizedValue(cruise, 'description', language);
+  const displayCruiseType =
+    getLocalizedValue(cruise, 'cruiseType', language) || t('nav_cruises', 'Nile Cruises');
+  const displayVesselType =
+    getLocalizedValue(cruise, 'vesselType', language) || displayCruiseType;
+  const displayDuration =
+    getLocalizedValue(cruise, 'duration', language) ||
+    `${cruise.durationNights} ${t('nights', 'Nights')}`;
+  const displayRoute = getLocalizedValue(cruise, 'route', language);
+  const displayCapacity = getLocalizedValue(cruise, 'capacity', language);
+  const displayCabins = getLocalizedValue(cruise, 'cabins', language);
+  const displayDiscount = getLocalizedValue(cruise, 'discount', language);
+  const displayDining = getLocalizedTransField(
+    cruise,
+    'shipDining',
+    language,
+    cruise.shipInfo?.dining ?? ''
+  );
+  const displayCrewRatio = getLocalizedTransField(
+    cruise,
+    'shipCrewRatio',
+    language,
+    cruise.shipInfo?.crewRatio ?? ''
+  );
 
   usePageMeta({
-    title: `${displayTitle} — Luxury Nile Charter`,
+    title: `${displayTitle} — ${t('nav_cruises', 'Nile Cruises')}`,
     description: displayLead || displayDescription,
     image: cruise.image
   });
@@ -26,6 +54,10 @@ export const CruiseDetailTemplate: React.FC<CruiseDetailTemplateProps> = ({
   const highlightsList = getLocalizedList(cruise, 'highlights', language);
   const amenitiesList = getLocalizedList(cruise, 'amenities', language);
   const itineraryList = cruise.itinerary || [];
+  const localizedPorts = getLocalizedTransList(cruise, 'itineraryPorts', language);
+  const localizedActivities = getLocalizedTransList(cruise, 'itineraryActivities', language);
+  const localizedDescs = getLocalizedTransList(cruise, 'itineraryDescs', language);
+
   const gallery = Array.from(
     new Set(
       [
@@ -49,14 +81,14 @@ export const CruiseDetailTemplate: React.FC<CruiseDetailTemplateProps> = ({
           <>
             <Breadcrumbs
               items={[
-                { label: 'Nile Cruises', path: '/nile-cruises' },
-                { label: cruise.cruiseType || 'Cruises', path: '/nile-cruises' },
+                { label: t('nav_cruises', 'Nile Cruises'), path: '/nile-cruises' },
+                { label: displayCruiseType, path: '/nile-cruises' },
                 { label: displayTitle }
               ]}
             />
             <div className={styles.metaBadges}>
-              <span className={styles.vesselBadge}>{cruise.vesselType || cruise.cruiseType}</span>
-              {cruise.discount && (
+              <span className={styles.vesselBadge}>{displayVesselType}</span>
+              {displayDiscount && (
                 <span
                   style={{
                     background: 'linear-gradient(135deg, #b91c1c, #dc2626)',
@@ -69,20 +101,20 @@ export const CruiseDetailTemplate: React.FC<CruiseDetailTemplateProps> = ({
                     letterSpacing: '0.06em',
                   }}
                 >
-                  {cruise.discount}
+                  {displayDiscount}
                 </span>
               )}
-              <span className={styles.durationBadge}>
-                ⛵ {cruise.duration || `${cruise.durationNights} Nights`}
-              </span>
+              <span className={styles.durationBadge}>⛵ {displayDuration}</span>
               <span className={styles.ratingBadge}>
-                ⭐ {cruise.rating} ({cruise.reviewsCount || 160} reviews)
+                ⭐ {cruise.rating} ({cruise.reviewsCount || 160} {t('detail_reviews_word', 'reviews')})
               </span>
             </div>
           </>
         }
       >
-        <p className={styles.routeText}>📍 Route: {cruise.route}</p>
+        <p className={styles.routeText}>
+          📍 {t('detail_route_label', 'Route:')} {displayRoute}
+        </p>
       </PageHero>
 
       {/* Main Content Layout */}
@@ -92,12 +124,16 @@ export const CruiseDetailTemplate: React.FC<CruiseDetailTemplateProps> = ({
             {/* Left Column: Profile & Ports Itinerary */}
             <div className={styles.mainCol}>
               <div className={styles.card}>
-                <h2 className={styles.cardHeading}>Vessel Profile & Character</h2>
+                <h2 className={styles.cardHeading}>
+                  {t('detail_vessel_profile', 'Vessel Profile & Character')}
+                </h2>
                 <p className={styles.overviewText}>{displayDescription}</p>
 
                 {highlightsList.length > 0 && (
                   <>
-                    <h3 className={styles.subHeading}>River Voyage Highlights</h3>
+                    <h3 className={styles.subHeading}>
+                      {t('detail_river_highlights', 'River Voyage Highlights')}
+                    </h3>
                     <div className={styles.highlightsGrid}>
                       {highlightsList.map((highlight, index) => (
                         <div key={index} className={styles.highlightItem}>
@@ -112,28 +148,39 @@ export const CruiseDetailTemplate: React.FC<CruiseDetailTemplateProps> = ({
                 {/* Gallery */}
                 {gallery.length > 0 && (
                   <div className={styles.gallerySection}>
-                    <h3 className={styles.subHeading}>Vessel & River Scenery</h3>
-                    <ImageGallery images={gallery} alt={cruise.title} />
+                    <h3 className={styles.subHeading}>
+                      {t('detail_vessel_gallery', 'Vessel & River Scenery')}
+                    </h3>
+                    <ImageGallery images={gallery} alt={displayTitle} />
                   </div>
                 )}
 
                 {/* Port-by-Port Schedule */}
                 {itineraryList.length > 0 && (
                   <>
-                    <h3 className={styles.subHeading}>Port-by-Port Sailing Schedule</h3>
+                    <h3 className={styles.subHeading}>
+                      {t('detail_port_schedule', 'Port-by-Port Sailing Schedule')}
+                    </h3>
                     <div className={styles.timeline}>
-                      {itineraryList.map((step, idx) => (
-                        <div key={idx} className={styles.portCard}>
-                          <div className={styles.portHeader}>
-                            <span className={styles.portBadge}>Day {step.day || idx + 1}</span>
-                            <h4 className={styles.portName}>{step.port}</h4>
+                      {itineraryList.map((step, idx) => {
+                        const portText = localizedPorts[idx] || step.port;
+                        const actText = localizedActivities[idx] || step.activity;
+                        const descText = localizedDescs[idx] || step.desc;
+                        return (
+                          <div key={idx} className={styles.portCard}>
+                            <div className={styles.portHeader}>
+                              <span className={styles.portBadge}>
+                                {t('detail_day_label', 'Day')} {step.day || idx + 1}
+                              </span>
+                              <h4 className={styles.portName}>{portText}</h4>
+                            </div>
+                            <p className={styles.portActivity}>
+                              <strong>{actText}</strong>
+                              {descText && ` — ${descText}`}
+                            </p>
                           </div>
-                          <p className={styles.portActivity}>
-                            <strong>{step.activity}</strong>
-                            {step.desc && ` — ${step.desc}`}
-                          </p>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </>
                 )}
@@ -141,7 +188,9 @@ export const CruiseDetailTemplate: React.FC<CruiseDetailTemplateProps> = ({
                 {/* Vessel Amenities */}
                 {amenitiesList.length > 0 && (
                   <>
-                    <h3 className={styles.subHeading}>Onboard Amenities & Privileges</h3>
+                    <h3 className={styles.subHeading}>
+                      {t('detail_onboard_amenities', 'Onboard Amenities & Privileges')}
+                    </h3>
                     <div className={styles.amenitiesGrid}>
                       {amenitiesList.map((amenity, index) => (
                         <div key={index} className={styles.amenityItem}>
@@ -156,7 +205,7 @@ export const CruiseDetailTemplate: React.FC<CruiseDetailTemplateProps> = ({
                 {/* Reviews */}
                 <ReviewsSection
                   reviews={reviews}
-                  title="Traveler Reviews for This Cruise"
+                  title={t('detail_reviews_cruise', 'Traveler Reviews for This Cruise')}
                   compact
                 />
               </div>
@@ -167,8 +216,8 @@ export const CruiseDetailTemplate: React.FC<CruiseDetailTemplateProps> = ({
               <div className={styles.bookingCard}>
                 <div className={styles.priceRow}>
                   <div>
-                    <span className={styles.priceFrom}>From</span>
-                    {cruise.discount && (
+                    <span className={styles.priceFrom}>{t('from_price', 'From')}</span>
+                    {displayDiscount && (
                       <span
                         style={{
                           display: 'inline-block',
@@ -182,7 +231,7 @@ export const CruiseDetailTemplate: React.FC<CruiseDetailTemplateProps> = ({
                           textTransform: 'uppercase',
                         }}
                       >
-                        {cruise.discount}
+                        {displayDiscount}
                       </span>
                     )}
                     <div>
@@ -199,38 +248,46 @@ export const CruiseDetailTemplate: React.FC<CruiseDetailTemplateProps> = ({
                         </span>
                       )}
                       <span className={styles.priceVal}>${cruise.price}</span>
-                      <span className={styles.pricePer}> / cabin</span>
+                      <span className={styles.pricePer}> {t('per_cabin', '/ cabin')}</span>
                     </div>
                   </div>
                 </div>
 
                 <div className={styles.vesselSpecs}>
                   <div className={styles.specRow}>
-                    <span className={styles.specLabel}>Vessel Type</span>
-                    <span className={styles.specVal}>{cruise.vesselType || cruise.cruiseType}</span>
+                    <span className={styles.specLabel}>{t('detail_vessel_type', 'Vessel Type')}</span>
+                    <span className={styles.specVal}>{displayVesselType}</span>
                   </div>
                   <div className={styles.specRow}>
-                    <span className={styles.specLabel}>Sailing Duration</span>
-                    <span className={styles.specVal}>{cruise.duration}</span>
+                    <span className={styles.specLabel}>
+                      {t('detail_sailing_duration', 'Sailing Duration')}
+                    </span>
+                    <span className={styles.specVal}>{displayDuration}</span>
                   </div>
                   <div className={styles.specRow}>
-                    <span className={styles.specLabel}>Capacity & Suites</span>
-                    <span className={styles.specVal}>{cruise.capacity}</span>
+                    <span className={styles.specLabel}>
+                      {t('detail_capacity_suites', 'Capacity & Suites')}
+                    </span>
+                    <span className={styles.specVal}>{displayCapacity}</span>
                   </div>
                   <div className={styles.specRow}>
-                    <span className={styles.specLabel}>Stateroom Class</span>
-                    <span className={styles.specVal}>{cruise.cabins}</span>
+                    <span className={styles.specLabel}>
+                      {t('detail_stateroom_class', 'Stateroom Class')}
+                    </span>
+                    <span className={styles.specVal}>{displayCabins}</span>
                   </div>
-                  {cruise.shipInfo?.dining && (
+                  {displayDining && (
                     <div className={styles.specRow}>
-                      <span className={styles.specLabel}>Dining</span>
-                      <span className={styles.specVal}>{cruise.shipInfo.dining}</span>
+                      <span className={styles.specLabel}>{t('detail_dining', 'Dining')}</span>
+                      <span className={styles.specVal}>{displayDining}</span>
                     </div>
                   )}
-                  {cruise.shipInfo?.crewRatio && (
+                  {displayCrewRatio && (
                     <div className={styles.specRow}>
-                      <span className={styles.specLabel}>Service Level</span>
-                      <span className={styles.specVal}>{cruise.shipInfo.crewRatio}</span>
+                      <span className={styles.specLabel}>
+                        {t('detail_service_level', 'Service Level')}
+                      </span>
+                      <span className={styles.specVal}>{displayCrewRatio}</span>
                     </div>
                   )}
                 </div>
@@ -239,11 +296,11 @@ export const CruiseDetailTemplate: React.FC<CruiseDetailTemplateProps> = ({
                   to={`/plan-your-trip?type=cruise&slug=${encodeURIComponent(cruise.slug || cruise.id)}`}
                   className={styles.bookBtn}
                 >
-                  Reserve Cabin on this Cruise
+                  {t('detail_reserve_cabin', 'Reserve Cabin on this Cruise')}
                 </Link>
 
                 <div className={styles.allInclusiveBadge}>
-                  ✦ Full-Board Dining & All Temple Excursions Included
+                  ✦ {t('detail_all_inclusive_cruise', 'Full-Board Dining & All Temple Excursions Included')}
                 </div>
               </div>
             </aside>

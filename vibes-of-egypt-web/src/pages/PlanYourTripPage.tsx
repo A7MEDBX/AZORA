@@ -11,17 +11,22 @@ export default function PlanYourTripPage() {
   const { t } = useLanguage();
 
   usePageMeta({
-    title: 'Plan Your Bespoke Egyptian Journey',
-    description:
+    title: t('btn_plan_trip', 'Plan Your Journey'),
+    description: t(
+      'planner_hero_subtitle',
       'Collaborate with our senior Egyptologist curators to design an entirely custom private voyage tailored to your personal rhythm and curiosities.'
+    )
   });
 
   return (
     <div className={styles.pageWrap}>
       <PageHero
-        overline="Bespoke Travel Atelier"
+        overline={t('planner_hero_overline', 'Bespoke Travel Atelier')}
         title={t('btn_plan_trip', 'Plan Your Journey')}
-        subtitle="Collaborate with our senior Egyptologist curators to design an entirely custom private voyage tailored to your personal rhythm and curiosities."
+        subtitle={t(
+          'planner_hero_subtitle',
+          'Collaborate with our senior Egyptologist curators to design an entirely custom private voyage tailored to your personal rhythm and curiosities.'
+        )}
         imageUrl={PAGE_COVERS.planYourTrip.url}
         imageAlt={PAGE_COVERS.planYourTrip.alt}
         objectPosition={PAGE_COVERS.planYourTrip.objectPosition}

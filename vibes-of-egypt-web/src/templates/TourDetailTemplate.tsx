@@ -10,7 +10,11 @@ import {
 import { PageHero } from '@/components/common/PageHero';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useLanguage } from '@/context/LanguageContext';
-import { getLocalizedList, getLocalizedValue } from '@/utils/localize';
+import {
+  getLocalizedList,
+  getLocalizedTransList,
+  getLocalizedValue,
+} from '@/utils/localize';
 import type { TourDetailTemplateProps } from './types';
 import styles from './TourDetailTemplate.module.css';
 
@@ -18,15 +22,19 @@ export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({
   tour,
   reviews = [],
 }) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const displayTitle = getLocalizedValue(tour, 'title', language);
+  const displayCategory = getLocalizedValue(tour, 'category', language);
+  const displayBadge = getLocalizedValue(tour, 'badge', language);
+  const displayDuration = getLocalizedValue(tour, 'duration', language);
+  const displayDiscount = getLocalizedValue(tour, 'discount', language);
   const desc =
     getLocalizedValue(tour, 'description', language) ||
     getLocalizedValue(tour, 'overview', language) ||
     getLocalizedValue(tour, 'subheadline', language);
 
   usePageMeta({
-    title: `${displayTitle} — Private Luxury Tour`,
+    title: `${displayTitle} — ${t('private_tour', 'Private Tour')}`,
     description: desc,
     image: tour.image
   });
@@ -34,12 +42,20 @@ export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({
   const [partySize, setPartySize] = useState('2');
   const [preferredDate, setPreferredDate] = useState('');
 
-  const cityName = tour.destinationName || tour.city || 'Egypt';
+  const cityName =
+    (tour.destination ? getLocalizedValue(tour.destination, 'name', language) : '') ||
+    getLocalizedValue(tour, 'city', language) ||
+    tour.destinationName ||
+    t('card_egypt', 'Egypt');
   const localizedIncluded = getLocalizedList(tour, 'included', language);
-  const inclusionsList = localizedIncluded.length > 0 ? localizedIncluded : (tour.inclusions || tour.included || []);
+  const inclusionsList =
+    localizedIncluded.length > 0 ? localizedIncluded : (tour.inclusions || tour.included || []);
   const exclusionsList = getLocalizedList(tour, 'excluded', language);
   const highlightsList = getLocalizedList(tour, 'highlights', language);
   const itineraryList = tour.itinerary || [];
+  const localizedItinTitles = getLocalizedTransList(tour, 'itineraryTitles', language);
+  const localizedItinDescs = getLocalizedTransList(tour, 'itineraryDescs', language);
+
   const gallery = Array.from(
     new Set(
       [
@@ -67,15 +83,15 @@ export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({
           <>
             <Breadcrumbs
               items={[
-                { label: 'Tours', path: '/tours' },
+                { label: t('nav_tours', 'Tours'), path: '/tours' },
                 { label: cityName, path: tour.destinationSlug ? `/destinations/${tour.destinationSlug}` : undefined },
                 { label: displayTitle }
               ]}
             />
             <div className={styles.metaBadges}>
-              <span className={styles.categoryBadge}>{tour.category}</span>
-              {tour.badge && <span className={styles.featuredBadge}>{tour.badge}</span>}
-              {tour.discount && (
+              <span className={styles.categoryBadge}>{displayCategory}</span>
+              {displayBadge && <span className={styles.featuredBadge}>{displayBadge}</span>}
+              {displayDiscount && (
                 <span
                   style={{
                     background: 'linear-gradient(135deg, #b91c1c, #dc2626)',
@@ -88,11 +104,11 @@ export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({
                     letterSpacing: '0.06em',
                   }}
                 >
-                  {tour.discount}
+                  {displayDiscount}
                 </span>
               )}
               <span className={styles.ratingBadge}>
-                ⭐ {tour.rating} ({tour.reviewsCount || 640} reviews)
+                ⭐ {tour.rating} ({tour.reviewsCount || 640} {t('detail_reviews_word', 'reviews')})
               </span>
             </div>
           </>
@@ -101,9 +117,9 @@ export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({
         <p className={styles.quickDetails}>
           <span>📍 {cityName}</span>
           <span>•</span>
-          <span>⏱️ {tour.duration}</span>
+          <span>⏱️ {displayDuration}</span>
           <span>•</span>
-          <span>👥 100% Private Guided Tour</span>
+          <span>👥 {t('detail_private_guided_tour', '100% Private Guided Tour')}</span>
         </p>
       </PageHero>
 
@@ -114,12 +130,14 @@ export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({
             {/* Left Column: Details & Itinerary */}
             <div className={styles.mainCol}>
               <div className={styles.card}>
-                <h2 className={styles.cardHeading}>Tour Overview</h2>
+                <h2 className={styles.cardHeading}>{t('detail_tour_overview', 'Tour Overview')}</h2>
                 <p className={styles.overviewText}>{desc}</p>
 
                 {highlightsList.length > 0 && (
                   <>
-                    <h3 className={styles.subHeading}>Curated Highlights</h3>
+                    <h3 className={styles.subHeading}>
+                      {t('card_curated_highlights', 'Curated Highlights')}
+                    </h3>
                     <div className={styles.highlightsGrid}>
                       {highlightsList.map((highlight, index) => (
                         <div key={index} className={styles.highlightItem}>
@@ -134,28 +152,36 @@ export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({
                 {/* Linked Destination */}
                 <LinkedDestinationsSection
                   destinations={tour.destination ? [tour.destination] : undefined}
-                  title="Featured Destination"
+                  title={t('linked_featured_destination', 'Featured Destination')}
                 />
 
                 {/* Visual Gallery */}
                 {gallery.length > 0 && (
                   <div className={styles.gallerySection}>
-                    <h3 className={styles.subHeading}>Tour Imagery</h3>
-                    <ImageGallery images={gallery} alt={tour.title} />
+                    <h3 className={styles.subHeading}>
+                      {t('detail_tour_imagery', 'Tour Imagery')}
+                    </h3>
+                    <ImageGallery images={gallery} alt={displayTitle} />
                   </div>
                 )}
 
                 {/* Full Itinerary Timeline */}
                 {itineraryList.length > 0 && (
                   <>
-                    <h3 className={styles.subHeading}>Itinerary Timeline</h3>
+                    <h3 className={styles.subHeading}>
+                      {t('detail_itinerary_timeline', 'Itinerary Timeline')}
+                    </h3>
                     <div className={styles.timeline}>
                       {itineraryList.map((step, idx) => (
                         <div key={idx} className={styles.timelineStep}>
                           <div className={styles.stepMarker}>{idx + 1}</div>
                           <div className={styles.stepContent}>
-                            <h4 className={styles.stepTitle}>{step.title}</h4>
-                            <p className={styles.stepDesc}>{step.desc}</p>
+                            <h4 className={styles.stepTitle}>
+                              {localizedItinTitles[idx] || step.title}
+                            </h4>
+                            <p className={styles.stepDesc}>
+                              {localizedItinDescs[idx] || step.desc}
+                            </p>
                           </div>
                         </div>
                       ))}
@@ -166,7 +192,9 @@ export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({
                 {/* What's Included */}
                 {inclusionsList.length > 0 && (
                   <>
-                    <h3 className={styles.subHeading}>What’s Included</h3>
+                    <h3 className={styles.subHeading}>
+                      {t('detail_whats_included', 'What’s Included')}
+                    </h3>
                     <div className={styles.inclusionsList}>
                       {inclusionsList.map((item, index) => (
                         <div key={index} className={styles.inclusionItem}>
@@ -181,7 +209,9 @@ export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({
                 {/* What's Excluded */}
                 {exclusionsList.length > 0 && (
                   <>
-                    <h3 className={styles.subHeading}>What’s Excluded</h3>
+                    <h3 className={styles.subHeading}>
+                      {t('detail_whats_excluded', 'What’s Excluded')}
+                    </h3>
                     <div className={styles.inclusionsList}>
                       {exclusionsList.map((item, index) => (
                         <div key={index} className={styles.exclusionItem}>
@@ -196,7 +226,7 @@ export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({
                 {/* Reviews */}
                 <ReviewsSection
                   reviews={reviews}
-                  title="Traveler Reviews for This Tour"
+                  title={t('detail_reviews_tour', 'Traveler Reviews for This Tour')}
                   compact
                 />
               </div>
@@ -207,8 +237,8 @@ export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({
               <div className={styles.bookingCard}>
                 <div className={styles.priceRow}>
                   <div>
-                    <span className={styles.priceFrom}>From</span>
-                    {tour.discount && (
+                    <span className={styles.priceFrom}>{t('from_price', 'From')}</span>
+                    {displayDiscount && (
                       <span
                         style={{
                           display: 'inline-block',
@@ -222,7 +252,7 @@ export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({
                           textTransform: 'uppercase',
                         }}
                       >
-                        {tour.discount}
+                        {displayDiscount}
                       </span>
                     )}
                     <div>
@@ -239,15 +269,17 @@ export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({
                         </span>
                       )}
                       <span className={styles.priceVal}>${tour.price}</span>
-                      <span className={styles.pricePer}> / person</span>
+                      <span className={styles.pricePer}> {t('per_person_slash', '/ person')}</span>
                     </div>
                   </div>
-                  <span className={styles.guaranteeTag}>Best Price Guarantee</span>
+                  <span className={styles.guaranteeTag}>
+                    {t('detail_best_price_guarantee', 'Best Price Guarantee')}
+                  </span>
                 </div>
 
                 <div className={styles.bookingForm}>
                   <div className={styles.formGroup}>
-                    <label>Select Preferred Date</label>
+                    <label>{t('detail_select_preferred_date', 'Select Preferred Date')}</label>
                     <input
                       type="date"
                       value={preferredDate}
@@ -257,26 +289,26 @@ export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({
                   </div>
 
                   <div className={styles.formGroup}>
-                    <label>Party Size</label>
+                    <label>{t('detail_party_size', 'Party Size')}</label>
                     <select
                       value={partySize}
                       onChange={e => setPartySize(e.target.value)}
                       className={styles.formSelect}
                     >
-                      <option value="1">1 Traveler (Solo)</option>
-                      <option value="2">2 Travelers (Couples)</option>
-                      <option value="3">3 Travelers</option>
-                      <option value="4">4 Travelers (Small Group)</option>
-                      <option value="5+">5+ Travelers (Private Group)</option>
+                      <option value="1">{t('detail_party_1', '1 Traveler (Solo)')}</option>
+                      <option value="2">{t('detail_party_2', '2 Travelers (Couples)')}</option>
+                      <option value="3">{t('detail_party_3', '3 Travelers')}</option>
+                      <option value="4">{t('detail_party_4', '4 Travelers (Small Group)')}</option>
+                      <option value="5+">{t('detail_party_5', '5+ Travelers (Private Group)')}</option>
                     </select>
                   </div>
 
                   <Link to={reservationUrl} className={styles.reserveBtn}>
-                    Book This Tour
+                    {t('detail_book_this_tour', 'Book This Tour')}
                   </Link>
 
                   <p className={styles.policyNote}>
-                    🔒 Free cancellation up to 48 hours prior. No deposit needed for initial reservation inquiry.
+                    🔒 {t('detail_free_cancel_note', 'Free cancellation up to 48 hours prior. No deposit needed for initial reservation inquiry.')}
                   </p>
                 </div>
               </div>

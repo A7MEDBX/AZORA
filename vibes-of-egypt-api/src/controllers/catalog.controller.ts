@@ -1,4 +1,5 @@
 import type { Request, Response } from 'express';
+import { resolveRequestedLanguage } from '../config/languages';
 import * as cruiseService from '../services/cruise.service';
 import * as destinationService from '../services/destination.service';
 import * as experienceService from '../services/experience.service';
@@ -26,79 +27,96 @@ function getValidatedSlug(req: Request, res: Response): string {
   return params?.slug ?? String(req.params.slug ?? '');
 }
 
-export async function getDestinations(_req: Request, res: Response): Promise<void> {
-  const data = await destinationService.listDestinations();
+function getLang(req: Request) {
+  return resolveRequestedLanguage(req.query.lang, req.headers['accept-language']);
+}
+
+export async function getDestinations(req: Request, res: Response): Promise<void> {
+  const lang = getLang(req);
+  const data = await destinationService.listDestinations(lang);
   res.status(200).json({ data, total: data.length });
 }
 
 export async function getDestinationBySlug(req: Request, res: Response): Promise<void> {
   const slug = getValidatedSlug(req, res);
-  const data = await destinationService.getDestinationBySlug(slug);
+  const lang = getLang(req);
+  const data = await destinationService.getDestinationBySlug(slug, lang);
   res.status(200).json({ data });
 }
 
-export async function getTours(_req: Request, res: Response): Promise<void> {
+export async function getTours(req: Request, res: Response): Promise<void> {
   const query = getValidatedQuery<ToursQuery>(res);
-  const data = await tourService.listTours(query);
+  const lang = getLang(req);
+  const data = await tourService.listTours({ ...query, lang });
   res.status(200).json({ data, total: data.length });
 }
 
 export async function getTourBySlug(req: Request, res: Response): Promise<void> {
   const slug = getValidatedSlug(req, res);
-  const data = await tourService.getTourBySlug(slug);
+  const lang = getLang(req);
+  const data = await tourService.getTourBySlug(slug, lang);
   res.status(200).json({ data });
 }
 
-export async function getPackages(_req: Request, res: Response): Promise<void> {
+export async function getPackages(req: Request, res: Response): Promise<void> {
   const query = getValidatedQuery<PackagesQuery>(res);
-  const data = await packageService.listPackages(query);
+  const lang = getLang(req);
+  const data = await packageService.listPackages({ ...query, lang });
   res.status(200).json({ data, total: data.length });
 }
 
 export async function getPackageBySlug(req: Request, res: Response): Promise<void> {
   const slug = getValidatedSlug(req, res);
-  const data = await packageService.getPackageBySlug(slug);
+  const lang = getLang(req);
+  const data = await packageService.getPackageBySlug(slug, lang);
   res.status(200).json({ data });
 }
 
-export async function getCruises(_req: Request, res: Response): Promise<void> {
+export async function getCruises(req: Request, res: Response): Promise<void> {
   const query = getValidatedQuery<CruisesQuery>(res);
-  const data = await cruiseService.listCruises(query);
+  const lang = getLang(req);
+  const data = await cruiseService.listCruises({ ...query, lang });
   res.status(200).json({ data, total: data.length });
 }
 
 export async function getCruiseBySlug(req: Request, res: Response): Promise<void> {
   const slug = getValidatedSlug(req, res);
-  const data = await cruiseService.getCruiseBySlug(slug);
+  const lang = getLang(req);
+  const data = await cruiseService.getCruiseBySlug(slug, lang);
   res.status(200).json({ data });
 }
 
-export async function getExperiences(_req: Request, res: Response): Promise<void> {
+export async function getExperiences(req: Request, res: Response): Promise<void> {
   const query = getValidatedQuery<ExperiencesQuery>(res);
-  const data = await experienceService.listExperiences(query);
+  const lang = getLang(req);
+  const data = await experienceService.listExperiences({ ...query, lang });
   res.status(200).json({ data, total: data.length });
 }
 
 export async function getExperienceBySlug(req: Request, res: Response): Promise<void> {
   const slug = getValidatedSlug(req, res);
-  const data = await experienceService.getExperienceBySlug(slug);
+  const lang = getLang(req);
+  const data = await experienceService.getExperienceBySlug(slug, lang);
   res.status(200).json({ data });
 }
 
-export async function getJournalArticles(_req: Request, res: Response): Promise<void> {
+export async function getJournalArticles(req: Request, res: Response): Promise<void> {
   const query = getValidatedQuery<JournalQuery>(res);
-  const data = await journalService.listJournalArticles(query);
+  const lang = getLang(req);
+  const data = await journalService.listJournalArticles({ ...query, lang });
   res.status(200).json({ data, total: data.length });
 }
 
 export async function getJournalArticleBySlug(req: Request, res: Response): Promise<void> {
   const slug = getValidatedSlug(req, res);
-  const data = await journalService.getJournalArticleBySlug(slug);
+  const lang = getLang(req);
+  const data = await journalService.getJournalArticleBySlug(slug, lang);
   res.status(200).json({ data });
 }
 
-export async function getSpecialOffers(_req: Request, res: Response): Promise<void> {
-  const data = await offerService.listActiveSpecialOffers();
+export async function getSpecialOffers(req: Request, res: Response): Promise<void> {
+  const lang = getLang(req);
+  const data = await offerService.listActiveSpecialOffers(lang);
   res.status(200).json({ data, total: data.length });
 }
 

@@ -30,6 +30,7 @@ export interface DestinationSummaryRow {
   name: string;
   category?: string;
   image_url?: string;
+  translations?: TranslationsMap | null;
   is_published?: boolean;
 }
 

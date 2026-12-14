@@ -1,23 +1,24 @@
 import React from 'react';
+import { useLanguage } from '@/context/LanguageContext';
 import { Button } from '@/components/ui';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import styles from './NotFound.module.css';
 
 export default function NotFoundPage() {
+  const { t } = useLanguage();
+
   usePageMeta({
-    title: 'Page Not Found — Lost Among the Sands',
-    description: 'The ancient tomb or sanctuary you are seeking appears to have shifted with the desert winds.'
+    title: t('notfound_404_title', 'Lost Among the Sands'),
+    description: t('notfound_404_desc')
   });
 
   return (
     <div className={styles.notFoundWrap}>
-      <span className={styles.overline}>Error 404 — Desert Mirage</span>
-      <h1 className={styles.title}>Lost Among the Sands</h1>
-      <p className={styles.description}>
-        The ancient tomb or sanctuary you are seeking appears to have shifted with the desert winds.
-      </p>
+      <span className={styles.overline}>{t('notfound_404_overline', 'Error 404 — Desert Mirage')}</span>
+      <h1 className={styles.title}>{t('notfound_404_title', 'Lost Among the Sands')}</h1>
+      <p className={styles.description}>{t('notfound_404_desc')}</p>
       <Button to="/" variant="primary" size="lg">
-        Return to the Nile Riverbank
+        {t('notfound_404_cta', 'Return to the Nile Riverbank')}
       </Button>
     </div>
   );

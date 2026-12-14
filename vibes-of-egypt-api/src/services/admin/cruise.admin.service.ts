@@ -4,6 +4,7 @@ import { AppError } from '../../types/api';
 import type { CruiseDto } from '../../types/catalog';
 import type { CruiseRow } from '../../types/database';
 import { throwDbError } from '../../utils/dbError';
+import { scheduleRecordTranslation } from '../translation.service';
 import {
   resolveIsPublished,
   type AdminListQuery,
@@ -100,7 +101,9 @@ export async function createAdminCruise(input: CreateCruiseInput): Promise<Admin
     throwDbError(error ?? { message: 'Insert failed' }, 'Failed to create cruise');
   }
 
-  return toAdminDto(data as CruiseRow);
+  const row = data as CruiseRow;
+  scheduleRecordTranslation('cruises', row as unknown as Record<string, unknown>);
+  return toAdminDto(row);
 }
 
 export async function updateAdminCruise(
@@ -150,7 +153,9 @@ export async function updateAdminCruise(
   if (error) throwDbError(error, 'Failed to update cruise');
   if (!data) throw new AppError(`Cruise "${id}" not found`, 404, 'NOT_FOUND');
 
-  return toAdminDto(data as CruiseRow);
+  const row = data as CruiseRow;
+  scheduleRecordTranslation('cruises', row as unknown as Record<string, unknown>);
+  return toAdminDto(row);
 }
 
 export async function deleteAdminCruise(id: string): Promise<void> {

@@ -1,5 +1,6 @@
 import React, { useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useLanguage } from '@/context/LanguageContext';
 import { MegaMenuConfig } from '@/data/navigation';
 import styles from './Navigation.module.css';
 
@@ -16,6 +17,7 @@ export const MegaMenu: React.FC<MegaMenuProps> = ({
   onClose,
   className = '',
 }) => {
+  const { t } = useLanguage();
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -41,7 +43,9 @@ export const MegaMenu: React.FC<MegaMenuProps> = ({
       <div className={styles.megaMenuGrid}>
         {config.columns.map((col, idx) => (
           <div key={idx}>
-            <span className={styles.menuHeading}>{col.heading}</span>
+            <span className={styles.menuHeading}>
+              {col.headingKey ? t(col.headingKey, col.heading) : col.heading}
+            </span>
             <ul className={styles.menuList}>
               {col.items.map((item, itemIdx) => (
                 <li key={itemIdx}>
@@ -50,9 +54,11 @@ export const MegaMenu: React.FC<MegaMenuProps> = ({
                     className={styles.menuItem}
                     onClick={onClose}
                   >
-                    <span>{item.label}</span>
+                    <span>{item.labelKey ? t(item.labelKey, item.label) : item.label}</span>
                     {item.description && (
-                      <span className={styles.menuItemDesc}>{item.description}</span>
+                      <span className={styles.menuItemDesc}>
+                        {item.descKey ? t(item.descKey, item.description) : item.description}
+                      </span>
                     )}
                   </Link>
                 </li>
@@ -68,7 +74,9 @@ export const MegaMenu: React.FC<MegaMenuProps> = ({
           className={styles.menuViewAll}
           onClick={onClose}
         >
-          {config.viewAllLink.label}
+          {config.viewAllLink.labelKey
+            ? t(config.viewAllLink.labelKey, config.viewAllLink.label)
+            : config.viewAllLink.label}
         </Link>
       )}
     </div>

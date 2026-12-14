@@ -5,7 +5,12 @@ import { PageHero } from '@/components/common/PageHero';
 import { PackageCard, ExperienceCard } from '@/components/cards';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useLanguage } from '@/context/LanguageContext';
-import { getLocalizedList, getLocalizedValue } from '@/utils/localize';
+import {
+  getLocalizedList,
+  getLocalizedTransField,
+  getLocalizedTransList,
+  getLocalizedValue,
+} from '@/utils/localize';
 import type { DestinationDetailTemplateProps } from './types';
 import styles from './DestinationDetailTemplate.module.css';
 
@@ -13,22 +18,55 @@ export const DestinationDetailTemplate: React.FC<DestinationDetailTemplateProps>
   destination,
   relatedTours = []
 }) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const displayName = getLocalizedValue(destination, 'name', language);
   const displayTagline = getLocalizedValue(destination, 'tagline', language);
   const displayShortDesc = getLocalizedValue(destination, 'shortDescription', language);
   const displayDescription = getLocalizedValue(destination, 'description', language);
+  const displayCategory = getLocalizedValue(destination, 'category', language);
+  const displayBestSeason =
+    getLocalizedTransField(
+      destination,
+      'bestSeason',
+      language,
+      destination.practicalInfo?.bestSeason ?? ''
+    ) || getLocalizedValue(destination, 'bestTimeToVisit', language);
+  const displayClimate = getLocalizedTransField(
+    destination,
+    'climate',
+    language,
+    destination.practicalInfo?.climate ?? ''
+  );
+  const displayAirport = getLocalizedTransField(
+    destination,
+    'airport',
+    language,
+    destination.practicalInfo?.airport ?? ''
+  );
+  const displayStay = getLocalizedTransField(
+    destination,
+    'recommendedStay',
+    language,
+    destination.practicalInfo?.recommendedStay ?? ''
+  );
+  const localTips = getLocalizedTransList(
+    destination,
+    'localTips',
+    language,
+    destination.practicalInfo?.localTips ?? []
+  );
 
   usePageMeta({
-    title: `${displayName} — Luxury Guide & Private Itineraries`,
+    title: `${displayName} — ${t('nav_destinations', 'Destinations')}`,
     description: displayShortDesc || displayDescription,
     image: destination.heroImage || destination.image
   });
 
   const highlights = getLocalizedList(destination, 'highlights', language);
-  const gallery = Array.isArray(destination.gallery) && destination.gallery.length > 0
-    ? destination.gallery
-    : [destination.image];
+  const gallery =
+    Array.isArray(destination.gallery) && destination.gallery.length > 0
+      ? destination.gallery
+      : [destination.image];
 
   return (
     <div className={styles.pageWrap}>
@@ -38,13 +76,13 @@ export const DestinationDetailTemplate: React.FC<DestinationDetailTemplateProps>
         align="start"
         imageUrl={destination.heroImage || destination.image}
         imageAlt={displayName}
-        overline={destination.category}
+        overline={displayCategory}
         title={displayName}
         subtitle={displayTagline}
         breadcrumbs={
           <Breadcrumbs
             items={[
-              { label: 'Destinations', path: '/destinations' },
+              { label: t('nav_destinations', 'Destinations'), path: '/destinations' },
               { label: displayName }
             ]}
           />
@@ -58,12 +96,16 @@ export const DestinationDetailTemplate: React.FC<DestinationDetailTemplateProps>
             {/* Left Column: Story & Highlights */}
             <div className={styles.mainCol}>
               <div className={styles.storyCard}>
-                <h2 className={styles.sectionHeading}>The Essence of {displayName}</h2>
+                <h2 className={styles.sectionHeading}>
+                  {t('detail_essence_of', 'The Essence of')} {displayName}
+                </h2>
                 <p className={styles.descriptionText}>{displayDescription}</p>
 
                 {highlights.length > 0 && (
                   <>
-                    <h3 className={styles.subHeading}>Unmissable Highlights</h3>
+                    <h3 className={styles.subHeading}>
+                      {t('detail_unmissable_highlights', 'Unmissable Highlights')}
+                    </h3>
                     <div className={styles.highlightsGrid}>
                       {highlights.map((highlight, index) => (
                         <div key={index} className={styles.highlightItem}>
@@ -78,8 +120,10 @@ export const DestinationDetailTemplate: React.FC<DestinationDetailTemplateProps>
                 {/* Gallery */}
                 {gallery.length > 0 && (
                   <div className={styles.gallerySection}>
-                    <h3 className={styles.subHeading}>Visual Journey</h3>
-                    <ImageGallery images={gallery} alt={destination.name} />
+                    <h3 className={styles.subHeading}>
+                      {t('detail_visual_journey', 'Visual Journey')}
+                    </h3>
+                    <ImageGallery images={gallery} alt={displayName} />
                   </div>
                 )}
               </div>
@@ -88,30 +132,41 @@ export const DestinationDetailTemplate: React.FC<DestinationDetailTemplateProps>
               {relatedTours.length > 0 && (
                 <div className={styles.toursSection}>
                   <h2 className={styles.sectionHeading}>
-                    Available Private Tours in {destination.name} ({relatedTours.length})
+                    {t('detail_available_tours_in', 'Available Private Tours in')} {displayName} ({relatedTours.length})
                   </h2>
 
                   <div className={styles.toursList}>
                     {relatedTours.map(tour => {
-                      const tourDesc = tour.overview || tour.description || tour.subheadline || '';
+                      const tourTitle = getLocalizedValue(tour, 'title', language);
+                      const tourCategory =
+                        getLocalizedValue(tour, 'category', language) ||
+                        t('private_tour', 'Private Tour');
+                      const tourDuration = getLocalizedValue(tour, 'duration', language);
+                      const tourDiscount = getLocalizedValue(tour, 'discount', language);
+                      const tourDesc =
+                        getLocalizedValue(tour, 'overview', language) ||
+                        getLocalizedValue(tour, 'description', language) ||
+                        getLocalizedValue(tour, 'subheadline', language);
                       return (
                         <div key={tour.id} className={styles.tourCard}>
                           <img
                             src={tour.image}
-                            alt={tour.title}
+                            alt={tourTitle}
                             className={styles.tourImg}
                             loading="lazy"
                           />
                           <div className={styles.tourDetails}>
                             <div className={styles.tourHeader}>
-                              <span className={styles.tourCategory}>{tour.category || 'Private Tour'}</span>
-                              <span className={styles.tourDuration}>⏱️ {tour.duration || 'Full Day'}</span>
+                              <span className={styles.tourCategory}>{tourCategory}</span>
+                              {tourDuration && (
+                                <span className={styles.tourDuration}>⏱️ {tourDuration}</span>
+                              )}
                             </div>
-                            <h3 className={styles.tourTitle}>{tour.title}</h3>
+                            <h3 className={styles.tourTitle}>{tourTitle}</h3>
                             <p className={styles.tourOverview}>{tourDesc}</p>
                             <div className={styles.tourFooter}>
                               <div>
-                                <span className={styles.priceLabel}>From</span>
+                                <span className={styles.priceLabel}>{t('from_price', 'From')}</span>
                                 {tour.originalPrice && tour.originalPrice > tour.price && (
                                   <span
                                     style={{
@@ -125,8 +180,8 @@ export const DestinationDetailTemplate: React.FC<DestinationDetailTemplateProps>
                                   </span>
                                 )}
                                 <span className={styles.priceVal}>${tour.price}</span>
-                                <span className={styles.pricePer}> / person</span>
-                                {tour.discount && (
+                                <span className={styles.pricePer}> {t('per_person_slash', '/ person')}</span>
+                                {tourDiscount && (
                                   <span
                                     style={{
                                       marginLeft: '0.45rem',
@@ -139,12 +194,12 @@ export const DestinationDetailTemplate: React.FC<DestinationDetailTemplateProps>
                                       textTransform: 'uppercase',
                                     }}
                                   >
-                                    {tour.discount}
+                                    {tourDiscount}
                                   </span>
                                 )}
                               </div>
                               <Link to={`/tours/${tour.slug || tour.id}`} className={styles.bookBtn}>
-                                Explore Tour
+                                {t('detail_explore_tour', 'Explore Tour')}
                               </Link>
                             </div>
                           </div>
@@ -154,11 +209,12 @@ export const DestinationDetailTemplate: React.FC<DestinationDetailTemplateProps>
                   </div>
                 </div>
               )}
+
               {/* Linked Packages */}
               {Array.isArray(destination.packages) && destination.packages.length > 0 && (
                 <div className={styles.toursSection}>
                   <h2 className={styles.sectionHeading}>
-                    Multi-Day Packages Including {destination.name} ({destination.packages.length})
+                    {t('detail_packages_including', 'Multi-Day Packages Including')} {displayName} ({destination.packages.length})
                   </h2>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1.5rem' }}>
                     {destination.packages.map((pkg) => (
@@ -172,7 +228,7 @@ export const DestinationDetailTemplate: React.FC<DestinationDetailTemplateProps>
               {Array.isArray(destination.experiences) && destination.experiences.length > 0 && (
                 <div className={styles.toursSection}>
                   <h2 className={styles.sectionHeading}>
-                    Curated Experiences in {destination.name} ({destination.experiences.length})
+                    {t('detail_experiences_in', 'Curated Experiences in')} {displayName} ({destination.experiences.length})
                   </h2>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1.5rem' }}>
                     {destination.experiences.map((exp) => (
@@ -182,48 +238,61 @@ export const DestinationDetailTemplate: React.FC<DestinationDetailTemplateProps>
                 </div>
               )}
             </div>
+
             <aside className={styles.sidebarCol}>
               <div className={styles.factsCard}>
-                <h3 className={styles.factsHeading}>Destination Intelligence</h3>
+                <h3 className={styles.factsHeading}>
+                  {t('detail_destination_intel', 'Destination Intelligence')}
+                </h3>
 
                 <div className={styles.factItem}>
-                  <span className={styles.factLabel}>Region & Classification</span>
-                  <span className={styles.factValue}>{destination.category}</span>
-                </div>
-
-                <div className={styles.factItem}>
-                  <span className={styles.factLabel}>Optimal Visiting Season</span>
-                  <span className={styles.factValue}>
-                    {destination.practicalInfo?.bestSeason || destination.bestTimeToVisit}
+                  <span className={styles.factLabel}>
+                    {t('detail_region_class', 'Region & Classification')}
                   </span>
+                  <span className={styles.factValue}>{displayCategory}</span>
                 </div>
 
-                {destination.practicalInfo?.climate && (
+                {displayBestSeason && (
                   <div className={styles.factItem}>
-                    <span className={styles.factLabel}>Climate & Terrain</span>
-                    <span className={styles.factValue}>{destination.practicalInfo.climate}</span>
+                    <span className={styles.factLabel}>
+                      {t('detail_optimal_season', 'Optimal Visiting Season')}
+                    </span>
+                    <span className={styles.factValue}>{displayBestSeason}</span>
                   </div>
                 )}
 
-                {destination.practicalInfo?.airport && (
+                {displayClimate && (
                   <div className={styles.factItem}>
-                    <span className={styles.factLabel}>Arrival Hub</span>
-                    <span className={styles.factValue}>{destination.practicalInfo.airport}</span>
+                    <span className={styles.factLabel}>
+                      {t('detail_climate_terrain', 'Climate & Terrain')}
+                    </span>
+                    <span className={styles.factValue}>{displayClimate}</span>
                   </div>
                 )}
 
-                {destination.practicalInfo?.recommendedStay && (
+                {displayAirport && (
                   <div className={styles.factItem}>
-                    <span className={styles.factLabel}>Recommended Stay</span>
-                    <span className={styles.factValue}>{destination.practicalInfo.recommendedStay}</span>
+                    <span className={styles.factLabel}>{t('detail_arrival_hub', 'Arrival Hub')}</span>
+                    <span className={styles.factValue}>{displayAirport}</span>
                   </div>
                 )}
 
-                {destination.practicalInfo?.localTips && destination.practicalInfo.localTips.length > 0 && (
+                {displayStay && (
                   <div className={styles.factItem}>
-                    <span className={styles.factLabel}>Curator’s Insider Tips</span>
+                    <span className={styles.factLabel}>
+                      {t('detail_recommended_stay', 'Recommended Stay')}
+                    </span>
+                    <span className={styles.factValue}>{displayStay}</span>
+                  </div>
+                )}
+
+                {localTips.length > 0 && (
+                  <div className={styles.factItem}>
+                    <span className={styles.factLabel}>
+                      {t('detail_insider_tips', 'Curator’s Insider Tips')}
+                    </span>
                     <ul className={styles.localTipsList}>
-                      {destination.practicalInfo.localTips.map((tip, idx) => (
+                      {localTips.map((tip, idx) => (
                         <li key={idx} className={styles.localTipItem}>
                           {tip}
                         </li>
@@ -233,15 +302,20 @@ export const DestinationDetailTemplate: React.FC<DestinationDetailTemplateProps>
                 )}
 
                 <div className={styles.factItem}>
-                  <span className={styles.factLabel}>Curated Experiences</span>
-                  <span className={styles.factValue}>{destination.tourCount || relatedTours.length}+ Private Itineraries</span>
+                  <span className={styles.factLabel}>
+                    {t('detail_curated_experiences_label', 'Curated Experiences')}
+                  </span>
+                  <span className={styles.factValue}>
+                    {destination.tourCount || relatedTours.length}+{' '}
+                    {t('detail_private_itineraries_suffix', 'Private Itineraries')}
+                  </span>
                 </div>
 
                 <Link
                   to={`/plan-your-trip?type=destination&slug=${encodeURIComponent(destination.slug)}`}
                   className={styles.customPlanBtn}
                 >
-                  Plan Bespoke {destination.name} Journey
+                  {t('detail_plan_bespoke_journey', 'Plan Bespoke Journey')} — {displayName}
                 </Link>
               </div>
             </aside>

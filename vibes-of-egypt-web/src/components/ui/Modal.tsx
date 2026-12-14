@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { useLanguage } from '@/context/LanguageContext';
 import styles from './UI.module.css';
 
 export interface ModalProps {
@@ -16,6 +17,7 @@ export const Modal: React.FC<ModalProps> = ({
   children,
   className = '',
 }) => {
+  const { t } = useLanguage();
   useEffect(() => {
     if (!isOpen) return;
 
@@ -52,7 +54,7 @@ export const Modal: React.FC<ModalProps> = ({
             type="button"
             className={styles.modalCloseBtn}
             onClick={onClose}
-            aria-label="Close dialog"
+            aria-label={t('modal_close', 'Close dialog')}
           >
             ✕
           </button>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { useLanguage } from '@/context/LanguageContext';
 import { fetchPackageBySlug, fetchPackages, fetchReviews } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { PackageDetailTemplate } from '@/templates';
@@ -7,19 +8,20 @@ import { PageHero } from '@/components/common/PageHero';
 
 export default function PackageDetailPage() {
   const { slug } = useParams<{ slug: string }>();
+  const { language, t } = useLanguage();
   const { data: pkg, isLoading } = useAsyncData(
-    () => (slug ? fetchPackageBySlug(slug) : Promise.resolve(null)),
-    [slug],
+    () => (slug ? fetchPackageBySlug(slug, language) : Promise.resolve(null)),
+    [slug, language],
     null
   );
   const { data: categoryPackages } = useAsyncData(
-    () => (pkg ? fetchPackages({ category: pkg.category }) : Promise.resolve([])),
-    [pkg?.category],
+    () => (pkg ? fetchPackages({ category: pkg.category, lang: language }) : Promise.resolve([])),
+    [pkg?.category, language],
     []
   );
   const { data: reviews } = useAsyncData(
-    () => (slug ? fetchReviews({ targetType: 'package', targetId: slug }) : Promise.resolve([])),
-    [slug],
+    () => (slug ? fetchReviews({ targetType: 'package', targetId: slug, lang: language }) : Promise.resolve([])),
+    [slug, language],
     []
   );
 
@@ -27,10 +29,10 @@ export default function PackageDetailPage() {
     return (
       <div style={{ padding: '8rem 2rem', textAlign: 'center' }}>
         <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '2rem', marginBottom: '1rem' }}>
-          Package Expedition Not Found
+          {t('notfound_package_title', 'Package Expedition Not Found')}
         </h2>
         <p style={{ color: 'var(--color-gray-600)', marginBottom: '1.5rem' }}>
-          This multi-day package itinerary could not be located.
+          {t('notfound_package_desc', 'This multi-day package itinerary could not be located.')}
         </p>
         <Link
           to="/packages"
@@ -43,7 +45,7 @@ export default function PackageDetailPage() {
             borderRadius: '9999px'
           }}
         >
-          ← Return to All Packages
+          {t('notfound_package_cta', '← Return to All Packages')}
         </Link>
       </div>
     );

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLanguage } from '@/context/LanguageContext';
 import { fetchTours } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { Container, EmptyState, CardGridSkeleton } from '@/components/ui';
@@ -9,12 +10,19 @@ import { usePageMeta } from '@/hooks/usePageMeta';
 import styles from './Tours.module.css';
 
 export default function ToursPage() {
-  const { data: tours, isLoading } = useAsyncData(() => fetchTours(), [], []);
+  const { language, t } = useLanguage();
+  const { data: tours, isLoading } = useAsyncData(
+    () => fetchTours({ lang: language }),
+    [language],
+    []
+  );
 
   usePageMeta({
-    title: 'Curated Private Tours & Expeditions',
-    description:
-      'Immerse yourself in world history with private day excursions and multi-day guided expeditions led by licensed Egyptologist historians.'
+    title: t('page_tours_title', 'Curated Private Tours'),
+    description: t(
+      'page_tours_subtitle',
+      'Immerse yourself in monumental history with bespoke private journeys led by Egyptologist guides, featuring climate-controlled transport and skip-the-line VIP privileges.'
+    )
   });
 
   const list = tours || [];
@@ -22,9 +30,12 @@ export default function ToursPage() {
   return (
     <div className={styles.pageWrap}>
       <PageHero
-        overline="Accredited Egyptologist Guidance"
-        title="Curated Private Tours"
-        subtitle="Immerse yourself in monumental history with bespoke private journeys led by Egyptologist guides, featuring climate-controlled transport and skip-the-line VIP privileges."
+        overline={t('page_tours_overline', 'Accredited Egyptologist Guidance')}
+        title={t('page_tours_title', 'Curated Private Tours')}
+        subtitle={t(
+          'page_tours_subtitle',
+          'Immerse yourself in monumental history with bespoke private journeys led by Egyptologist guides, featuring climate-controlled transport and skip-the-line VIP privileges.'
+        )}
         imageUrl={PAGE_COVERS.tours.url}
         imageAlt={PAGE_COVERS.tours.alt}
         objectPosition={PAGE_COVERS.tours.objectPosition}
@@ -43,9 +54,12 @@ export default function ToursPage() {
           ) : (
             <EmptyState
               icon="🗺️"
-              title="No Private Tours Available"
-              description="Our curated private tours will appear here shortly. You can also explore all journeys using the Filter page."
-              actionText="Open Filter"
+              title={t('page_tours_empty_title', 'No Private Tours Available')}
+              description={t(
+                'page_tours_empty_desc',
+                'Our curated private tours will appear here shortly. You can also explore all journeys using the Filter page.'
+              )}
+              actionText={t('page_tours_empty_cta', 'Open Filter')}
               actionTo="/filter"
             />
           )}

@@ -16,8 +16,10 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
   variant = 'editorial',
   className = '',
 }) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const displayName = getLocalizedValue(destination, 'name', language);
+  const displayCategory = getLocalizedValue(destination, 'category', language);
+  const displayBestTime = getLocalizedValue(destination, 'bestTimeToVisit', language);
   const highlights = getLocalizedList(destination, 'highlights', language).slice(0, 3);
   const brief =
     getLocalizedValue(destination, 'shortDescription', language) ||
@@ -39,12 +41,16 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
         />
         <div className={styles.destGradientOverlay} />
         <div className={styles.destContent}>
-          <span className={styles.destCategory}>{destination.category}</span>
+          <span className={styles.destCategory}>{displayCategory}</span>
           <h3 className={styles.destTitle}>{displayName}</h3>
           <div className={styles.destMeta}>
-            <span>{destination.tourCount || 0} Curated Tours</span>
+            <span>
+              {destination.tourCount || 0} {t('card_curated_tours', 'Curated Tours')}
+            </span>
             <span>•</span>
-            <span>From ${destination.startingPrice}</span>
+            <span>
+              {t('from_price', 'From')} ${destination.startingPrice}
+            </span>
           </div>
         </div>
       </Link>
@@ -59,23 +65,23 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
       <div className={styles.imageWrap}>
         <img
           src={destination.image}
-          alt={destination.name}
+          alt={displayName}
           className={styles.cardImg}
           loading="lazy"
           decoding="async"
         />
         <div className={styles.cardOverlay} />
         <div className={styles.imageTopBar}>
-          <span className={styles.badge}>{destination.category}</span>
-          {destination.bestTimeToVisit && (
-            <span className={styles.tagTopRight}>{destination.bestTimeToVisit}</span>
+          <span className={styles.badge}>{displayCategory}</span>
+          {displayBestTime && (
+            <span className={styles.tagTopRight}>{displayBestTime}</span>
           )}
         </div>
       </div>
 
       <div className={styles.cardBody}>
         <div className={styles.metaRow}>
-          <span className={styles.categoryTag}>{destination.category}</span>
+          <span className={styles.categoryTag}>{displayCategory}</span>
           {destination.arabicName && (
             <>
               <span className={styles.metaDot}>•</span>
@@ -89,7 +95,9 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
 
         {highlights.length > 0 && (
           <div className={styles.highlightsBox}>
-            <span className={styles.highlightsLabel}>Curated Highlights</span>
+            <span className={styles.highlightsLabel}>
+              {t('card_curated_highlights', 'Curated Highlights')}
+            </span>
             <ul className={styles.highlightsList}>
               {highlights.map((h, idx) => (
                 <li key={idx} className={styles.highlightItem}>
@@ -105,14 +113,14 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
 
         <div className={styles.cardFooter}>
           <div className={styles.priceGroup}>
-            <span className={styles.priceFrom}>From</span>
+            <span className={styles.priceFrom}>{t('from_price', 'From')}</span>
             <div>
               <span className={styles.priceVal}>${destination.startingPrice || 0}</span>
-              <span className={styles.pricePer}> / tour</span>
+              <span className={styles.pricePer}> {t('per_tour', '/ tour')}</span>
             </div>
           </div>
           <span className={styles.cardActionBtn}>
-            {destination.tourCount || 0} Tours →
+            {destination.tourCount || 0} {t('card_tours_arrow', 'Tours →')}
           </span>
         </div>
       </div>

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLanguage } from '@/context/LanguageContext';
 import styles from './FilterBar.module.css';
 
 export interface FilterOption {
@@ -22,17 +23,20 @@ export const FilterBar: React.FC<FilterBarProps> = ({
   categories,
   activeCategory,
   onSelectCategory,
-  categoryLabel = 'Category:',
+  categoryLabel,
   dropdownOptions,
   dropdownValue,
   onDropdownChange,
-  dropdownLabel = 'Destination:',
+  dropdownLabel,
   className = ''
 }) => {
+  const { t } = useLanguage();
+  const resolvedCategoryLabel = categoryLabel ?? t('filter_bar_category', 'Category:');
+  const resolvedDropdownLabel = dropdownLabel ?? t('filter_bar_destination', 'Destination:');
   return (
     <div className={`${styles.filterBar} ${className}`}>
       <div className={styles.filterPills}>
-        <span className={styles.filterLabel}>{categoryLabel}</span>
+        <span className={styles.filterLabel}>{resolvedCategoryLabel}</span>
         {categories.map(cat => (
           <button
             key={cat.value}
@@ -49,7 +53,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
 
       {dropdownOptions && dropdownOptions.length > 0 && onDropdownChange && (
         <div className={styles.dropdownWrap}>
-          <span className={styles.filterLabel}>{dropdownLabel}</span>
+          <span className={styles.filterLabel}>{resolvedDropdownLabel}</span>
           <select
             value={dropdownValue}
             onChange={e => onDropdownChange(e.target.value)}

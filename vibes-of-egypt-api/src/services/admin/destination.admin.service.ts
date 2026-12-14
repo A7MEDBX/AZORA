@@ -4,6 +4,7 @@ import { AppError } from '../../types/api';
 import type { DestinationDto } from '../../types/catalog';
 import type { DestinationRow } from '../../types/database';
 import { throwDbError } from '../../utils/dbError';
+import { scheduleRecordTranslation } from '../translation.service';
 import {
   resolveIsPublished,
   type AdminListQuery,
@@ -102,7 +103,9 @@ export async function createAdminDestination(
     throwDbError(error ?? { message: 'Insert failed' }, 'Failed to create destination');
   }
 
-  return toAdminDto(data as DestinationRow);
+  const row = data as DestinationRow;
+  scheduleRecordTranslation('destinations', row as unknown as Record<string, unknown>);
+  return toAdminDto(row);
 }
 
 export async function updateAdminDestination(
@@ -143,7 +146,9 @@ export async function updateAdminDestination(
   if (error) throwDbError(error, 'Failed to update destination');
   if (!data) throw new AppError(`Destination "${id}" not found`, 404, 'NOT_FOUND');
 
-  return toAdminDto(data as DestinationRow);
+  const row = data as DestinationRow;
+  scheduleRecordTranslation('destinations', row as unknown as Record<string, unknown>);
+  return toAdminDto(row);
 }
 
 export async function deleteAdminDestination(id: string): Promise<void> {

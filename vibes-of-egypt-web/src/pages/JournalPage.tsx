@@ -10,21 +10,30 @@ import { usePageMeta } from '@/hooks/usePageMeta';
 import styles from './Journal.module.css';
 
 export default function JournalPage() {
-  const { t } = useLanguage();
-  const { data: articles, isLoading } = useAsyncData(() => fetchJournalArticles(), [], []);
+  const { language, t } = useLanguage();
+  const { data: articles, isLoading } = useAsyncData(
+    () => fetchJournalArticles({ lang: language }),
+    [language],
+    []
+  );
 
   usePageMeta({
-    title: 'The Egyptian Travel Journal — Insights & Travel Guides',
-    description:
-      'Essays, historical explorations, seasonal guides, and insider tips authored by resident Egyptologists and luxury travel designers.'
+    title: t('page_journal_title', 'Travel Journal & Magazine'),
+    description: t(
+      'page_journal_subtitle',
+      'Essays, historical explorations, and insider guides authored by resident Egyptologists and bespoke travel curators.'
+    )
   });
 
   return (
     <div className={styles.pageWrap}>
       <PageHero
-        overline="Stories & Insights"
-        title={`${t('nav_journal', 'Travel Journal')} & Magazine`}
-        subtitle="Essays, historical explorations, and insider guides authored by resident Egyptologists and bespoke travel curators."
+        overline={t('page_journal_overline', 'Stories & Insights')}
+        title={t('page_journal_title', 'Travel Journal & Magazine')}
+        subtitle={t(
+          'page_journal_subtitle',
+          'Essays, historical explorations, and insider guides authored by resident Egyptologists and bespoke travel curators.'
+        )}
         imageUrl={PAGE_COVERS.journal.url}
         imageAlt={PAGE_COVERS.journal.alt}
         objectPosition={PAGE_COVERS.journal.objectPosition}

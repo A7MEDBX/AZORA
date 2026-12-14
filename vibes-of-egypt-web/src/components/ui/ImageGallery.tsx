@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useLanguage } from '@/context/LanguageContext';
 import { Modal } from './Modal';
 import styles from './UI.module.css';
 
@@ -11,6 +12,7 @@ export interface ImageGalleryProps {
 }
 
 export const ImageGallery: React.FC<ImageGalleryProps> = ({ images, className = '', alt: defaultAlt }) => {
+  const { t } = useLanguage();
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
   const normalizedImages = (images || [])
@@ -100,7 +102,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({ images, className = 
                     fontWeight: 600,
                   }}
                 >
-                  ← Prev
+                  {t('gallery_prev', '← Prev')}
                 </button>
                 <span style={{ fontSize: '0.85rem', color: 'var(--color-gray-600)', fontWeight: 600 }}>
                   {activeIndex + 1} / {normalizedImages.length}
@@ -117,7 +119,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({ images, className = 
                     fontWeight: 600,
                   }}
                 >
-                  Next →
+                  {t('gallery_next', 'Next →')}
                 </button>
               </div>
             )}

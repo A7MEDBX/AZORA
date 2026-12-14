@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useLanguage } from '@/context/LanguageContext';
 import type { SearchResultItem } from '@/lib/catalog';
 import { searchCatalogApi } from '@/services/catalogService';
 import styles from './Navigation.module.css';
@@ -9,14 +10,34 @@ export interface SearchOverlayProps {
   onClose: () => void;
 }
 
-const POPULAR_TERMS = ['Pyramids', 'Luxor', 'Nile Cruise', 'Dahabiya', 'Abu Simbel', 'Red Sea'];
+const POPULAR_TERMS = [
+  { query: 'Pyramids', labelKey: 'mega_dest_cairo_label' },
+  { query: 'Luxor', labelKey: 'search_city_luxor' },
+  { query: 'Nile Cruise', labelKey: 'nav_cruises' },
+  { query: 'Dahabiya', labelKey: 'nav_dahabiya' },
+  { query: 'Abu Simbel', labelKey: 'mega_dest_abu_simbel_label' },
+  { query: 'Red Sea', labelKey: 'search_city_red_sea' },
+];
 
 export const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose }) => {
+  const { language, t } = useLanguage();
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResultItem[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const translateType = (type: SearchResultItem['type']) => {
+    const map: Record<SearchResultItem['type'], string> = {
+      Destination: t('search_type_destination', 'Destination'),
+      Tour: t('search_type_tour', 'Tour'),
+      Package: t('search_type_package', 'Package'),
+      Cruise: t('search_type_cruise', 'Cruise'),
+      Experience: t('search_type_experience', 'Experience'),
+      Article: t('search_type_article', 'Article'),
+    };
+    return map[type] || type;
+  };
 
   useEffect(() => {
     if (isOpen) {
@@ -53,7 +74,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose })
     let cancelled = false;
     setIsSearching(true);
     const timer = window.setTimeout(() => {
-      searchCatalogApi(trimmed)
+      searchCatalogApi(trimmed, 'all', language)
         .then(items => {
           if (!cancelled) {
             setResults(items.slice(0, 8));
@@ -72,7 +93,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose })
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [query, isOpen]);
+  }, [query, isOpen, language]);
 
   if (!isOpen) return null;
 
@@ -102,9 +123,9 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose })
             type="search"
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder="Search pyramids, Luxor, packages, Nile cruises..."
+            placeholder={t('search_overlay_placeholder', 'Search pyramids, Luxor, packages, Nile cruises...')}
             className={styles.searchInput}
-            aria-label="Search catalog"
+            aria-label={t('nav_search', 'Search')}
           />
           {normalizedQuery && (
             <button
@@ -121,14 +142,14 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose })
                 whiteSpace: 'nowrap',
               }}
             >
-              Search
+              {t('nav_search', 'Search')}
             </button>
           )}
           <button
             type="button"
             className={styles.searchCloseBtn}
             onClick={onClose}
-            aria-label="Close search"
+            aria-label={t('modal_close', 'Close dialog')}
           >
             ✕
           </button>
@@ -146,14 +167,14 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose })
                 marginBottom: '0.85rem',
               }}
             >
-              Popular Searches
+              {t('search_popular_heading', 'Popular Searches')}
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.55rem' }}>
-              {POPULAR_TERMS.map(term => (
+              {POPULAR_TERMS.map(item => (
                 <button
-                  key={term}
+                  key={item.query}
                   type="button"
-                  onClick={() => setQuery(term)}
+                  onClick={() => setQuery(item.query)}
                   style={{
                     padding: '0.45rem 0.95rem',
                     borderRadius: '9999px',
@@ -165,7 +186,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose })
                     cursor: 'pointer',
                   }}
                 >
-                  {term}
+                  {t(item.labelKey, item.query)}
                 </button>
               ))}
             </div>
@@ -174,11 +195,11 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose })
           <div className={styles.searchResultsBox}>
             {isSearching ? (
               <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--color-gray-400)' }}>
-                Searching Egypt journeys...
+                {t('search_searching', 'Searching Egypt journeys...')}
               </div>
             ) : results.length === 0 ? (
               <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--color-gray-400)' }}>
-                No sanctuary or expedition found for &ldquo;{query}&rdquo;.
+                {t('search_no_results_overlay', 'No sanctuary or expedition found for')} &ldquo;{query}&rdquo;.
               </div>
             ) : (
               <div>
@@ -215,7 +236,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose })
                         )}
                       </div>
                     </div>
-                    <span className={styles.searchResultCategory}>{item.type}</span>
+                    <span className={styles.searchResultCategory}>{translateType(item.type)}</span>
                   </Link>
                 ))}
                 <Link
@@ -232,7 +253,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose })
                     textDecoration: 'none',
                   }}
                 >
-                  View all results for &ldquo;{normalizedQuery}&rdquo; →
+                  {t('search_view_all_results', 'View all results for')} &ldquo;{normalizedQuery}&rdquo; →
                 </Link>
               </div>
             )}

@@ -1,5 +1,7 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { Button } from '@/components/ui';
+import translationsData from '@/data/translations.json';
+import { isSupportedLanguage } from '@/config/languages';
 import styles from './ErrorBoundary.module.css';
 
 interface Props {
@@ -9,6 +11,20 @@ interface Props {
 interface State {
   hasError: boolean;
   error?: Error;
+}
+
+function getBoundaryText(key: string, fallback: string): string {
+  const dicts = translationsData as Record<string, Record<string, string>>;
+  let lang = 'en';
+  if (typeof window !== 'undefined') {
+    try {
+      const saved = window.localStorage.getItem('voe_language');
+      if (isSupportedLanguage(saved)) lang = saved;
+    } catch {
+      // ignore
+    }
+  }
+  return dicts[lang]?.[key] || dicts.en?.[key] || fallback;
 }
 
 export class ErrorBoundary extends Component<Props, State> {
@@ -28,20 +44,27 @@ export class ErrorBoundary extends Component<Props, State> {
     if (this.state.hasError) {
       return (
         <div className={styles.boundaryWrap}>
-          <span className={styles.overline}>Vibes of Egypt Concierge</span>
-          <h2 className={styles.title}>Something interrupted this view</h2>
+          <span className={styles.overline}>
+            {getBoundaryText('error_overline', 'Vibes of Egypt Concierge')}
+          </span>
+          <h2 className={styles.title}>
+            {getBoundaryText('error_title', 'Something interrupted this view')}
+          </h2>
           <p className={styles.description}>
-            Our guest experience team is refreshing the sanctuary records.
+            {getBoundaryText(
+              'error_desc',
+              'Our guest experience team is refreshing the sanctuary records.'
+            )}
           </p>
           <div className={styles.btnGroup}>
             <Button
               variant="primary"
               onClick={() => this.setState({ hasError: false })}
             >
-              Try Again
+              {getBoundaryText('btn_try_again', 'Try Again')}
             </Button>
             <Button variant="secondary" to="/">
-              Return Home
+              {getBoundaryText('btn_return_home', 'Return Home')}
             </Button>
           </div>
         </div>

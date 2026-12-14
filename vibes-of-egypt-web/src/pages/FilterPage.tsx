@@ -20,6 +20,8 @@ import {
   fetchExperiences,
 } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
+import { useLanguage } from '@/context/LanguageContext';
+import { getLocalizedList, getLocalizedValue } from '@/utils/localize';
 import { Container, EmptyState, HorizontalCardSkeleton } from '@/components/ui';
 import { PageHero } from '@/components/common/PageHero';
 import { PAGE_COVERS } from '@/constants/pageCovers';
@@ -42,6 +44,7 @@ interface UnifiedJourneyItem {
   price: number;
   priceUnit: string;
   duration: string;
+  rawDuration: string;
   category: string;
   destination: string;
   destinations: string[];
@@ -53,13 +56,6 @@ interface UnifiedJourneyItem {
 }
 
 const KIND_OPTIONS: JourneyKind[] = ['Tour', 'Package', 'Cruise', 'Experience'];
-
-const DURATION_OPTIONS: { value: DurationBucket; label: string }[] = [
-  { value: 'all', label: 'All Durations' },
-  { value: 'half-day', label: 'Half Day (3–5 Hours)' },
-  { value: 'full-day', label: 'Full Day (6–9 Hours)' },
-  { value: 'extended', label: 'Multi-Day / Extended' },
-];
 
 function classifyDuration(durationStr = '', kind: JourneyKind): DurationBucket {
   if (kind === 'Package' || kind === 'Cruise') return 'extended';
@@ -80,59 +76,116 @@ function classifyDuration(durationStr = '', kind: JourneyKind): DurationBucket {
 }
 
 export default function FilterPage() {
+  const { language, t } = useLanguage();
   const [searchParams] = useSearchParams();
   const initialQuery = searchParams.get('q') || '';
   const initialDest = searchParams.get('destination') || '';
 
-  const { data: tours, isLoading: loadingTours } = useAsyncData(() => fetchTours(), [], []);
-  const { data: packages, isLoading: loadingPackages } = useAsyncData(() => fetchPackages(), [], []);
-  const { data: cruises, isLoading: loadingCruises } = useAsyncData(() => fetchCruises(), [], []);
+  const { data: tours, isLoading: loadingTours } = useAsyncData(
+    () => fetchTours({ lang: language }),
+    [language],
+    []
+  );
+  const { data: packages, isLoading: loadingPackages } = useAsyncData(
+    () => fetchPackages({ lang: language }),
+    [language],
+    []
+  );
+  const { data: cruises, isLoading: loadingCruises } = useAsyncData(
+    () => fetchCruises({ lang: language }),
+    [language],
+    []
+  );
   const { data: experiences, isLoading: loadingExperiences } = useAsyncData(
-    () => fetchExperiences(),
-    [],
+    () => fetchExperiences({ lang: language }),
+    [language],
     []
   );
 
   const isLoading = loadingTours || loadingPackages || loadingCruises || loadingExperiences;
 
   usePageMeta({
-    title: 'Filter Journeys — Tours, Packages, Nile Cruises & Experiences',
-    description:
-      'Filter and compare curated Egypt day tours, multi-day luxury packages, Nile cruises, and bespoke experiences by destination, duration, type, and budget.',
+    title: t('filter_title', 'Filter & Explore Egypt Journeys'),
+    description: t(
+      'filter_subtitle',
+      'Refine private day tours, multi-day signature packages, luxury Nile cruises, and curated experiences by destination, duration, style, and budget.'
+    ),
   });
 
-  // Unify all bookable catalog items
+  const durationOptions: { value: DurationBucket; label: string }[] = [
+    { value: 'all', label: t('filter_dur_all', 'All Durations') },
+    { value: 'half-day', label: t('filter_dur_half', 'Half Day (3–5 Hours)') },
+    { value: 'full-day', label: t('filter_dur_full', 'Full Day (6–9 Hours)') },
+    { value: 'extended', label: t('filter_dur_extended', 'Multi-Day / Extended') },
+  ];
+
+  const translateKindPlural = (kind: JourneyKind): string => {
+    switch (kind) {
+      case 'Tour':
+        return t('filter_kind_tours', 'Day Tours');
+      case 'Package':
+        return t('filter_kind_packages', 'Packages');
+      case 'Cruise':
+        return t('filter_kind_cruises', 'Cruises');
+      case 'Experience':
+        return t('filter_kind_experiences', 'Experiences');
+    }
+  };
+
+  const translateKindSingular = (kind: JourneyKind): string => {
+    switch (kind) {
+      case 'Tour':
+        return t('search_type_tour', 'Tour');
+      case 'Package':
+        return t('search_type_package', 'Package');
+      case 'Cruise':
+        return t('search_type_cruise', 'Cruise');
+      case 'Experience':
+        return t('search_type_experience', 'Experience');
+    }
+  };
+
+  // Unify all bookable catalog items with full localization
   const allItems = useMemo<UnifiedJourneyItem[]>(() => {
     const list: UnifiedJourneyItem[] = [];
+    const perPersonUnit = t('per_person_slash', '/ person');
+    const perCabinUnit = t('per_cabin', '/ cabin');
+    const egyptLabel = t('card_egypt', 'Egypt');
 
-    for (const t of tours || []) {
-      const destName = (t.destinationName || t.city || 'Egypt').trim();
+    for (const item of tours || []) {
+      const destName = (
+        (item.destination ? getLocalizedValue(item.destination, 'name', language) : '') ||
+        getLocalizedValue(item, 'city', language) ||
+        item.destinationName ||
+        egyptLabel
+      ).trim();
+      const locInclusions = getLocalizedList(item, 'included', language);
+      const locHighlights = getLocalizedList(item, 'highlights', language);
       list.push({
-        id: `tour-${t.id}`,
+        id: `tour-${item.id}`,
         kind: 'Tour',
-        title: t.title,
-        url: `/tours/${t.slug || t.id}`,
-        image: t.image,
-        badge: t.badge || 'Day Tour',
-        discount: t.discount,
-        originalPrice: t.originalPrice,
-        price: Number(t.price) || 0,
-        priceUnit: '/ person',
-        duration: t.duration || 'Full Day',
-        category: (t.category || 'Private Guided').trim(),
+        title: getLocalizedValue(item, 'title', language),
+        url: `/tours/${item.slug || item.id}`,
+        image: item.image,
+        badge: getLocalizedValue(item, 'badge', language) || t('nav_daily_tours', 'Daily Tours'),
+        discount: getLocalizedValue(item, 'discount', language) || undefined,
+        originalPrice: item.originalPrice,
+        price: Number(item.price) || 0,
+        priceUnit: perPersonUnit,
+        duration: getLocalizedValue(item, 'duration', language) || t('filter_dur_full', 'Full Day'),
+        rawDuration: item.duration || 'Full Day',
+        category: (getLocalizedValue(item, 'category', language) || t('private_tour', 'Private Tour')).trim(),
         destination: destName,
         destinations: [destName],
-        destinationSlug: t.destinationSlug,
-        rating: t.rating,
-        summary: t.overview || t.description || t.subheadline || '',
-        tags: (
-          Array.isArray(t.inclusions) && t.inclusions.length > 0
-            ? t.inclusions
-            : Array.isArray(t.highlights)
-            ? t.highlights
-            : []
-        ).slice(0, 3),
-        featured: Boolean(t.featured),
+        destinationSlug: item.destinationSlug,
+        rating: item.rating,
+        summary:
+          getLocalizedValue(item, 'overview', language) ||
+          getLocalizedValue(item, 'description', language) ||
+          getLocalizedValue(item, 'subheadline', language) ||
+          '',
+        tags: (locInclusions.length > 0 ? locInclusions : locHighlights).slice(0, 3),
+        featured: Boolean(item.featured),
       });
     }
 
@@ -140,109 +193,131 @@ export default function FilterPage() {
       const linkedDests = Array.from(
         new Set(
           [
-            ...(p.destinationDetails || []).map((d) => d.name),
-            ...(p.destinationsCovered || []),
-            ...(p.destinations || []),
+            ...(p.destinationDetails || []).map((d) => getLocalizedValue(d, 'name', language)),
+            ...(p.destinationDetails && p.destinationDetails.length > 0
+              ? []
+              : p.destinationsCovered || []),
           ]
             .map((s) => s.trim())
             .filter(Boolean)
         )
       );
+      const locRoute = getLocalizedValue(p, 'route', language);
       const primaryDest =
-        linkedDests[0] || p.route?.split(/[•,–-]/)[0]?.trim() || 'Egypt';
+        linkedDests[0] || locRoute?.split(/[•,–-]/)[0]?.trim() || egyptLabel;
+      const locInclusions = getLocalizedList(p, 'inclusions', language);
+      const locHighlights = getLocalizedList(p, 'highlights', language);
       list.push({
         id: `pkg-${p.id}`,
         kind: 'Package',
-        title: p.title,
+        title: getLocalizedValue(p, 'title', language),
         url: `/packages/${p.slug || p.id}`,
         image: p.image,
-        badge: p.badge || 'Package',
-        discount: p.discount,
+        badge: getLocalizedValue(p, 'badge', language) || t('card_package_default', 'Package'),
+        discount: getLocalizedValue(p, 'discount', language) || undefined,
         originalPrice: p.originalPrice,
         price: Number(p.price) || 0,
-        priceUnit: '/ person',
-        duration: p.duration || `${p.durationDays || 7} Days`,
-        category: (p.category || 'Classic').trim(),
+        priceUnit: perPersonUnit,
+        duration:
+          getLocalizedValue(p, 'duration', language) ||
+          `${p.durationDays || 7} ${t('days', 'Days')}`,
+        rawDuration: p.duration || `${p.durationDays || 7} Days`,
+        category: (getLocalizedValue(p, 'category', language) || t('card_package_default', 'Package')).trim(),
         destination: linkedDests.length > 1 ? linkedDests.slice(0, 2).join(' • ') : primaryDest,
         destinations: linkedDests.length > 0 ? linkedDests : [primaryDest],
         rating: p.rating,
-        summary: p.overview || p.description || '',
-        tags: (
-          Array.isArray(p.inclusions) && p.inclusions.length > 0
-            ? p.inclusions
-            : Array.isArray(p.highlights)
-            ? p.highlights
-            : []
-        ).slice(0, 3),
+        summary:
+          getLocalizedValue(p, 'overview', language) ||
+          getLocalizedValue(p, 'description', language) ||
+          '',
+        tags: (locInclusions.length > 0 ? locInclusions : locHighlights).slice(0, 3),
         featured: Boolean(p.featured),
       });
     }
 
     for (const c of cruises || []) {
-      const routeStr = (c.route || 'Luxor to Aswan').trim();
+      const routeStr = (getLocalizedValue(c, 'route', language) || 'Luxor – Aswan').trim();
       const routeCities = Array.from(
         new Set(
           routeStr
-            .split(/\s+(?:to|&|and)\s+|[•,–—/-]+/i)
+            .split(/\s+(?:to|&|and|und|et|y|و|и)\s+|[•,–—/-]+/i)
             .map((s) => s.trim())
             .filter((s) => s.length > 1)
         )
       );
+      const locAmenities = getLocalizedList(c, 'amenities', language);
+      const locHighlights = getLocalizedList(c, 'highlights', language);
       list.push({
         id: `cruise-${c.id}`,
         kind: 'Cruise',
-        title: c.title,
+        title: getLocalizedValue(c, 'title', language),
         url: `/nile-cruises/${c.slug || c.id}`,
         image: c.image,
-        badge: c.badge || c.vesselType || 'Nile Cruise',
-        discount: c.discount,
+        badge:
+          getLocalizedValue(c, 'badge', language) ||
+          getLocalizedValue(c, 'vesselType', language) ||
+          t('nav_cruises', 'Nile Cruises'),
+        discount: getLocalizedValue(c, 'discount', language) || undefined,
         originalPrice: c.originalPrice,
         price: Number(c.price) || 0,
-        priceUnit: '/ cabin',
-        duration: c.duration || `${c.durationNights || 4} Nights`,
-        category: (c.cruiseType || c.vesselType || 'Nile Cruise').trim(),
+        priceUnit: perCabinUnit,
+        duration:
+          getLocalizedValue(c, 'duration', language) ||
+          `${c.durationNights || 4} ${t('nights', 'Nights')}`,
+        rawDuration: c.duration || `${c.durationNights || 4} Nights`,
+        category: (
+          getLocalizedValue(c, 'cruiseType', language) ||
+          getLocalizedValue(c, 'vesselType', language) ||
+          t('nav_cruises', 'Nile Cruises')
+        ).trim(),
         destination: routeStr,
         destinations: routeCities.length > 0 ? routeCities : [routeStr],
         rating: c.rating,
-        summary: c.lead || c.description || '',
-        tags: (
-          Array.isArray(c.amenities) && c.amenities.length > 0
-            ? c.amenities
-            : Array.isArray(c.highlights)
-            ? c.highlights
-            : []
-        ).slice(0, 3),
+        summary:
+          getLocalizedValue(c, 'lead', language) ||
+          getLocalizedValue(c, 'description', language) ||
+          '',
+        tags: (locAmenities.length > 0 ? locAmenities : locHighlights).slice(0, 3),
         featured: Boolean(c.featured),
       });
     }
 
     for (const e of experiences || []) {
-      const expDest = (e.destination?.name || e.location || 'Egypt').trim();
+      const expDest = (
+        (e.destination ? getLocalizedValue(e.destination, 'name', language) : '') ||
+        getLocalizedValue(e, 'location', language) ||
+        egyptLabel
+      ).trim();
+      const locHighlights = getLocalizedList(e, 'highlights', language);
       list.push({
         id: `exp-${e.id}`,
         kind: 'Experience',
-        title: e.title,
+        title: getLocalizedValue(e, 'title', language),
         url: `/experiences/${e.slug || e.id}`,
         image: e.image,
-        badge: e.badge || 'Experience',
-        discount: e.discount,
+        badge:
+          getLocalizedValue(e, 'badge', language) || t('card_experience_default', 'Experience'),
+        discount: getLocalizedValue(e, 'discount', language) || undefined,
         originalPrice: e.originalPrice,
         price: Number(e.price) || 0,
-        priceUnit: '/ person',
-        duration: e.duration || 'Half Day',
-        category: (e.category || 'Bespoke Experience').trim(),
+        priceUnit: perPersonUnit,
+        duration: getLocalizedValue(e, 'duration', language) || t('card_flexible', 'Flexible'),
+        rawDuration: e.duration || 'Half Day',
+        category: (
+          getLocalizedValue(e, 'category', language) || t('card_experience_default', 'Experience')
+        ).trim(),
         destination: expDest,
         destinations: [expDest],
         destinationSlug: e.destination?.slug,
         rating: e.rating,
-        summary: e.description || '',
-        tags: (Array.isArray(e.highlights) ? e.highlights : []).slice(0, 3),
+        summary: getLocalizedValue(e, 'description', language) || '',
+        tags: locHighlights.slice(0, 3),
         featured: Boolean(e.featured),
       });
     }
 
     return list;
-  }, [tours, packages, cruises, experiences]);
+  }, [tours, packages, cruises, experiences, language, t]);
 
   const catalogPriceBounds = useMemo(() => {
     if (allItems.length === 0) return { min: 0, max: 3000 };
@@ -335,7 +410,7 @@ export default function FilterPage() {
       }
 
       if (durationFilter !== 'all') {
-        if (classifyDuration(item.duration, item.kind) !== durationFilter) return false;
+        if (classifyDuration(item.rawDuration, item.kind) !== durationFilter) return false;
       }
 
       if (selectedCategories.length > 0) {
@@ -457,7 +532,7 @@ export default function FilterPage() {
       {/* Journey Type */}
       <div className={styles.filterGroup}>
         <div className={styles.filterGroupTitle}>
-          <span>Journey Type</span>
+          <span>{t('filter_journey_type', 'Journey Type')}</span>
           {selectedKinds.length > 0 && (
             <span className={styles.filterGroupCount}>({selectedKinds.length})</span>
           )}
@@ -471,7 +546,7 @@ export default function FilterPage() {
                   checked={selectedKinds.includes(kind)}
                   onChange={() => toggleKind(kind)}
                 />
-                <span>{kind === 'Tour' ? 'Day Tours' : `${kind}s`}</span>
+                <span>{translateKindPlural(kind)}</span>
               </span>
               <span className={styles.optionCount}>{kindCounts[kind]}</span>
             </label>
@@ -483,7 +558,7 @@ export default function FilterPage() {
       {destinationFacets.length > 0 && (
         <div className={styles.filterGroup}>
           <div className={styles.filterGroupTitle}>
-            <span>Destination</span>
+            <span>{t('filter_destination', 'Destination')}</span>
             {selectedDestinations.length > 0 && (
               <span className={styles.filterGroupCount}>({selectedDestinations.length})</span>
             )}
@@ -509,10 +584,10 @@ export default function FilterPage() {
       {/* Duration */}
       <div className={styles.filterGroup}>
         <div className={styles.filterGroupTitle}>
-          <span>Duration</span>
+          <span>{t('filter_duration', 'Duration')}</span>
         </div>
         <div className={styles.optionList}>
-          {DURATION_OPTIONS.map((opt) => (
+          {durationOptions.map((opt) => (
             <label key={opt.value} className={styles.optionItem}>
               <span className={styles.optionLeft}>
                 <input
@@ -532,7 +607,7 @@ export default function FilterPage() {
       {categoryFacets.length > 0 && (
         <div className={styles.filterGroup}>
           <div className={styles.filterGroupTitle}>
-            <span>Experience Style</span>
+            <span>{t('filter_experience_style', 'Experience Style')}</span>
             {selectedCategories.length > 0 && (
               <span className={styles.filterGroupCount}>({selectedCategories.length})</span>
             )}
@@ -559,9 +634,11 @@ export default function FilterPage() {
       <div className={styles.filterGroup}>
         <div className={styles.priceHeader}>
           <span className={styles.filterGroupTitle} style={{ marginBottom: 0 }}>
-            Price Range ($ USD)
+            {t('filter_price_range', 'Price Range ($ USD)')}
           </span>
-          <span className={styles.priceValueBadge}>Up to ${maxPrice}</span>
+          <span className={styles.priceValueBadge}>
+            {t('filter_up_to', 'Up to')} ${maxPrice}
+          </span>
         </div>
         <input
           type="range"
@@ -574,7 +651,7 @@ export default function FilterPage() {
             setMaxPrice(Number(e.target.value));
           }}
           className={styles.rangeSlider}
-          aria-label="Maximum price in USD"
+          aria-label={t('filter_price_range', 'Price Range ($ USD)')}
         />
         <div className={styles.rangeBounds}>
           <span>${catalogPriceBounds.min}</span>
@@ -592,7 +669,7 @@ export default function FilterPage() {
                 checked={offersOnly}
                 onChange={(e) => setOffersOnly(e.target.checked)}
               />
-              <span>Special Offers Only</span>
+              <span>{t('filter_special_offers_only', 'Special Offers Only')}</span>
             </span>
             <span className={styles.optionCount}>{discountedCount}</span>
           </label>
@@ -601,9 +678,11 @@ export default function FilterPage() {
 
       {/* Bespoke CTA */}
       <div className={styles.conciergeBox}>
-        <p className={styles.conciergeText}>Need a bespoke multi-stop itinerary crafted to your pace?</p>
+        <p className={styles.conciergeText}>
+          {t('filter_concierge_prompt', 'Need a bespoke multi-stop itinerary crafted to your pace?')}
+        </p>
         <Link to="/plan-your-trip" className={styles.conciergeLink}>
-          <span>Request Custom Journey</span>
+          <span>{t('filter_request_custom', 'Request Custom Journey')}</span>
           <ArrowRight size={14} />
         </Link>
       </div>
@@ -614,18 +693,21 @@ export default function FilterPage() {
     <div className={styles.pageWrap}>
       {/* Editorial Header */}
       <PageHero
-        overline="Catalog & Smart Filter"
-        title="Filter & Explore Egypt Journeys"
-        subtitle="Refine private day tours, multi-day signature packages, luxury Nile cruises, and curated experiences by destination, duration, style, and budget."
+        overline={t('filter_overline', 'Catalog & Smart Filter')}
+        title={t('filter_title', 'Filter & Explore Egypt Journeys')}
+        subtitle={t(
+          'filter_subtitle',
+          'Refine private day tours, multi-day signature packages, luxury Nile cruises, and curated experiences by destination, duration, style, and budget.'
+        )}
         imageUrl={PAGE_COVERS.filter.url}
         imageAlt={PAGE_COVERS.filter.alt}
         objectPosition={PAGE_COVERS.filter.objectPosition}
         align="start"
         breadcrumbs={
           <nav className={styles.breadcrumbsRow} aria-label="Breadcrumb">
-            <Link to="/">Home</Link>
+            <Link to="/">{t('nav_home', 'Home')}</Link>
             <span>/</span>
-            <span className={styles.breadcrumbCurrent}>Filter</span>
+            <span className={styles.breadcrumbCurrent}>{t('nav_filter', 'Filter')}</span>
           </nav>
         }
       />
@@ -642,24 +724,29 @@ export default function FilterPage() {
                 onClick={() => setMobileDrawerOpen(true)}
               >
                 <SlidersHorizontal size={15} />
-                <span>Filters</span>
+                <span>{t('filter_filters', 'Filters')}</span>
                 {activeFilterCount > 0 && (
                   <span className={styles.mobileFilterCount}>{activeFilterCount}</span>
                 )}
               </button>
 
-              {activeFilterCount > 0 && <span className={styles.activeLabel}>Active Filters:</span>}
+              {activeFilterCount > 0 && (
+                <span className={styles.activeLabel}>
+                  {t('filter_active_filters', 'Active Filters:')}
+                </span>
+              )}
 
               {selectedKinds.map((kind) => (
                 <span key={`kind-${kind}`} className={styles.filterChip}>
                   <span>
-                    Journey: <strong>{kind}</strong>
+                    {t('filter_chip_journey', 'Journey:')}{' '}
+                    <strong>{translateKindSingular(kind)}</strong>
                   </span>
                   <button
                     type="button"
                     className={styles.chipRemoveBtn}
                     onClick={() => toggleKind(kind)}
-                    aria-label={`Remove ${kind}`}
+                    aria-label={kind}
                   >
                     <X size={13} />
                   </button>
@@ -669,13 +756,13 @@ export default function FilterPage() {
               {selectedDestinations.map((dest) => (
                 <span key={`dest-${dest}`} className={styles.filterChip}>
                   <span>
-                    Destination: <strong>{dest}</strong>
+                    {t('filter_chip_destination', 'Destination:')} <strong>{dest}</strong>
                   </span>
                   <button
                     type="button"
                     className={styles.chipRemoveBtn}
                     onClick={() => toggleDestination(dest)}
-                    aria-label={`Remove destination ${dest}`}
+                    aria-label={dest}
                   >
                     <X size={13} />
                   </button>
@@ -685,9 +772,9 @@ export default function FilterPage() {
               {durationFilter !== 'all' && (
                 <span className={styles.filterChip}>
                   <span>
-                    Duration:{' '}
+                    {t('filter_chip_duration', 'Duration:')}{' '}
                     <strong>
-                      {DURATION_OPTIONS.find((d) => d.value === durationFilter)?.label}
+                      {durationOptions.find((d) => d.value === durationFilter)?.label}
                     </strong>
                   </span>
                   <button
@@ -704,13 +791,13 @@ export default function FilterPage() {
               {selectedCategories.map((cat) => (
                 <span key={`cat-${cat}`} className={styles.filterChip}>
                   <span>
-                    Style: <strong>{cat}</strong>
+                    {t('filter_chip_style', 'Style:')} <strong>{cat}</strong>
                   </span>
                   <button
                     type="button"
                     className={styles.chipRemoveBtn}
                     onClick={() => toggleCategory(cat)}
-                    aria-label={`Remove style ${cat}`}
+                    aria-label={cat}
                   >
                     <X size={13} />
                   </button>
@@ -720,7 +807,7 @@ export default function FilterPage() {
               {priceTouched && maxPrice < catalogPriceBounds.max && (
                 <span className={styles.filterChip}>
                   <span>
-                    Max Price: <strong>${maxPrice}</strong>
+                    {t('filter_chip_max_price', 'Max Price:')} <strong>${maxPrice}</strong>
                   </span>
                   <button
                     type="button"
@@ -739,7 +826,7 @@ export default function FilterPage() {
               {offersOnly && (
                 <span className={styles.filterChip}>
                   <span>
-                    <strong>Special Offers</strong>
+                    <strong>{t('filter_chip_offers', 'Special Offers')}</strong>
                   </span>
                   <button
                     type="button"
@@ -754,7 +841,7 @@ export default function FilterPage() {
 
               {activeFilterCount > 0 && (
                 <button type="button" onClick={resetAllFilters} className={styles.clearAllBtn}>
-                  Clear All
+                  {t('filter_clear_all', 'Clear All')}
                 </button>
               )}
             </div>
@@ -765,16 +852,16 @@ export default function FilterPage() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by monument or topic..."
+                placeholder={t('filter_search_placeholder', 'Search by monument or topic...')}
                 className={styles.inlineSearchInput}
-                aria-label="Search journeys by monument or topic"
+                aria-label={t('filter_search_placeholder', 'Search by monument or topic...')}
               />
               {searchQuery && (
                 <button
                   type="button"
                   className={styles.inlineSearchClear}
                   onClick={() => setSearchQuery('')}
-                  aria-label="Clear search text"
+                  aria-label={t('search_clear', 'Clear Search')}
                 >
                   <X size={14} />
                 </button>
@@ -784,14 +871,14 @@ export default function FilterPage() {
 
           {/* 2-Column Sidebar + Results */}
           <div className={styles.catalogLayout}>
-            <aside className={styles.sidebar} aria-label="Journey filters">
+            <aside className={styles.sidebar} aria-label={t('filter_filters', 'Filters')}>
               <div className={styles.sidebarHeader}>
                 <span className={styles.sidebarTitle}>
                   <SlidersHorizontal size={17} />
-                  Filters
+                  {t('filter_filters', 'Filters')}
                 </span>
                 <button type="button" onClick={resetAllFilters} className={styles.resetBtn}>
-                  Reset
+                  {t('filter_reset', 'Reset')}
                 </button>
               </div>
               {renderFilterControls()}
@@ -800,19 +887,23 @@ export default function FilterPage() {
             <div className={styles.resultsCol}>
               <div className={styles.resultsTopBar}>
                 <div>
-                  <span className={styles.inventoryOverline}>Verified Catalog Inventory</span>
+                  <span className={styles.inventoryOverline}>
+                    {t('filter_inventory_overline', 'Verified Catalog Inventory')}
+                  </span>
                   <div className={styles.inventoryHeading}>
-                    Showing{' '}
+                    {t('filter_showing', 'Showing')}{' '}
                     <span className={styles.inventoryCountHighlight}>
-                      {filteredItems.length} Available Journey
-                      {filteredItems.length === 1 ? '' : 's'}
+                      {filteredItems.length}{' '}
+                      {filteredItems.length === 1
+                        ? t('filter_available_journey_single', 'Available Journey')
+                        : t('filter_available_journey_plural', 'Available Journeys')}
                     </span>
                   </div>
                 </div>
 
                 <div className={styles.sortGroup}>
                   <label htmlFor="filter-sort-select" className={styles.sortLabel}>
-                    Sort by:
+                    {t('filter_sort_by', 'Sort by:')}
                   </label>
                   <select
                     id="filter-sort-select"
@@ -820,10 +911,18 @@ export default function FilterPage() {
                     onChange={(e) => setSortBy(e.target.value as SortOption)}
                     className={styles.sortSelect}
                   >
-                    <option value="recommended">Recommended &amp; Featured</option>
-                    <option value="price-asc">Price: Low to High</option>
-                    <option value="price-desc">Price: High to Low</option>
-                    <option value="rating-desc">Highest Rated</option>
+                    <option value="recommended">
+                      {t('filter_sort_recommended', 'Recommended & Featured')}
+                    </option>
+                    <option value="price-asc">
+                      {t('filter_sort_price_asc', 'Price: Low to High')}
+                    </option>
+                    <option value="price-desc">
+                      {t('filter_sort_price_desc', 'Price: High to Low')}
+                    </option>
+                    <option value="rating-desc">
+                      {t('filter_sort_rating_desc', 'Highest Rated')}
+                    </option>
                   </select>
                 </div>
               </div>
@@ -860,7 +959,7 @@ export default function FilterPage() {
                           <span>•</span>
                           <span className={styles.metaItem}>
                             <Sparkles size={13} />
-                            {item.kind} — {item.category}
+                            {translateKindSingular(item.kind)} — {item.category}
                           </span>
                           {item.rating ? (
                             <>
@@ -891,7 +990,9 @@ export default function FilterPage() {
 
                         <div className={styles.cardBottom}>
                           <div>
-                            <span className={styles.priceLabel}>Starting From</span>
+                            <span className={styles.priceLabel}>
+                              {t('starting_from', 'Starting from')}
+                            </span>
                             <div className={styles.priceLine}>
                               {item.originalPrice && item.originalPrice > item.price && (
                                 <span className={styles.originalPrice}>${item.originalPrice}</span>
@@ -902,7 +1003,7 @@ export default function FilterPage() {
                           </div>
 
                           <Link to={item.url} className={styles.viewDetailsBtn}>
-                            <span>View Details</span>
+                            <span>{t('btn_view_details', 'View Details')}</span>
                             <ArrowRight size={15} />
                           </Link>
                         </div>
@@ -913,9 +1014,12 @@ export default function FilterPage() {
               ) : (
                 <EmptyState
                   icon="🗺️"
-                  title="No Matching Journeys Found"
-                  description="Try adjusting your journey type, destination, duration, price slider, or search keyword."
-                  actionText="Reset All Filters"
+                  title={t('filter_empty_title', 'No Matching Journeys Found')}
+                  description={t(
+                    'filter_empty_desc',
+                    'Try adjusting your journey type, destination, duration, price slider, or search keyword.'
+                  )}
+                  actionText={t('filter_empty_cta', 'Reset All Filters')}
                   onAction={resetAllFilters}
                 />
               )}
@@ -923,8 +1027,12 @@ export default function FilterPage() {
               {filteredItems.length > 0 && (
                 <div className={styles.paginationBar}>
                   <span className={styles.paginationInfo}>
-                    Showing page {safePage} of {totalPages} ({filteredItems.length} total journey
-                    {filteredItems.length === 1 ? '' : 's'})
+                    {t('filter_showing_page', 'Showing page')} {safePage}{' '}
+                    {t('filter_of', 'of')} {totalPages} ({filteredItems.length}{' '}
+                    {filteredItems.length === 1
+                      ? t('filter_total_journey_single', 'total journey')
+                      : t('filter_total_journey_plural', 'total journeys')}
+                    )
                   </span>
 
                   <div className={styles.paginationPages}>
@@ -933,7 +1041,7 @@ export default function FilterPage() {
                       className={styles.pageCircleBtn}
                       disabled={safePage <= 1}
                       onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                      aria-label="Previous page"
+                      aria-label={t('gallery_prev', 'Previous')}
                     >
                       <ChevronLeft size={15} />
                     </button>
@@ -956,7 +1064,7 @@ export default function FilterPage() {
                       className={styles.pageCircleBtn}
                       disabled={safePage >= totalPages}
                       onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                      aria-label="Next page"
+                      aria-label={t('gallery_next', 'Next')}
                     >
                       <ChevronRight size={15} />
                     </button>
@@ -968,7 +1076,7 @@ export default function FilterPage() {
                       className={styles.loadMoreBtn}
                       onClick={() => setPageSize((prev) => prev + 8)}
                     >
-                      <span>Load More</span>
+                      <span>{t('filter_load_more', 'Load More')}</span>
                       <ChevronDown size={15} />
                     </button>
                   )}
@@ -988,22 +1096,22 @@ export default function FilterPage() {
           }}
           role="dialog"
           aria-modal="true"
-          aria-label="Journey filters drawer"
+          aria-label={t('filter_filters', 'Filters')}
         >
           <div className={styles.drawerPanel}>
             <div className={styles.drawerTopBar}>
               <span className={styles.sidebarTitle}>
                 <SlidersHorizontal size={17} />
-                Filters
+                {t('filter_filters', 'Filters')}
               </span>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                 <button type="button" onClick={resetAllFilters} className={styles.resetBtn}>
-                  Reset
+                  {t('filter_reset', 'Reset')}
                 </button>
                 <button
                   type="button"
                   onClick={() => setMobileDrawerOpen(false)}
-                  aria-label="Close filters"
+                  aria-label={t('modal_close', 'Close dialog')}
                   style={{ color: '#171714', padding: '0.2rem' }}
                 >
                   <X size={20} />
@@ -1018,7 +1126,10 @@ export default function FilterPage() {
               className={styles.drawerApplyBtn}
               onClick={() => setMobileDrawerOpen(false)}
             >
-              Show {filteredItems.length} Journey{filteredItems.length === 1 ? '' : 's'}
+              {t('filter_show_results_prefix', 'Show')} {filteredItems.length}{' '}
+              {filteredItems.length === 1
+                ? t('filter_journey_single', 'Journey')
+                : t('filter_journey_plural', 'Journeys')}
             </button>
           </div>
         </div>

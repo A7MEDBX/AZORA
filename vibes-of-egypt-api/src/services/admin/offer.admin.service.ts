@@ -4,6 +4,7 @@ import { AppError } from '../../types/api';
 import type { SpecialOfferDto } from '../../types/catalog';
 import type { SpecialOfferRow } from '../../types/database';
 import { throwDbError } from '../../utils/dbError';
+import { scheduleRecordTranslation } from '../translation.service';
 import type { AdminListQuery, AdminStatus } from '../../validators/admin/common.validator';
 import type { CreateOfferInput, UpdateOfferInput } from '../../validators/admin/offer.validator';
 import { validatePolymorphicTarget } from '../polymorphic.service';
@@ -96,7 +97,9 @@ export async function createAdminOffer(input: CreateOfferInput): Promise<AdminOf
     throwDbError(error ?? { message: 'Insert failed' }, 'Failed to create special offer');
   }
 
-  return toAdminDto(data as SpecialOfferRow);
+  const row = data as SpecialOfferRow;
+  scheduleRecordTranslation('special_offers', row as unknown as Record<string, unknown>);
+  return toAdminDto(row);
 }
 
 export async function updateAdminOffer(
@@ -156,7 +159,9 @@ export async function updateAdminOffer(
   if (error) throwDbError(error, 'Failed to update special offer');
   if (!data) throw new AppError(`Special offer "${id}" not found`, 404, 'NOT_FOUND');
 
-  return toAdminDto(data as SpecialOfferRow);
+  const row = data as SpecialOfferRow;
+  scheduleRecordTranslation('special_offers', row as unknown as Record<string, unknown>);
+  return toAdminDto(row);
 }
 
 export async function deleteAdminOffer(id: string): Promise<void> {

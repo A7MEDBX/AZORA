@@ -1,5 +1,6 @@
 import { apiGet, USE_MOCK_DATA } from '@/api/client';
 import type { SearchResultItem } from '@/lib/catalog';
+import { getLocalizedValue } from '@/utils/localize';
 import type {
   Cruise,
   Destination,
@@ -8,6 +9,7 @@ import type {
   PackageTour,
   Review,
   SpecialOffer,
+  SupportedLanguage,
   Tour,
 } from '@/types';
 
@@ -42,17 +44,23 @@ interface SearchApiResponse {
   };
 }
 
-export async function fetchDestinations(): Promise<Destination[]> {
+function getLangParam(lang?: SupportedLanguage): Record<string, string> | undefined {
+  if (!lang || lang === 'en') return undefined;
+  return { lang };
+}
+
+export async function fetchDestinations(lang?: SupportedLanguage): Promise<Destination[]> {
   if (USE_MOCK_DATA) {
     const mock = await loadMockCatalog();
     return mock.getDestinations();
   }
-  const res = await apiGet<ListResponse<Destination>>('/destinations');
+  const res = await apiGet<ListResponse<Destination>>('/destinations', getLangParam(lang));
   return res.data;
 }
 
 export async function fetchDestinationBySlug(
-  slug: string
+  slug: string,
+  lang?: SupportedLanguage
 ): Promise<{ destination: Destination; relatedTours: Tour[] } | null> {
   if (USE_MOCK_DATA) {
     const mock = await loadMockCatalog();
@@ -62,7 +70,10 @@ export async function fetchDestinationBySlug(
   }
 
   try {
-    const res = await apiGet<SingleResponse<DestinationDetailResponse>>(`/destinations/${slug}`);
+    const res = await apiGet<SingleResponse<DestinationDetailResponse>>(
+      `/destinations/${slug}`,
+      getLangParam(lang)
+    );
     const { tours: relatedTours = [], ...destination } = res.data;
     return { destination, relatedTours };
   } catch {
@@ -74,6 +85,7 @@ export async function fetchTours(params?: {
   category?: string;
   destination?: string;
   featured?: boolean;
+  lang?: SupportedLanguage;
 }): Promise<Tour[]> {
   if (USE_MOCK_DATA) {
     const mock = await loadMockCatalog();
@@ -91,17 +103,26 @@ export async function fetchTours(params?: {
     return list;
   }
 
-  const res = await apiGet<ListResponse<Tour>>('/tours', params);
+  const queryParams = {
+    category: params?.category,
+    destination: params?.destination,
+    featured: params?.featured,
+    ...(getLangParam(params?.lang) ?? {}),
+  };
+  const res = await apiGet<ListResponse<Tour>>('/tours', queryParams);
   return res.data;
 }
 
-export async function fetchTourBySlug(slug: string): Promise<Tour | null> {
+export async function fetchTourBySlug(
+  slug: string,
+  lang?: SupportedLanguage
+): Promise<Tour | null> {
   if (USE_MOCK_DATA) {
     const mock = await loadMockCatalog();
     return mock.getTourBySlug(slug) ?? null;
   }
   try {
-    const res = await apiGet<SingleResponse<Tour>>(`/tours/${slug}`);
+    const res = await apiGet<SingleResponse<Tour>>(`/tours/${slug}`, getLangParam(lang));
     return res.data;
   } catch {
     return null;
@@ -111,6 +132,7 @@ export async function fetchTourBySlug(slug: string): Promise<Tour | null> {
 export async function fetchPackages(params?: {
   category?: string;
   featured?: boolean;
+  lang?: SupportedLanguage;
 }): Promise<PackageTour[]> {
   if (USE_MOCK_DATA) {
     const mock = await loadMockCatalog();
@@ -121,17 +143,25 @@ export async function fetchPackages(params?: {
     return list;
   }
 
-  const res = await apiGet<ListResponse<PackageTour>>('/packages', params);
+  const queryParams = {
+    category: params?.category,
+    featured: params?.featured,
+    ...(getLangParam(params?.lang) ?? {}),
+  };
+  const res = await apiGet<ListResponse<PackageTour>>('/packages', queryParams);
   return res.data;
 }
 
-export async function fetchPackageBySlug(slug: string): Promise<PackageTour | null> {
+export async function fetchPackageBySlug(
+  slug: string,
+  lang?: SupportedLanguage
+): Promise<PackageTour | null> {
   if (USE_MOCK_DATA) {
     const mock = await loadMockCatalog();
     return mock.getPackageBySlug(slug) ?? null;
   }
   try {
-    const res = await apiGet<SingleResponse<PackageTour>>(`/packages/${slug}`);
+    const res = await apiGet<SingleResponse<PackageTour>>(`/packages/${slug}`, getLangParam(lang));
     return res.data;
   } catch {
     return null;
@@ -141,6 +171,7 @@ export async function fetchPackageBySlug(slug: string): Promise<PackageTour | nu
 export async function fetchCruises(params?: {
   type?: string;
   featured?: boolean;
+  lang?: SupportedLanguage;
 }): Promise<Cruise[]> {
   if (USE_MOCK_DATA) {
     const mock = await loadMockCatalog();
@@ -151,17 +182,25 @@ export async function fetchCruises(params?: {
     return list;
   }
 
-  const res = await apiGet<ListResponse<Cruise>>('/cruises', params);
+  const queryParams = {
+    type: params?.type,
+    featured: params?.featured,
+    ...(getLangParam(params?.lang) ?? {}),
+  };
+  const res = await apiGet<ListResponse<Cruise>>('/cruises', queryParams);
   return res.data;
 }
 
-export async function fetchCruiseBySlug(slug: string): Promise<Cruise | null> {
+export async function fetchCruiseBySlug(
+  slug: string,
+  lang?: SupportedLanguage
+): Promise<Cruise | null> {
   if (USE_MOCK_DATA) {
     const mock = await loadMockCatalog();
     return mock.getCruiseBySlug(slug) ?? null;
   }
   try {
-    const res = await apiGet<SingleResponse<Cruise>>(`/cruises/${slug}`);
+    const res = await apiGet<SingleResponse<Cruise>>(`/cruises/${slug}`, getLangParam(lang));
     return res.data;
   } catch {
     return null;
@@ -172,6 +211,7 @@ export async function fetchExperiences(params?: {
   category?: string;
   destination?: string;
   featured?: boolean;
+  lang?: SupportedLanguage;
 }): Promise<Experience[]> {
   if (USE_MOCK_DATA) {
     const mock = await loadMockCatalog();
@@ -184,17 +224,29 @@ export async function fetchExperiences(params?: {
     return list;
   }
 
-  const res = await apiGet<ListResponse<Experience>>('/experiences', params);
+  const queryParams = {
+    category: params?.category,
+    destination: params?.destination,
+    featured: params?.featured,
+    ...(getLangParam(params?.lang) ?? {}),
+  };
+  const res = await apiGet<ListResponse<Experience>>('/experiences', queryParams);
   return res.data;
 }
 
-export async function fetchExperienceBySlug(slug: string): Promise<Experience | null> {
+export async function fetchExperienceBySlug(
+  slug: string,
+  lang?: SupportedLanguage
+): Promise<Experience | null> {
   if (USE_MOCK_DATA) {
     const mock = await loadMockCatalog();
     return mock.getExperienceBySlug(slug) ?? null;
   }
   try {
-    const res = await apiGet<SingleResponse<Experience>>(`/experiences/${slug}`);
+    const res = await apiGet<SingleResponse<Experience>>(
+      `/experiences/${slug}`,
+      getLangParam(lang)
+    );
     return res.data;
   } catch {
     return null;
@@ -203,34 +255,45 @@ export async function fetchExperienceBySlug(slug: string): Promise<Experience | 
 
 export async function fetchJournalArticles(params?: {
   category?: string;
+  lang?: SupportedLanguage;
 }): Promise<JournalArticle[]> {
   if (USE_MOCK_DATA) {
     const mock = await loadMockCatalog();
     return mock.getArticles();
   }
-  const res = await apiGet<ListResponse<JournalArticle>>('/journal', params);
+  const queryParams = {
+    category: params?.category,
+    ...(getLangParam(params?.lang) ?? {}),
+  };
+  const res = await apiGet<ListResponse<JournalArticle>>('/journal', queryParams);
   return res.data;
 }
 
-export async function fetchJournalArticleBySlug(slug: string): Promise<JournalArticle | null> {
+export async function fetchJournalArticleBySlug(
+  slug: string,
+  lang?: SupportedLanguage
+): Promise<JournalArticle | null> {
   if (USE_MOCK_DATA) {
     const mock = await loadMockCatalog();
     return mock.getArticleBySlug(slug) ?? null;
   }
   try {
-    const res = await apiGet<SingleResponse<JournalArticle>>(`/journal/${slug}`);
+    const res = await apiGet<SingleResponse<JournalArticle>>(
+      `/journal/${slug}`,
+      getLangParam(lang)
+    );
     return res.data;
   } catch {
     return null;
   }
 }
 
-export async function fetchSpecialOffers(): Promise<SpecialOffer[]> {
+export async function fetchSpecialOffers(lang?: SupportedLanguage): Promise<SpecialOffer[]> {
   if (USE_MOCK_DATA) {
     const mock = await loadMockCatalog();
     return mock.getSpecialOffers();
   }
-  const res = await apiGet<ListResponse<SpecialOffer>>('/special-offers');
+  const res = await apiGet<ListResponse<SpecialOffer>>('/special-offers', getLangParam(lang));
   return res.data;
 }
 
@@ -239,18 +302,27 @@ export async function fetchReviews(params?: {
   targetId?: string;
   featured?: boolean;
   limit?: number;
+  lang?: SupportedLanguage;
 }): Promise<Review[]> {
   if (USE_MOCK_DATA) {
     const mock = await loadMockCatalog();
     return mock.getAboutData().reviews;
   }
-  const res = await apiGet<ListResponse<Review>>('/reviews', params);
+  const queryParams = {
+    targetType: params?.targetType,
+    targetId: params?.targetId,
+    featured: params?.featured,
+    limit: params?.limit,
+    ...(getLangParam(params?.lang) ?? {}),
+  };
+  const res = await apiGet<ListResponse<Review>>('/reviews', queryParams);
   return res.data;
 }
 
 export async function searchCatalogApi(
   query: string,
-  type: 'all' | 'destination' | 'tour' | 'package' | 'cruise' | 'experience' | 'journal' = 'all'
+  type: 'all' | 'destination' | 'tour' | 'package' | 'cruise' | 'experience' | 'journal' = 'all',
+  lang: SupportedLanguage = 'en'
 ): Promise<SearchResultItem[]> {
   const trimmed = query.trim();
   if (!trimmed) return [];
@@ -260,19 +332,25 @@ export async function searchCatalogApi(
     return mock.searchCatalog(trimmed);
   }
 
-  const res = await apiGet<SearchApiResponse>('/search', { q: trimmed, type });
+  const res = await apiGet<SearchApiResponse>('/search', {
+    q: trimmed,
+    type,
+    ...(getLangParam(lang) ?? {}),
+  });
   const items: SearchResultItem[] = [];
 
   for (const d of res.results.destinations) {
     items.push({
       id: d.id,
       slug: d.slug,
-      title: d.name,
-      category: d.category,
-      snippet: d.shortDescription || d.tagline,
+      title: getLocalizedValue(d, 'name', lang),
+      category: getLocalizedValue(d, 'category', lang),
+      snippet:
+        getLocalizedValue(d, 'shortDescription', lang) || getLocalizedValue(d, 'tagline', lang),
       image: d.image,
       url: `/destinations/${d.slug}`,
       type: 'Destination',
+      translations: d.translations,
     });
   }
 
@@ -280,12 +358,16 @@ export async function searchCatalogApi(
     items.push({
       id: t.id,
       slug: t.slug,
-      title: t.title,
-      category: t.category,
-      snippet: t.subheadline || t.overview || t.description.slice(0, 120),
+      title: getLocalizedValue(t, 'title', lang),
+      category: getLocalizedValue(t, 'category', lang),
+      snippet:
+        getLocalizedValue(t, 'subheadline', lang) ||
+        getLocalizedValue(t, 'overview', lang) ||
+        getLocalizedValue(t, 'description', lang).slice(0, 120),
       image: t.image,
       url: `/tours/${t.slug}`,
       type: 'Tour',
+      translations: t.translations,
     });
   }
 
@@ -293,12 +375,13 @@ export async function searchCatalogApi(
     items.push({
       id: p.id,
       slug: p.slug,
-      title: p.title,
-      category: p.category,
-      snippet: p.route,
+      title: getLocalizedValue(p, 'title', lang),
+      category: getLocalizedValue(p, 'category', lang),
+      snippet: getLocalizedValue(p, 'route', lang),
       image: p.image,
       url: `/packages/${p.slug}`,
       type: 'Package',
+      translations: p.translations,
     });
   }
 
@@ -306,12 +389,13 @@ export async function searchCatalogApi(
     items.push({
       id: c.id,
       slug: c.slug,
-      title: c.title,
-      category: c.cruiseType,
-      snippet: `${c.route} • ${c.duration}`,
+      title: getLocalizedValue(c, 'title', lang),
+      category: getLocalizedValue(c, 'cruiseType', lang),
+      snippet: `${getLocalizedValue(c, 'route', lang)} • ${getLocalizedValue(c, 'duration', lang)}`,
       image: c.image,
       url: `/nile-cruises/${c.slug}`,
       type: 'Cruise',
+      translations: c.translations,
     });
   }
 
@@ -319,12 +403,13 @@ export async function searchCatalogApi(
     items.push({
       id: e.id,
       slug: e.slug,
-      title: e.title,
-      category: e.category,
-      snippet: `${e.location} • ${e.duration}`,
+      title: getLocalizedValue(e, 'title', lang),
+      category: getLocalizedValue(e, 'category', lang),
+      snippet: `${getLocalizedValue(e, 'location', lang)} • ${getLocalizedValue(e, 'duration', lang)}`,
       image: e.image,
       url: `/experiences/${e.slug}`,
       type: 'Experience',
+      translations: e.translations,
     });
   }
 
@@ -332,12 +417,13 @@ export async function searchCatalogApi(
     items.push({
       id: a.id,
       slug: a.slug,
-      title: a.title,
-      category: a.category,
-      snippet: a.excerpt,
+      title: getLocalizedValue(a, 'title', lang),
+      category: getLocalizedValue(a, 'category', lang),
+      snippet: getLocalizedValue(a, 'excerpt', lang),
       image: a.image,
       url: `/journal/${a.slug}`,
       type: 'Article',
+      translations: a.translations,
     });
   }
 

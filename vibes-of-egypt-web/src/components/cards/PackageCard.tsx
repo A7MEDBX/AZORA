@@ -14,33 +14,42 @@ export interface PackageCardProps {
 export const PackageCard: React.FC<PackageCardProps> = ({
   pkg,
   className = '',
-  actionText = 'View Details',
+  actionText,
 }) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const displayTitle = getLocalizedValue(pkg, 'title', language);
+  const displayCategory =
+    getLocalizedValue(pkg, 'category', language) || t('card_package_default', 'Package');
+  const displayBadge = getLocalizedValue(pkg, 'badge', language);
+  const displayDiscount = getLocalizedValue(pkg, 'discount', language);
   const route =
-    pkg.route ||
-    (Array.isArray(pkg.destinationsCovered) && pkg.destinationsCovered.length > 0
+    getLocalizedValue(pkg, 'route', language) ||
+    (Array.isArray(pkg.destinationDetails) && pkg.destinationDetails.length > 0
+      ? pkg.destinationDetails.map((d) => getLocalizedValue(d, 'name', language)).join(' • ')
+      : Array.isArray(pkg.destinationsCovered) && pkg.destinationsCovered.length > 0
       ? pkg.destinationsCovered.join(' • ')
       : 'Cairo • Luxor • Aswan');
-  const duration = pkg.duration || `${pkg.durationDays || 8} Days`;
+  const duration =
+    getLocalizedValue(pkg, 'duration', language) ||
+    `${pkg.durationDays || 8} ${t('days', 'Days')}`;
   const brief =
     getLocalizedValue(pkg, 'overview', language) ||
     getLocalizedValue(pkg, 'description', language);
   const highlights = getLocalizedList(pkg, 'highlights', language).slice(0, 3);
+  const buttonLabel = actionText || t('btn_view_details', 'View Details');
 
   return (
     <article className={`${styles.cardShell} ${className}`}>
       <div className={styles.imageWrap}>
         <img
           src={pkg.image}
-          alt={pkg.title}
+          alt={displayTitle}
           className={styles.cardImg}
           loading="lazy"
           decoding="async"
         />
         <div className={styles.imageTopBar}>
-          {pkg.badge ? <span className={styles.badge}>{pkg.badge}</span> : <span />}
+          {displayBadge ? <span className={styles.badge}>{displayBadge}</span> : <span />}
           <span className={styles.tagTopRight}>
             <svg className={styles.tagIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
               <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
@@ -51,12 +60,12 @@ export const PackageCard: React.FC<PackageCardProps> = ({
             <span>{duration}</span>
           </span>
         </div>
-        {pkg.discount && <span className={styles.discountBadge}>{pkg.discount}</span>}
+        {displayDiscount && <span className={styles.discountBadge}>{displayDiscount}</span>}
       </div>
 
       <div className={styles.cardBody}>
         <div className={styles.metaRow}>
-          <span className={styles.categoryTag}>{pkg.category || 'Package'}</span>
+          <span className={styles.categoryTag}>{displayCategory}</span>
           <span className={styles.metaDot}>•</span>
           <span className={styles.metaItem}>
             <svg className={styles.metaSvg} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
@@ -80,7 +89,9 @@ export const PackageCard: React.FC<PackageCardProps> = ({
 
         {highlights.length > 0 && (
           <div className={styles.highlightsBox}>
-            <span className={styles.highlightsLabel}>Curated Highlights</span>
+            <span className={styles.highlightsLabel}>
+              {t('card_curated_highlights', 'Curated Highlights')}
+            </span>
             <ul className={styles.highlightsList}>
               {highlights.map((h, i) => (
                 <li key={i} className={styles.highlightItem}>
@@ -96,17 +107,17 @@ export const PackageCard: React.FC<PackageCardProps> = ({
 
         <div className={styles.cardFooter}>
           <div className={styles.priceGroup}>
-            <span className={styles.priceFrom}>From</span>
+            <span className={styles.priceFrom}>{t('from_price', 'From')}</span>
             <div>
               {pkg.originalPrice && pkg.originalPrice > pkg.price && (
                 <span className={styles.originalPrice}>${pkg.originalPrice}</span>
               )}
               <span className={styles.priceVal}>${pkg.price}</span>
-              <span className={styles.pricePer}> / person</span>
+              <span className={styles.pricePer}> {t('per_person_slash', '/ person')}</span>
             </div>
           </div>
           <Link to={`/packages/${pkg.slug || pkg.id}`} className={styles.cardActionBtn}>
-            {actionText}
+            {buttonLabel}
           </Link>
         </div>
       </div>

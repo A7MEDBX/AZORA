@@ -12,9 +12,11 @@ export default function ContactPage() {
   const { t } = useLanguage();
 
   usePageMeta({
-    title: 'Contact Our Concierge Desk',
-    description:
-      'Connect with our 24/7 bespoke travel concierge in Cairo for private Nile charters, Egyptologist bookings, and customized luxury itineraries.'
+    title: t('nav_contact', 'Contact Us'),
+    description: t(
+      'contact_hero_subtitle',
+      'Our travel designers and guest experience managers are available 24/7 to answer your inquiries, customize itineraries, and ensure a seamless Egyptian journey.'
+    )
   });
 
   const [formData, setFormData] = useState({
@@ -38,16 +40,19 @@ export default function ContactPage() {
     const trimmedMessage = formData.message.trim();
 
     if (trimmedName.length < 2) {
-      newErrors.name = 'Please provide your name (at least 2 characters).';
+      newErrors.name = t('contact_err_name', 'Please provide your name (at least 2 characters).');
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      newErrors.email = 'Please provide a valid email address.';
+      newErrors.email = t('contact_err_email', 'Please provide a valid email address.');
     }
     if (trimmedPhone && (trimmedPhone.length < 6 || !/^[+\d\s().-]+$/.test(trimmedPhone))) {
-      newErrors.phone = 'Please provide a valid phone number.';
+      newErrors.phone = t('contact_err_phone', 'Please provide a valid phone number.');
     }
     if (trimmedMessage.length < 10) {
-      newErrors.message = 'Please provide a message with at least 10 characters.';
+      newErrors.message = t(
+        'contact_err_message',
+        'Please provide a message with at least 10 characters.'
+      );
     }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -80,14 +85,19 @@ export default function ContactPage() {
           if (err.fieldErrors.phone) mappedErrors.phone = err.fieldErrors.phone;
           if (err.fieldErrors.message) mappedErrors.message = err.fieldErrors.message;
           setErrors(prev => ({ ...prev, ...mappedErrors }));
-          setSubmissionError('Please review the highlighted fields below and try again.');
+          setSubmissionError(
+            t('contact_err_review', 'Please review the highlighted fields below and try again.')
+          );
         } else if (err.isRateLimited) {
           setSubmissionError(err.message);
         } else {
           setSubmissionError(err.message);
         }
       } else {
-        const msg = err instanceof Error ? err.message : 'Failed to send your message. Please try again.';
+        const msg =
+          err instanceof Error
+            ? err.message
+            : t('contact_err_generic', 'Failed to send your message. Please try again.');
         setSubmissionError(msg);
       }
     } finally {
@@ -98,9 +108,12 @@ export default function ContactPage() {
   return (
     <div className={styles.pageWrap}>
       <PageHero
-        overline="Bespoke Concierge & Support"
+        overline={t('contact_hero_overline', 'Bespoke Concierge & Support')}
         title={t('nav_contact', 'Contact Us')}
-        subtitle="Our travel designers and guest experience managers are available 24/7 to answer your inquiries, customize itineraries, and ensure a seamless Egyptian journey."
+        subtitle={t(
+          'contact_hero_subtitle',
+          'Our travel designers and guest experience managers are available 24/7 to answer your inquiries, customize itineraries, and ensure a seamless Egyptian journey.'
+        )}
         imageUrl={PAGE_COVERS.contact.url}
         imageAlt={PAGE_COVERS.contact.alt}
         objectPosition={PAGE_COVERS.contact.objectPosition}
@@ -110,25 +123,36 @@ export default function ContactPage() {
       <section className={styles.contentSection}>
         <Container size="standard" className={styles.layout}>
           <div className={styles.infoCol}>
-            <span className={styles.sectionOverline}>Direct Communications</span>
-            <h2 className={styles.infoTitle}>Connect with Our Concierge</h2>
+            <span className={styles.sectionOverline}>
+              {t('contact_info_overline', 'Direct Communications')}
+            </span>
+            <h2 className={styles.infoTitle}>
+              {t('contact_info_title', 'Connect with Our Concierge')}
+            </h2>
             <p className={styles.infoText}>
-              Whether you are ready to book a private Dahabiya charter or simply wish to understand the best season for desert stargazing, we look forward to assisting you.
+              {t(
+                'contact_info_text',
+                'Whether you are ready to book a private Dahabiya charter or simply wish to understand the best season for desert stargazing, we look forward to assisting you.'
+              )}
             </p>
 
             <div className={styles.contactDetails}>
               <div className={styles.detailItem}>
                 <span className={styles.detailIcon}>📍</span>
                 <div>
-                  <div className={styles.detailLabel}>Headquarters</div>
-                  <div className={styles.detailValue}>Pyramids Plateau Heights, Giza, Cairo, Egypt</div>
+                  <div className={styles.detailLabel}>{t('contact_hq_label', 'Headquarters')}</div>
+                  <div className={styles.detailValue}>
+                    {t('contact_hq_value', 'Pyramids Plateau Heights, Giza, Cairo, Egypt')}
+                  </div>
                 </div>
               </div>
 
               <div className={styles.detailItem}>
                 <span className={styles.detailIcon}>📞</span>
                 <div>
-                  <div className={styles.detailLabel}>Direct Telephone & WhatsApp</div>
+                  <div className={styles.detailLabel}>
+                    {t('contact_phone_label', 'Direct Telephone & WhatsApp')}
+                  </div>
                   <div className={styles.detailValue}>+20 (2) 3388-9900 / +20 100 123 4567</div>
                 </div>
               </div>
@@ -136,7 +160,9 @@ export default function ContactPage() {
               <div className={styles.detailItem}>
                 <span className={styles.detailIcon}>✉️</span>
                 <div>
-                  <div className={styles.detailLabel}>Electronic Concierge</div>
+                  <div className={styles.detailLabel}>
+                    {t('contact_email_label', 'Electronic Concierge')}
+                  </div>
                   <div className={styles.detailValue}>concierge@vibesofegypt.com</div>
                 </div>
               </div>
@@ -144,8 +170,12 @@ export default function ContactPage() {
               <div className={styles.detailItem}>
                 <span className={styles.detailIcon}>🏛️</span>
                 <div>
-                  <div className={styles.detailLabel}>Tourism Ministry License</div>
-                  <div className={styles.detailValue}>Class A Operator Lic. #2948</div>
+                  <div className={styles.detailLabel}>
+                    {t('contact_license_label', 'Tourism Ministry License')}
+                  </div>
+                  <div className={styles.detailValue}>
+                    {t('contact_license_value', 'Class A Operator Lic. #2948')}
+                  </div>
                 </div>
               </div>
             </div>
@@ -166,10 +196,15 @@ export default function ContactPage() {
               >
                 <span style={{ fontSize: '2.5rem', display: 'block', marginBottom: '1rem' }}>✨</span>
                 <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.5rem', marginBottom: '0.75rem' }}>
-                  Message Received
+                  {t('contact_success_title', 'Message Received')}
                 </h3>
                 <p style={{ color: 'var(--color-gray-600)', lineHeight: 1.6, marginBottom: '1.5rem' }}>
-                  Thank you, <strong>{formData.name}</strong>. Our concierge desk will review your inquiry and reply to <strong>{formData.email}</strong> within 12 hours.
+                  {t('contact_success_body_1', 'Thank you,')} <strong>{formData.name}</strong>.{' '}
+                  {t(
+                    'contact_success_body_2',
+                    'Our concierge desk will review your inquiry and reply within 12 hours to'
+                  )}{' '}
+                  <strong>{formData.email}</strong>.
                 </p>
 
                 {submissionMode === 'dev' && (
@@ -184,7 +219,7 @@ export default function ContactPage() {
                       fontSize: '0.8125rem'
                     }}
                   >
-                    🛠️ <strong>Mock Mode:</strong> Form submission logged to browser console. Set <code>VITE_USE_MOCK_DATA=false</code> and <code>VITE_API_BASE_URL</code> to submit to the live API.
+                    🛠️ <strong>Mock Mode:</strong> Form submission logged to browser console.
                   </div>
                 )}
 
@@ -196,12 +231,14 @@ export default function ContactPage() {
                     setSubmissionError(null);
                   }}
                 >
-                  Send Another Message
+                  {t('contact_success_another', 'Send Another Message')}
                 </Button>
               </div>
             ) : (
               <form className={styles.contactForm} onSubmit={handleSubmit} noValidate>
-                <h3 className={styles.formHeading}>Send an Inquiry</h3>
+                <h3 className={styles.formHeading}>
+                  {t('contact_form_heading', 'Send an Inquiry')}
+                </h3>
 
                 {/* Invisible honeypot field to trap automated spam bots */}
                 <div
@@ -242,7 +279,7 @@ export default function ContactPage() {
                   </div>
                 )}
 
-                <FormField label="Your Name" required error={errors.name}>
+                <FormField label={t('contact_field_name', 'Your Name')} required error={errors.name}>
                   <input
                     type="text"
                     maxLength={120}
@@ -252,12 +289,12 @@ export default function ContactPage() {
                       setFormData(prev => ({ ...prev, name: e.target.value }));
                       if (errors.name) setErrors(prev => ({ ...prev, name: '' }));
                     }}
-                    placeholder="e.g. Lord Harrington"
+                    placeholder={t('contact_placeholder_name', 'e.g. Lord Harrington')}
                     className={styles.input}
                   />
                 </FormField>
 
-                <FormField label="Email Address" required error={errors.email}>
+                <FormField label={t('contact_field_email', 'Email Address')} required error={errors.email}>
                   <input
                     type="email"
                     maxLength={254}
@@ -267,12 +304,12 @@ export default function ContactPage() {
                       setFormData(prev => ({ ...prev, email: e.target.value }));
                       if (errors.email) setErrors(prev => ({ ...prev, email: '' }));
                     }}
-                    placeholder="harrington@example.com"
+                    placeholder={t('contact_placeholder_email', 'harrington@example.com')}
                     className={styles.input}
                   />
                 </FormField>
 
-                <FormField label="Phone / WhatsApp Number" error={errors.phone}>
+                <FormField label={t('contact_field_phone', 'Phone / WhatsApp Number')} error={errors.phone}>
                   <input
                     type="tel"
                     maxLength={30}
@@ -282,12 +319,12 @@ export default function ContactPage() {
                       setFormData(prev => ({ ...prev, phone: e.target.value }));
                       if (errors.phone) setErrors(prev => ({ ...prev, phone: '' }));
                     }}
-                    placeholder="+1 (555) 019-2834"
+                    placeholder={t('contact_placeholder_phone', '+1 (555) 019-2834')}
                     className={styles.input}
                   />
                 </FormField>
 
-                <FormField label="Message / Trip Details" required error={errors.message}>
+                <FormField label={t('contact_field_message', 'Message / Trip Details')} required error={errors.message}>
                   <textarea
                     rows={4}
                     maxLength={3000}
@@ -296,7 +333,10 @@ export default function ContactPage() {
                       setFormData(prev => ({ ...prev, message: e.target.value }));
                       if (errors.message) setErrors(prev => ({ ...prev, message: '' }));
                     }}
-                    placeholder="How may we assist your upcoming voyage to Egypt?"
+                    placeholder={t(
+                      'contact_placeholder_message',
+                      'How may we assist your upcoming voyage to Egypt?'
+                    )}
                     className={styles.textarea}
                   />
                 </FormField>
@@ -308,7 +348,9 @@ export default function ContactPage() {
                   fullWidth
                   disabled={isSubmitting}
                 >
-                  {isSubmitting ? 'Transmitting Message...' : 'Send Message'}
+                  {isSubmitting
+                    ? t('contact_btn_submitting', 'Transmitting Message...')
+                    : t('contact_btn_submit', 'Send Message')}
                 </Button>
               </form>
             )}

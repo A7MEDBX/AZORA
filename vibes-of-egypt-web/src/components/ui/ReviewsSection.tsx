@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import type { Review } from '@/types';
+import { useLanguage } from '@/context/LanguageContext';
+import { formatLocalizedDate } from '@/utils/localize';
 import styles from './ReviewsSection.module.css';
 
 export interface ReviewsSectionProps {
@@ -22,11 +24,13 @@ const StarIcon: React.FC<{ filled: boolean }> = ({ filled }) => (
 
 export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
   reviews,
-  title = 'Verified Traveler Reviews',
+  title,
   subtitle,
   compact = false,
 }) => {
+  const { language, t } = useLanguage();
   const [pageIndex, setPageIndex] = useState(0);
+  const resolvedTitle = title || t('reviews_default_title', 'Verified Traveler Reviews');
 
   const avgRating = useMemo(() => {
     if (!reviews || reviews.length === 0) return '4.9';
@@ -56,8 +60,8 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
       {/* Balanced Editorial Header + Aggregate Trust Pill */}
       <div className={styles.headerRow}>
         <div className={styles.headerLeft}>
-          <span className={styles.overline}>Guest Perspectives</span>
-          <h2 className={styles.heading}>{title}</h2>
+          <span className={styles.overline}>{t('reviews_overline', 'Guest Perspectives')}</span>
+          <h2 className={styles.heading}>{resolvedTitle}</h2>
           {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
           <span className={styles.goldAccentLine} aria-hidden="true" />
         </div>
@@ -74,7 +78,10 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
               </div>
             </div>
             <span className={styles.trustLabel}>
-              Average Rating · {reviews.length} Verified {reviews.length === 1 ? 'Review' : 'Reviews'}
+              {t('reviews_avg_rating', 'Average Rating')} · {reviews.length}{' '}
+              {reviews.length === 1
+                ? t('reviews_verified_single', 'Verified Review')
+                : t('reviews_verified_plural', 'Verified Reviews')}
             </span>
           </div>
 
@@ -84,7 +91,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                 type="button"
                 className={styles.carouselBtn}
                 onClick={handlePrev}
-                aria-label="Previous reviews"
+                aria-label={t('reviews_prev', 'Previous reviews')}
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
                   <polyline points="15 18 9 12 15 6" />
@@ -94,7 +101,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                 type="button"
                 className={styles.carouselBtn}
                 onClick={handleNext}
-                aria-label="Next reviews"
+                aria-label={t('reviews_next', 'Next reviews')}
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
                   <polyline points="9 18 15 12 9 6" />
@@ -130,7 +137,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                         clipRule="evenodd"
                       />
                     </svg>
-                    Verified Traveler
+                    {t('reviews_verified_traveler', 'Verified Traveler')}
                   </span>
                 </div>
 
@@ -160,7 +167,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                 <div className={styles.authorMeta}>
                   <strong className={styles.authorName}>{rev.author}</strong>
                   <span className={styles.authorSub}>
-                    {[rev.location, rev.date].filter(Boolean).join(' · ')}
+                    {[rev.location, formatLocalizedDate(rev.date, language)].filter(Boolean).join(' · ')}
                   </span>
                 </div>
               </div>

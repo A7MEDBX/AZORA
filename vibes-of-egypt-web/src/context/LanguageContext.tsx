@@ -1,76 +1,86 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import translationsData from '@/data/translations.json';
-import { SupportedLanguage } from '@/types';
+import {
+  DEFAULT_LANGUAGE,
+  LANGUAGES,
+  SUPPORTED_LANGUAGES,
+  getLanguageDir,
+  isSupportedLanguage,
+  type LanguageOption,
+  type SupportedLanguage,
+} from '@/config/languages';
 
-export interface LanguageOption {
-  code: SupportedLanguage;
-  name: string;
-  nativeName: string;
-  flag: string;
-}
-
-export const LANGUAGES: LanguageOption[] = [
-  { code: 'en', name: 'English', nativeName: 'English', flag: '🇬🇧' },
-  { code: 'ar', name: 'Arabic', nativeName: 'العربية', flag: '🇪🇬' },
-  { code: 'de', name: 'German', nativeName: 'Deutsch', flag: '🇩🇪' },
-  { code: 'fr', name: 'French', nativeName: 'Français', flag: '🇫🇷' },
-  { code: 'es', name: 'Spanish', nativeName: 'Español', flag: '🇪🇸' },
-  { code: 'ja', name: 'Japanese', nativeName: '日本語', flag: '🇯🇵' },
-  { code: 'ru', name: 'Russian', nativeName: 'Русский', flag: '🇷🇺' }
-];
+export { LANGUAGES, SUPPORTED_LANGUAGES, type LanguageOption };
 
 interface LanguageContextType {
   language: SupportedLanguage;
+  dir: 'ltr' | 'rtl';
   setLanguage: (lang: SupportedLanguage) => void;
   t: (key: string, fallback?: string) => string;
 }
 
 const LanguageContext = createContext<LanguageContextType>({
-  language: 'en',
+  language: DEFAULT_LANGUAGE,
+  dir: 'ltr',
   setLanguage: () => {},
   t: (key: string, fallback?: string) => fallback || key,
 });
 
-export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [language, setLanguageState] = useState<SupportedLanguage>('en');
-
-  useEffect(() => {
-    const saved = localStorage.getItem('voe_language') as SupportedLanguage;
-    if (saved && ['en', 'ar', 'de', 'fr', 'es', 'ja', 'ru'].includes(saved)) {
-      setLanguageState(saved);
+function readInitialLanguage(): SupportedLanguage {
+  if (typeof window === 'undefined') return DEFAULT_LANGUAGE;
+  try {
+    const saved = window.localStorage.getItem('voe_language');
+    if (isSupportedLanguage(saved)) {
+      return saved;
     }
-  }, []);
+  } catch {
+    // Ignore storage errors in restricted environments
+  }
+  return DEFAULT_LANGUAGE;
+}
+
+export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [language, setLanguageState] = useState<SupportedLanguage>(readInitialLanguage);
 
   useEffect(() => {
     if (typeof document !== 'undefined') {
       document.documentElement.lang = language;
-      document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+      document.documentElement.dir = getLanguageDir(language);
     }
   }, [language]);
 
-  const setLanguage = (lang: SupportedLanguage) => {
+  const setLanguage = useCallback((lang: SupportedLanguage) => {
+    if (!isSupportedLanguage(lang)) return;
     setLanguageState(lang);
     if (typeof window !== 'undefined') {
-      localStorage.setItem('voe_language', lang);
+      try {
+        window.localStorage.setItem('voe_language', lang);
+      } catch {
+        // Ignore storage errors
+      }
       document.documentElement.lang = lang;
-      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.documentElement.dir = getLanguageDir(lang);
     }
-  };
+  }, []);
 
-  const t = (key: string, fallback?: string): string => {
-    const dict = (translationsData as Record<string, Record<string, string>>)[language];
-    if (dict && dict[key]) {
-      return dict[key];
-    }
-    const enDict = (translationsData as Record<string, Record<string, string>>)['en'];
-    if (enDict && enDict[key]) {
-      return enDict[key];
-    }
-    return fallback || key;
-  };
+  const t = useCallback(
+    (key: string, fallback?: string): string => {
+      const dicts = translationsData as Record<string, Record<string, string>>;
+      const dict = dicts[language];
+      if (dict && typeof dict[key] === 'string' && dict[key].trim().length > 0) {
+        return dict[key];
+      }
+      const enDict = dicts[DEFAULT_LANGUAGE];
+      if (enDict && typeof enDict[key] === 'string' && enDict[key].trim().length > 0) {
+        return enDict[key];
+      }
+      return fallback || key;
+    },
+    [language]
+  );
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, t }}>
+    <LanguageContext.Provider value={{ language, dir: getLanguageDir(language), setLanguage, t }}>
       {children}
     </LanguageContext.Provider>
   );

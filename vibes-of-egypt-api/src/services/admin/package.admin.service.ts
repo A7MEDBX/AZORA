@@ -4,6 +4,7 @@ import { AppError } from '../../types/api';
 import type { PackageDto } from '../../types/catalog';
 import type { PackageRow } from '../../types/database';
 import { throwDbError } from '../../utils/dbError';
+import { scheduleRecordTranslation } from '../translation.service';
 import {
   resolveIsPublished,
   type AdminListQuery,
@@ -221,7 +222,9 @@ export async function createAdminPackage(input: CreatePackageInput): Promise<Adm
     await syncPackageItineraryDays(packageId, input.packageItineraryDays);
   }
 
-  return getAdminPackageById(packageId);
+  const created = await getAdminPackageById(packageId);
+  scheduleRecordTranslation('packages', created as unknown as Record<string, unknown>);
+  return created;
 }
 
 export async function updateAdminPackage(
@@ -280,7 +283,9 @@ export async function updateAdminPackage(
     await syncPackageItineraryDays(id, input.packageItineraryDays);
   }
 
-  return getAdminPackageById(id);
+  const updated = await getAdminPackageById(id);
+  scheduleRecordTranslation('packages', updated as unknown as Record<string, unknown>);
+  return updated;
 }
 
 export async function deleteAdminPackage(id: string): Promise<void> {

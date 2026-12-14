@@ -55,12 +55,12 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
     >
       <div className={styles.mobileDrawer}>
         <div className={styles.drawerHeader}>
-          <BrandLogo size="sm" />
+          <BrandLogo size="sm" tagline={t('hero_badge', 'Curated Egyptian Luxury')} />
           <button
             type="button"
             className={styles.drawerCloseBtn}
             onClick={onClose}
-            aria-label="Close navigation"
+            aria-label={t('nav_close_menu', 'Close navigation')}
           >
             ✕
           </button>
@@ -78,7 +78,9 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
             style={{ textAlign: 'left', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem' }}
           >
             <span>🔍</span>
-            <span style={{ color: 'var(--color-gray-400)' }}>Search Egypt journeys...</span>
+            <span style={{ color: 'var(--color-gray-400)' }}>
+              {t('nav_mobile_search_placeholder', 'Search Egypt journeys...')}
+            </span>
           </button>
         </div>
 
@@ -104,11 +106,11 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
             {destOpen && (
               <div className={styles.drawerSubmenu}>
                 <Link to="/destinations" className={styles.drawerSubItem} onClick={onClose}>
-                  ★ All 19 Destinations Atlas
+                  ★ {t('nav_mobile_all_destinations', 'All 19 Destinations Atlas')}
                 </Link>
                 {DESTINATIONS_MEGA_MENU.columns.flatMap(c => c.items).slice(0, 6).map((item, idx) => (
                   <Link key={idx} to={item.href} className={styles.drawerSubItem} onClick={onClose}>
-                    {item.label}
+                    {item.labelKey ? t(item.labelKey, item.label) : item.label}
                   </Link>
                 ))}
               </div>
@@ -124,7 +126,7 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
               onClick={() => setToursOpen(!toursOpen)}
               aria-expanded={toursOpen}
             >
-              <span>{t('nav_tours', 'Tours & Packages')}</span>
+              <span>{t('nav_tours_packages', 'Tours & Packages')}</span>
               <span style={{ transform: toursOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }}>
                 ▾
               </span>
@@ -132,14 +134,14 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
             {toursOpen && (
               <div className={styles.drawerSubmenu}>
                 <Link to="/tours" className={styles.drawerSubItem} onClick={onClose}>
-                  ★ All Private Day Tours
+                  ★ {t('nav_mobile_all_tours', 'All Private Day Tours')}
                 </Link>
                 <Link to="/packages" className={styles.drawerSubItem} onClick={onClose}>
-                  ★ Multi-Day Signature Packages
+                  ★ {t('nav_mobile_all_packages', 'Multi-Day Signature Packages')}
                 </Link>
                 {TOURS_MEGA_MENU.columns.flatMap(c => c.items).slice(0, 5).map((item, idx) => (
                   <Link key={idx} to={item.href} className={styles.drawerSubItem} onClick={onClose}>
-                    {item.label}
+                    {item.labelKey ? t(item.labelKey, item.label) : item.label}
                   </Link>
                 ))}
               </div>
@@ -175,7 +177,7 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
           </Link>
 
           <Link to="/contact" className={styles.drawerLink} onClick={onClose}>
-            {t('nav_contact', 'Contact Concierge')}
+            {t('nav_contact_concierge', 'Contact Concierge')}
           </Link>
         </nav>
 

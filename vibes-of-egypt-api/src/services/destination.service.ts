@@ -1,3 +1,4 @@
+import { DEFAULT_LANGUAGE, type SupportedLanguage } from '../config/languages';
 import { getSupabaseClient } from '../config/supabase';
 import { mapDestination } from '../mappers/destination.mapper';
 import { mapExperience } from '../mappers/experience.mapper';
@@ -8,9 +9,12 @@ import type { DestinationDetailDto, DestinationDto } from '../types/catalog';
 import type { DestinationRow, ExperienceRow, PackageRow, TourRow } from '../types/database';
 import { cachedCatalogQuery } from '../utils/catalogCache';
 import { applyActiveOffer, getActiveOffersMap } from './offer.service';
+import { ensureRowsTranslatedForLang } from './translation.service';
 
-export async function listDestinations(): Promise<DestinationDto[]> {
-  return cachedCatalogQuery('destinations:list', async () => {
+export async function listDestinations(
+  lang: SupportedLanguage = DEFAULT_LANGUAGE
+): Promise<DestinationDto[]> {
+  return cachedCatalogQuery(`destinations:list:${lang}`, async () => {
     const supabase = getSupabaseClient();
 
     // Run both queries in parallel instead of sequentially
@@ -46,14 +50,18 @@ export async function listDestinations(): Promise<DestinationDto[]> {
       tourCountByDest.set(destId, (tourCountByDest.get(destId) ?? 0) + 1);
     }
 
-    return ((destRes.data ?? []) as DestinationRow[]).map((row) =>
-      mapDestination(row, tourCountByDest.get(row.id) ?? 0)
-    );
+    const rows = (destRes.data ?? []) as DestinationRow[];
+    await ensureRowsTranslatedForLang('destinations', rows, lang);
+
+    return rows.map((row) => mapDestination(row, tourCountByDest.get(row.id) ?? 0));
   });
 }
 
-export async function getDestinationBySlug(slug: string): Promise<DestinationDetailDto> {
-  return cachedCatalogQuery(`destinations:slug:${slug}`, async () => {
+export async function getDestinationBySlug(
+  slug: string,
+  lang: SupportedLanguage = DEFAULT_LANGUAGE
+): Promise<DestinationDetailDto> {
+  return cachedCatalogQuery(`destinations:slug:${slug}:${lang}`, async () => {
     const supabase = getSupabaseClient();
 
     const [{ data: destRow, error }, offersMap] = await Promise.all([
@@ -63,7 +71,7 @@ export async function getDestinationBySlug(slug: string): Promise<DestinationDet
         .eq('slug', slug)
         .eq('is_published', true)
         .maybeSingle(),
-      getActiveOffersMap(),
+      getActiveOffersMap(lang),
     ]);
 
     if (error) {
@@ -80,7 +88,7 @@ export async function getDestinationBySlug(slug: string): Promise<DestinationDet
     const [toursRes, pkgLinksRes, expRes] = await Promise.all([
       supabase
         .from('tours')
-        .select('*, destination:destinations(id, slug, name, category, image_url)')
+        .select('*, destination:destinations(id, slug, name, category, image_url, translations)')
         .eq('destination_id', destination.id)
         .eq('is_published', true)
         .order('sort_order', { ascending: true })
@@ -91,7 +99,7 @@ export async function getDestinationBySlug(slug: string): Promise<DestinationDet
         .eq('destination_id', destination.id),
       supabase
         .from('experiences')
-        .select('*, destination:destinations(id, slug, name, category, image_url)')
+        .select('*, destination:destinations(id, slug, name, category, image_url, translations)')
         .eq('destination_id', destination.id)
         .eq('is_published', true)
         .order('sort_order', { ascending: true }),
@@ -105,9 +113,8 @@ export async function getDestinationBySlug(slug: string): Promise<DestinationDet
       );
     }
 
-    const tours = ((toursRes.data ?? []) as TourRow[]).map((row) =>
-      applyActiveOffer(mapTour(row), 'tour', offersMap)
-    );
+    const tourRows = (toursRes.data ?? []) as TourRow[];
+    const expRows = (expRes.data ?? []) as ExperienceRow[];
 
     const packageIds = Array.from(
       new Set(
@@ -117,27 +124,34 @@ export async function getDestinationBySlug(slug: string): Promise<DestinationDet
       )
     );
 
-    let packages: ReturnType<typeof mapPackage>[] = [];
+    let pkgRows: PackageRow[] = [];
     if (packageIds.length > 0) {
-      const { data: pkgRows } = await supabase
+      const { data: rawPkgRows } = await supabase
         .from('packages')
         .select(`
           *,
           package_destinations (
             sort_order,
-            destination:destinations (id, slug, name, category, image_url, is_published)
+            destination:destinations (id, slug, name, category, image_url, translations, is_published)
           )
         `)
         .in('id', packageIds)
         .eq('is_published', true)
         .order('sort_order', { ascending: true });
 
-      packages = ((pkgRows ?? []) as PackageRow[]).map((row) =>
-        applyActiveOffer(mapPackage(row), 'package', offersMap)
-      );
+      pkgRows = (rawPkgRows ?? []) as PackageRow[];
     }
 
-    const experiences = ((expRes.data ?? []) as ExperienceRow[]).map((row) =>
+    await Promise.all([
+      ensureRowsTranslatedForLang('destinations', [destination], lang),
+      ensureRowsTranslatedForLang('tours', tourRows, lang),
+      ensureRowsTranslatedForLang('packages', pkgRows, lang),
+      ensureRowsTranslatedForLang('experiences', expRows, lang),
+    ]);
+
+    const tours = tourRows.map((row) => applyActiveOffer(mapTour(row), 'tour', offersMap));
+    const packages = pkgRows.map((row) => applyActiveOffer(mapPackage(row), 'package', offersMap));
+    const experiences = expRows.map((row) =>
       applyActiveOffer(mapExperience(row), 'experience', offersMap)
     );
 

@@ -4,6 +4,7 @@ import { AppError } from '../../types/api';
 import type { ExperienceDto } from '../../types/catalog';
 import type { ExperienceRow } from '../../types/database';
 import { throwDbError } from '../../utils/dbError';
+import { scheduleRecordTranslation } from '../translation.service';
 import {
   resolveIsPublished,
   type AdminListQuery,
@@ -104,7 +105,9 @@ export async function createAdminExperience(
     throwDbError(error ?? { message: 'Insert failed' }, 'Failed to create experience');
   }
 
-  return toAdminDto(data as ExperienceRow);
+  const row = data as ExperienceRow;
+  scheduleRecordTranslation('experiences', row as unknown as Record<string, unknown>);
+  return toAdminDto(row);
 }
 
 export async function updateAdminExperience(
@@ -147,7 +150,9 @@ export async function updateAdminExperience(
   if (error) throwDbError(error, 'Failed to update experience');
   if (!data) throw new AppError(`Experience "${id}" not found`, 404, 'NOT_FOUND');
 
-  return toAdminDto(data as ExperienceRow);
+  const row = data as ExperienceRow;
+  scheduleRecordTranslation('experiences', row as unknown as Record<string, unknown>);
+  return toAdminDto(row);
 }
 
 export async function deleteAdminExperience(id: string): Promise<void> {
