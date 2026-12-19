@@ -171,6 +171,14 @@
   white-space: normal;
 }
 
+.compactDropdownRight {
+  left: auto;
+  right: 0;
+  min-width: 310px;
+  max-height: 75vh;
+  overflow-y: auto;
+}
+
 .compactDropdownItem {
   display: flex;
   flex-direction: column;
@@ -672,4 +680,308 @@
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
+}
+
+/* ── Brand Info & All-Socials Drawer ── */
+.brandInfoTriggerBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 50%;
+  background: rgba(23, 23, 20, 0.65);
+  border: 1px solid rgba(201, 154, 67, 0.35);
+  color: var(--color-desert-ivory);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.brandInfoTriggerBtn:hover,
+.brandInfoTriggerBtn[aria-expanded='true'] {
+  border-color: var(--color-egyptian-gold);
+  color: var(--color-egyptian-gold);
+  background: rgba(201, 154, 67, 0.14);
+  transform: scale(1.05);
+}
+
+.brandDrawerBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  background: rgba(10, 10, 8, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  justify-content: flex-end;
+  animation: fadeIn 0.2s ease;
+}
+
+.brandDrawerPanel {
+  width: min(440px, 94vw);
+  height: 100%;
+  background: linear-gradient(180deg, #1a1916 0%, #12120f 100%);
+  border-inline-start: 1px solid rgba(201, 154, 67, 0.3);
+  box-shadow: -20px 0 50px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  animation: slideLeft 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.brandDrawerHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.4rem 1.6rem;
+  border-bottom: 1px solid rgba(201, 154, 67, 0.2);
+}
+
+.brandDrawerClose {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: rgba(245, 240, 230, 0.06);
+  border: 1px solid rgba(245, 240, 230, 0.16);
+  color: var(--color-desert-ivory);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.brandDrawerClose svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.brandDrawerClose:hover {
+  background: rgba(201, 154, 67, 0.2);
+  border-color: var(--color-egyptian-gold);
+  color: var(--color-egyptian-gold);
+}
+
+.brandDrawerBody {
+  padding: 1.35rem 1.6rem 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.brandDrawerOverline {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--color-egyptian-gold);
+}
+
+.brandDrawerTitle {
+  font-family: var(--font-heading);
+  font-size: 1.45rem;
+  line-height: 1.28;
+  color: var(--color-desert-ivory);
+  margin: 0;
+}
+
+.brandDrawerText {
+  font-size: 0.94rem;
+  line-height: 1.7;
+  color: rgba(245, 240, 230, 0.85);
+  margin: 0;
+}
+
+.brandDrawerSubText {
+  font-size: 0.86rem;
+  line-height: 1.65;
+  color: rgba(245, 240, 230, 0.7);
+  margin: 0;
+}
+
+.brandDrawerHighlights {
+  list-style: none;
+  margin: 0.2rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.brandDrawerHighlightItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: rgba(245, 240, 230, 0.86);
+}
+
+.brandDrawerCheck {
+  color: var(--color-egyptian-gold);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  flex-shrink: 0;
+}
+
+.brandDrawerContactBox {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.75rem;
+  background: rgba(245, 240, 230, 0.04);
+  border: 1px solid rgba(201, 154, 67, 0.2);
+}
+
+.brandDrawerContactRow {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.82rem;
+  color: rgba(245, 240, 230, 0.84);
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+
+a.brandDrawerContactRow:hover {
+  color: var(--color-egyptian-gold);
+}
+
+.brandDrawerMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding-top: 0.35rem;
+}
+
+.brandDrawerLicense {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #e6c37a;
+  background: rgba(201, 154, 67, 0.12);
+  border: 1px solid rgba(201, 154, 67, 0.28);
+  padding: 0.35rem 0.75rem;
+  border-radius: 9999px;
+}
+
+.brandDrawerActionButtons {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.brandDrawerPillBtn,
+.brandDrawerPillBtnAccent {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.48rem 0.9rem;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.brandDrawerPillBtn {
+  background: rgba(245, 240, 230, 0.07);
+  border: 1px solid rgba(245, 240, 230, 0.18);
+  color: var(--color-desert-ivory);
+}
+
+.brandDrawerPillBtn:hover {
+  border-color: var(--color-egyptian-gold);
+  color: var(--color-egyptian-gold);
+}
+
+.brandDrawerPillBtnAccent {
+  background: rgba(201, 154, 67, 0.16);
+  border: 1px solid rgba(201, 154, 67, 0.5);
+  color: #f0d08a;
+}
+
+.brandDrawerPillBtnAccent:hover {
+  background: var(--color-egyptian-gold);
+  border-color: var(--color-egyptian-gold);
+  color: #171714;
+}
+
+.brandDrawerSocialSection {
+  margin-top: 0.35rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid rgba(201, 154, 67, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.brandDrawerSocialGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem 0.75rem;
+}
+
+.brandDrawerSocialItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  text-decoration: none;
+  color: var(--color-desert-ivory);
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.brandDrawerSocialIcon {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: rgba(245, 240, 230, 0.07);
+  border: 1px solid rgba(201, 154, 67, 0.3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-desert-ivory);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.brandDrawerSocialIcon svg {
+  width: 23px;
+  height: 23px;
+}
+
+.brandDrawerSocialLabel {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: rgba(245, 240, 230, 0.78);
+  text-align: center;
+  line-height: 1.2;
+}
+
+.brandDrawerSocialItem:hover {
+  transform: translateY(-2px);
+}
+
+.brandDrawerSocialItem:hover .brandDrawerSocialIcon {
+  background: var(--color-egyptian-gold);
+  border-color: var(--color-egyptian-gold);
+  color: #171714;
+  box-shadow: 0 6px 18px rgba(201, 154, 67, 0.35);
+}
+
+.brandDrawerSocialItem:hover .brandDrawerSocialLabel {
+  color: var(--color-egyptian-gold);
+}
+
+@media (max-width: 420px) {
+  .brandDrawerSocialGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }

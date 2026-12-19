@@ -20,3 +20,30 @@ Thumbs.db
 
 # Catalog pipeline raw market extraction cache
 data/raw-extracted.json
+
+# Local raw destination cover images (never commit/push)
+destination images/
+destination-images/
+destination_images/
+destinations images/
+destinations-images/
+destinations_images/
+
+# Local raw catalog cover images & archives (never commit/push)
+destinationgallery-images/
+journal-images/
+journals-images/
+special-offers-images/
+experienses -images/
+experienses-images/
+experiences-images/
+experience-images/
+cruise-images/
+cruises-images/
+packages-images/
+tours-images/
+tour-images/
+tour images/
+tour_images/
+tours-covers/
+*.zip

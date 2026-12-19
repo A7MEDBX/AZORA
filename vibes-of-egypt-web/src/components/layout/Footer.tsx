@@ -75,14 +75,46 @@ export const Footer: React.FC = () => {
                 </svg>
               </a>
               <a
-                href="https://wa.me/201010329152"
+                href="https://www.viator.com"
                 target="_blank"
                 rel="noopener noreferrer"
                 className={styles.socialBtn}
-                aria-label="WhatsApp"
+                aria-label="Viator"
+                title="Viator"
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M4.2 6h3.5l4.3 10.6L16.3 6h3.5L13.7 20h-3.4L4.2 6z" />
+                  <circle cx="12" cy="4.2" r="1.7" />
+                </svg>
+              </a>
+              <a
+                href="https://www.tripadvisor.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.socialBtn}
+                aria-label="Tripadvisor"
+                title="Tripadvisor"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M2.5 8.5c2.6-2 5.9-3 9.5-3s6.9 1 9.5 3" />
+                  <circle cx="7.2" cy="13.5" r="4.2" />
+                  <circle cx="16.8" cy="13.5" r="4.2" />
+                  <circle cx="7.2" cy="13.5" r="1.4" fill="currentColor" stroke="none" />
+                  <circle cx="16.8" cy="13.5" r="1.4" fill="currentColor" stroke="none" />
+                  <path d="M10.7 16.4 12 18.6l1.3-2.2" fill="currentColor" stroke="none" />
+                </svg>
+              </a>
+              <a
+                href="https://www.getyourguide.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.socialBtn}
+                aria-label="GetYourGuide"
+                title="GetYourGuide"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11z" />
+                  <path d="M14.3 9.8h-2.5v1.6h1.2a1.8 1.8 0 1 1-.6-2.4" />
                 </svg>
               </a>
             </div>
@@ -108,6 +140,7 @@ export const Footer: React.FC = () => {
               <li><Link to="/nile-cruises">{t('nav_cruises', 'Nile Cruises')}</Link></li>
               <li><Link to="/experiences">{t('nav_experiences', 'Experiences')}</Link></li>
               <li><Link to="/special-offers">{t('nav_offers', 'Special Offers')}</Link></li>
+              <li><Link to="/filter">Smart Filter</Link></li>
             </ul>
           </div>
 
@@ -121,6 +154,8 @@ export const Footer: React.FC = () => {
               <li><Link to="/plan-your-trip">{t('btn_plan_trip', 'Plan Your Journey')}</Link></li>
               <li><Link to="/faq">{t('nav_faq', 'FAQ')}</Link></li>
               <li><Link to="/contact">{t('nav_contact', 'Contact Us')}</Link></li>
+              <li><Link to="/privacy-policy">{t('footer_privacy', 'Privacy Policy')}</Link></li>
+              <li><Link to="/cancellation-policy">{t('footer_cancellation', 'Cancellation Policy')}</Link></li>
             </ul>
           </div>
 
@@ -188,11 +223,7 @@ export const Footer: React.FC = () => {
             </span>
 
             <nav className={styles.legalLinks} aria-label="Legal">
-              <Link to="/privacy-policy">{t('footer_privacy', 'Privacy Policy')}</Link>
-              <span className={styles.legalDot} aria-hidden="true">•</span>
               <Link to="/terms-and-conditions">{t('footer_terms', 'Terms & Conditions')}</Link>
-              <span className={styles.legalDot} aria-hidden="true">•</span>
-              <Link to="/cancellation-policy">{t('footer_cancellation', 'Cancellation Policy')}</Link>
             </nav>
           </Container>
         </div>
