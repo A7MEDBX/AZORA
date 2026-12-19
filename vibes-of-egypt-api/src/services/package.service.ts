@@ -10,69 +10,54 @@ import type { PackageDto } from '../types/catalog';
 import type { PackageRow } from '../types/database';
 import { cachedCatalogQuery } from '../utils/catalogCache';
 import { slimTranslationsForLang } from '../utils/localizePayload';
+import {
+  DESTINATION_SUMMARY_BASE_COLS,
+  PACKAGE_BASE_COLS,
+  PACKAGE_ITINERARY_DAY_BASE_COLS,
+  joinCols,
+  normalizeProjectedRow,
+  translationSelectFragment,
+} from '../utils/supabaseSelect';
 import type { PackagesQuery } from '../validators/catalog.validator';
 import { applyActiveOffer, getActiveOffersMap, type CatalogReadOptions } from './offer.service';
 import { ensureRowsTranslatedForLang } from './translation.service';
 
-const PACKAGE_LIST_SELECT = `
-  *,
-  package_destinations (
-    sort_order,
-    destination:destinations (
-      id,
-      slug,
-      name,
-      category,
-      image_url,
-      translations,
-      is_published
-    )
-  )
-`;
+function buildPackageListSelect(lang: SupportedLanguage, slim: boolean): string {
+  const trFrag = translationSelectFragment(lang, slim);
+  const destCols = joinCols(DESTINATION_SUMMARY_BASE_COLS, 'is_published', trFrag);
+  return joinCols(
+    PACKAGE_BASE_COLS,
+    trFrag,
+    `package_destinations ( sort_order, destination:destinations (${destCols}) )`
+  );
+}
 
-const PACKAGE_DETAIL_SELECT = `
-  *,
-  package_destinations (
-    sort_order,
-    destination:destinations (
-      id,
-      slug,
-      name,
-      category,
-      image_url,
-      translations,
-      is_published
-    )
-  ),
-  package_itinerary_days (
-    id,
-    package_id,
-    destination_id,
-    day_number,
-    title,
-    description,
-    meals,
-    accommodation,
-    image_url,
-    translations,
-    created_at,
-    destination:destinations (
-      id,
-      slug,
-      name,
-      category,
-      image_url,
-      translations
-    )
-  )
-`;
+function buildPackageDetailSelect(lang: SupportedLanguage, slim: boolean): string {
+  const trFrag = translationSelectFragment(lang, slim);
+  const destCols = joinCols(DESTINATION_SUMMARY_BASE_COLS, 'is_published', trFrag);
+  const dayDestCols = joinCols(DESTINATION_SUMMARY_BASE_COLS, trFrag);
+  const dayCols = joinCols(
+    PACKAGE_ITINERARY_DAY_BASE_COLS,
+    trFrag,
+    `destination:destinations (${dayDestCols})`
+  );
+  return joinCols(
+    PACKAGE_BASE_COLS,
+    trFrag,
+    `package_destinations ( sort_order, destination:destinations (${destCols}) )`,
+    `package_itinerary_days ( ${dayCols} )`
+  );
+}
 
 export async function listPackages(
   filters: PackagesQuery,
   options?: CatalogReadOptions
 ): Promise<PackageDto[]> {
   const lang = resolveRequestedLanguage(filters.lang);
-  const cacheKey = `packages:list:raw:${filters.category ?? ''}:${String(filters.featured ?? '')}`;
+  const slim = Boolean(options?.slimTranslations);
+  const cacheScope = slim ? lang : 'all';
+  const cacheKey = `packages:list:${cacheScope}:${filters.category ?? ''}:${String(filters.featured ?? '')}`;
+  const selectCols = buildPackageListSelect(lang, slim);
 
   const [rows, offersMap] = await Promise.all([
     cachedCatalogQuery(cacheKey, async () => {
@@ -80,7 +65,7 @@ export async function listPackages(
 
       let query = supabase
         .from('packages')
-        .select(PACKAGE_LIST_SELECT)
+        .select(selectCols)
         .eq('is_published', true);
 
       if (filters.category && filters.category.toLowerCase() !== 'all') {
@@ -99,9 +84,11 @@ export async function listPackages(
         throw new AppError(`Failed to fetch packages: ${error.message}`, 500, 'DATABASE_ERROR');
       }
 
-      return (data ?? []) as PackageRow[];
+      return ((data ?? []) as unknown as PackageRow[]).map((row) =>
+        normalizeProjectedRow(row, lang, slim)
+      );
     }),
-    getActiveOffersMap(lang),
+    getActiveOffersMap(lang, options),
   ]);
 
   if (lang !== DEFAULT_LANGUAGE) {
@@ -109,9 +96,7 @@ export async function listPackages(
   }
 
   const mapped = rows.map((row) => applyActiveOffer(mapPackage(row), 'package', offersMap));
-  return options?.slimTranslations
-    ? mapped.map((item) => slimTranslationsForLang(item, lang))
-    : mapped;
+  return slim ? mapped.map((item) => slimTranslationsForLang(item, lang)) : mapped;
 }
 
 export async function getPackageBySlug(
@@ -119,13 +104,17 @@ export async function getPackageBySlug(
   lang: SupportedLanguage = DEFAULT_LANGUAGE,
   options?: CatalogReadOptions
 ): Promise<PackageDto> {
+  const slim = Boolean(options?.slimTranslations);
+  const cacheScope = slim ? lang : 'all';
+  const selectCols = buildPackageDetailSelect(lang, slim);
+
   const [row, offersMap] = await Promise.all([
-    cachedCatalogQuery(`packages:slug:${slug}:raw`, async () => {
+    cachedCatalogQuery(`packages:slug:${slug}:${cacheScope}`, async () => {
       const supabase = getSupabaseClient();
 
       const { data, error } = await supabase
         .from('packages')
-        .select(PACKAGE_DETAIL_SELECT)
+        .select(selectCols)
         .eq('slug', slug)
         .eq('is_published', true)
         .maybeSingle();
@@ -138,9 +127,9 @@ export async function getPackageBySlug(
         throw new AppError(`Package "${slug}" not found`, 404, 'NOT_FOUND');
       }
 
-      return data as PackageRow;
+      return normalizeProjectedRow(data as unknown as PackageRow, lang, slim);
     }),
-    getActiveOffersMap(lang),
+    getActiveOffersMap(lang, options),
   ]);
 
   if (lang !== DEFAULT_LANGUAGE) {
@@ -152,5 +141,5 @@ export async function getPackageBySlug(
   }
 
   const mapped = applyActiveOffer(mapPackage(row), 'package', offersMap);
-  return options?.slimTranslations ? slimTranslationsForLang(mapped, lang) : mapped;
+  return slim ? slimTranslationsForLang(mapped, lang) : mapped;
 }

@@ -1,13 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/context/LanguageContext';
-import {
-  fetchDestinations,
-  fetchTours,
-  fetchPackages,
-  fetchCruises,
-  fetchReviews
-} from '@/services/catalogService';
+import { fetchHomePageData, type HomePageData } from '@/services/catalogService';
+import { buildResponsiveImageProps } from '@/utils/imageOptimize';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { Container, Button, SectionHeading, ReviewsSection, CardGridSkeleton } from '@/components/ui';
 import { Reveal } from '@/components/ui/Reveal';
@@ -72,6 +67,14 @@ const HERO_SLIDES = [
   },
 ];
 
+const EMPTY_HOME_DATA: HomePageData = {
+  destinations: [],
+  tours: [],
+  packages: [],
+  cruises: [],
+  reviews: [],
+};
+
 export default function HomePage() {
   const { language, t } = useLanguage();
   const navigate = useNavigate();
@@ -111,36 +114,21 @@ export default function HomePage() {
   const [searchCategory, setSearchCategory] = useState('all');
   const [searchDuration, setSearchDuration] = useState('any');
 
-  const { data: destinations, isLoading: loadingDestinations } = useAsyncData(
-    () => fetchDestinations(language),
+  const { data: homeData, isLoading: loadingHome } = useAsyncData(
+    () => fetchHomePageData(language),
     [language],
-    []
-  );
-  const { data: tours, isLoading: loadingTours } = useAsyncData(
-    () => fetchTours({ lang: language }),
-    [language],
-    []
-  );
-  const { data: packages, isLoading: loadingPackages } = useAsyncData(
-    () => fetchPackages({ lang: language }),
-    [language],
-    []
-  );
-  const { data: cruises, isLoading: loadingCruises } = useAsyncData(
-    () => fetchCruises({ lang: language }),
-    [language],
-    []
-  );
-  const { data: topReviews } = useAsyncData(
-    () => fetchReviews({ limit: 6, lang: language }),
-    [language],
-    []
+    EMPTY_HOME_DATA
   );
 
-  const featuredDestinations = (destinations || []).slice(0, 6);
-  const featuredTours = (tours || []).slice(0, 4);
-  const featuredPackages = (packages || []).slice(0, 3);
-  const featuredCruises = (cruises || []).slice(0, 3);
+  const featuredDestinations = homeData.destinations;
+  const featuredTours = homeData.tours;
+  const featuredPackages = homeData.packages;
+  const featuredCruises = homeData.cruises;
+  const topReviews = homeData.reviews;
+  const loadingDestinations = loadingHome;
+  const loadingTours = loadingHome;
+  const loadingPackages = loadingHome;
+  const loadingCruises = loadingHome;
 
   const handleQuickSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -176,7 +164,7 @@ export default function HomePage() {
             mountedSlides.includes(idx) ? (
               <img
                 key={slide.id}
-                src={slide.image}
+                {...buildResponsiveImageProps(slide.image, 'hero')}
                 alt=""
                 className={`${styles.heroSlideBg} ${
                   idx === activeSlide ? styles.heroSlideBgActive : ''

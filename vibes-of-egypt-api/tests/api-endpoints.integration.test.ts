@@ -148,6 +148,17 @@ describe('Backend API HTTP Integration Tests (Supertest)', () => {
       expect(res.body.data[0].translations).toEqual({ ar: { name: 'القاهرة والجيزة' } });
     });
 
+    it('GET /api/home?lang=en returns aggregated homepage payload with CDN s-maxage cache header', async () => {
+      const res = await request(app).get('/api/home?lang=en');
+      expect(res.status).toBe(200);
+      expect(res.headers['cache-control']).toContain('s-maxage=300');
+      expect(res.body.data).toHaveProperty('destinations');
+      expect(res.body.data).toHaveProperty('tours');
+      expect(res.body.data).toHaveProperty('packages');
+      expect(res.body.data).toHaveProperty('cruises');
+      expect(res.body.data).toHaveProperty('reviews');
+    });
+
     it('returns 404 when destination slug does not exist or is unpublished', async () => {
       tableResponses.set('destinations', { data: null, error: null });
       const res = await request(app).get('/api/destinations/non-existent-slug');

@@ -36,6 +36,8 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
       >
         <img
           {...imgProps}
+          width={640}
+          height={400}
           alt={displayName}
           className={styles.destBgImg}
           loading="lazy"
@@ -67,6 +69,8 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
       <div className={styles.imageWrap}>
         <img
           {...imgProps}
+          width={640}
+          height={400}
           alt={displayName}
           className={styles.cardImg}
           loading="lazy"

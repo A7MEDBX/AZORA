@@ -88,6 +88,15 @@ export async function cachedCatalogQuery<T>(
   return promise;
 }
 
+export function peekCachedCatalogQuery<T>(key: string): T | undefined {
+  const existing = store.get(key) as CacheEntry<T> | undefined;
+  if (!existing) return undefined;
+  if (Date.now() < existing.staleUntil) {
+    return existing.value;
+  }
+  return undefined;
+}
+
 export function invalidateCatalogCache(): void {
   cacheGeneration += 1;
   store.clear();

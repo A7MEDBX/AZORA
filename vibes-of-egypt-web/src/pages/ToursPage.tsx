@@ -2,6 +2,7 @@ import React from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { fetchTours } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
+import { useProgressiveList } from '@/hooks/useProgressiveList';
 import { Container, EmptyState, CardGridSkeleton } from '@/components/ui';
 import { PageHero } from '@/components/common/PageHero';
 import { TourCard } from '@/components/cards';
@@ -26,6 +27,7 @@ export default function ToursPage() {
   });
 
   const list = tours || [];
+  const { visibleItems, hasMore, sentinelRef } = useProgressiveList(list, 9, 9);
 
   return (
     <div className={styles.pageWrap}>
@@ -46,11 +48,14 @@ export default function ToursPage() {
           {isLoading && list.length === 0 ? (
             <CardGridSkeleton count={6} columns={3} />
           ) : list.length > 0 ? (
-            <div className={styles.toursGrid}>
-              {list.map(tour => (
-                <TourCard key={tour.id} tour={tour} />
-              ))}
-            </div>
+            <>
+              <div className={styles.toursGrid}>
+                {visibleItems.map(tour => (
+                  <TourCard key={tour.id} tour={tour} />
+                ))}
+              </div>
+              {hasMore && <div ref={sentinelRef} aria-hidden="true" style={{ height: 1 }} />}
+            </>
           ) : (
             <EmptyState
               icon="🗺️"

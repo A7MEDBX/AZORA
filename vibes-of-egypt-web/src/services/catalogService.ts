@@ -48,6 +48,29 @@ function getLangParam(lang?: SupportedLanguage): Record<string, string> {
   return { lang: lang || 'en' };
 }
 
+export interface HomePageData {
+  destinations: Destination[];
+  tours: Tour[];
+  packages: PackageTour[];
+  cruises: Cruise[];
+  reviews: Review[];
+}
+
+export async function fetchHomePageData(lang?: SupportedLanguage): Promise<HomePageData> {
+  if (USE_MOCK_DATA) {
+    const mock = await loadMockCatalog();
+    return {
+      destinations: mock.getDestinations().slice(0, 6),
+      tours: mock.getTours().slice(0, 4),
+      packages: mock.getPackages().slice(0, 3),
+      cruises: mock.getCruises().slice(0, 3),
+      reviews: mock.getAboutData().reviews.slice(0, 6),
+    };
+  }
+  const res = await apiGet<SingleResponse<HomePageData>>('/home', getLangParam(lang));
+  return res.data;
+}
+
 export async function fetchDestinations(lang?: SupportedLanguage): Promise<Destination[]> {
   if (USE_MOCK_DATA) {
     const mock = await loadMockCatalog();

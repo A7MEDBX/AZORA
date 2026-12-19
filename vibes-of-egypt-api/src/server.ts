@@ -15,16 +15,17 @@ async function warmPublicCatalogCache(): Promise<void> {
   }
   const start = Date.now();
   try {
-    // Prime special_offers first so concurrent catalog warmups reuse it without duplicate queries
-    await listActiveSpecialOffers();
+    // Prime special_offers & slim English caches first (~100KB total instead of ~3MB)
+    const warmOpts = { slimTranslations: true };
+    await listActiveSpecialOffers('en', warmOpts);
     await Promise.all([
-      listDestinations(),
-      listTours({}),
-      listPackages({}),
-      listCruises({}),
-      listExperiences({}),
-      listJournalArticles({}),
-      listApprovedReviews({ limit: 6 }),
+      listDestinations('en', warmOpts),
+      listTours({ lang: 'en' }, warmOpts),
+      listPackages({ lang: 'en' }, warmOpts),
+      listCruises({ lang: 'en' }, warmOpts),
+      listExperiences({ lang: 'en' }, warmOpts),
+      listJournalArticles({ lang: 'en' }, warmOpts),
+      listApprovedReviews({}),
     ]);
     console.log(`[vibes-of-egypt-api] Catalog cache warmed in ${Date.now() - start}ms`);
   } catch (err: unknown) {

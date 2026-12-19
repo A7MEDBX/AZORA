@@ -6,6 +6,12 @@ import type { SpecialOfferDto, TranslationsMap } from '../types/catalog';
 import type { SpecialOfferRow } from '../types/database';
 import { cachedCatalogQuery } from '../utils/catalogCache';
 import { slimTranslationsForLang } from '../utils/localizePayload';
+import {
+  OFFER_BASE_COLS,
+  joinCols,
+  normalizeProjectedRow,
+  translationSelectFragment,
+} from '../utils/supabaseSelect';
 import { ensureRowsTranslatedForLang } from './translation.service';
 
 export interface CatalogReadOptions {
@@ -16,13 +22,17 @@ export async function listActiveSpecialOffers(
   lang: SupportedLanguage = DEFAULT_LANGUAGE,
   options?: CatalogReadOptions
 ): Promise<SpecialOfferDto[]> {
-  const activeRows = await cachedCatalogQuery('offers:active:raw', async () => {
+  const slim = Boolean(options?.slimTranslations);
+  const cacheScope = slim ? lang : 'all';
+  const selectCols = joinCols(OFFER_BASE_COLS, translationSelectFragment(lang, slim));
+
+  const activeRows = await cachedCatalogQuery(`offers:active:${cacheScope}`, async () => {
     const supabase = getSupabaseClient();
     const nowMs = Date.now();
 
     const { data, error } = await supabase
       .from('special_offers')
-      .select('*')
+      .select(selectCols)
       .eq('is_active', true)
       .order('sort_order', { ascending: true })
       .order('created_at', { ascending: false });
@@ -31,15 +41,17 @@ export async function listActiveSpecialOffers(
       throw new AppError(`Failed to fetch special offers: ${error.message}`, 500, 'DATABASE_ERROR');
     }
 
-    return ((data ?? []) as SpecialOfferRow[]).filter((offer) => {
-      if (offer.starts_at && new Date(offer.starts_at).getTime() > nowMs) {
-        return false;
-      }
-      if (offer.ends_at && new Date(offer.ends_at).getTime() <= nowMs) {
-        return false;
-      }
-      return true;
-    });
+    return ((data ?? []) as unknown as SpecialOfferRow[])
+      .map((row) => normalizeProjectedRow(row, lang, slim))
+      .filter((offer) => {
+        if (offer.starts_at && new Date(offer.starts_at).getTime() > nowMs) {
+          return false;
+        }
+        if (offer.ends_at && new Date(offer.ends_at).getTime() <= nowMs) {
+          return false;
+        }
+        return true;
+      });
   });
 
   if (lang !== DEFAULT_LANGUAGE) {
@@ -47,15 +59,14 @@ export async function listActiveSpecialOffers(
   }
 
   const mapped = activeRows.map(mapSpecialOffer);
-  return options?.slimTranslations
-    ? mapped.map((item) => slimTranslationsForLang(item, lang))
-    : mapped;
+  return slim ? mapped.map((item) => slimTranslationsForLang(item, lang)) : mapped;
 }
 
 export async function getActiveOffersMap(
-  lang: SupportedLanguage = DEFAULT_LANGUAGE
+  lang: SupportedLanguage = DEFAULT_LANGUAGE,
+  options?: CatalogReadOptions
 ): Promise<Map<string, SpecialOfferDto>> {
-  const offers = await listActiveSpecialOffers(lang);
+  const offers = await listActiveSpecialOffers(lang, options);
   const map = new Map<string, SpecialOfferDto>();
   for (const offer of offers) {
     const key = `${offer.targetType}:${offer.slug.toLowerCase()}`;

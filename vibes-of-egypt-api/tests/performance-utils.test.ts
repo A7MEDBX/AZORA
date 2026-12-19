@@ -1,6 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { cachedCatalogQuery, invalidateCatalogCache } from '../src/utils/catalogCache';
+import {
+  cachedCatalogQuery,
+  invalidateCatalogCache,
+  peekCachedCatalogQuery,
+} from '../src/utils/catalogCache';
 import { slimTranslationsForLang } from '../src/utils/localizePayload';
+import {
+  joinCols,
+  normalizeProjectedRow,
+  translationSelectFragment,
+} from '../src/utils/supabaseSelect';
 
 describe('slimTranslationsForLang (src/utils/localizePayload.ts)', () => {
   const sampleTour = {
@@ -100,5 +109,46 @@ describe('catalogCache SWR behavior (src/utils/catalogCache.ts)', () => {
     invalidateCatalogCache();
     expect(await cachedCatalogQuery('k2', loader, 60_000, 120_000)).toEqual({ version: 2 });
     expect(loader).toHaveBeenCalledTimes(2);
+  });
+
+  it('peekCachedCatalogQuery returns warm entry and clears after invalidation', async () => {
+    expect(peekCachedCatalogQuery('k3')).toBeUndefined();
+    await cachedCatalogQuery('k3', async () => [{ slug: 'giza' }], 60_000, 120_000);
+    expect(peekCachedCatalogQuery('k3')).toEqual([{ slug: 'giza' }]);
+    invalidateCatalogCache();
+    expect(peekCachedCatalogQuery('k3')).toBeUndefined();
+  });
+});
+
+describe('supabaseSelect single-language projection helpers (src/utils/supabaseSelect.ts)', () => {
+  it('builds minimal PostgREST translation fragments per language and slim mode', () => {
+    expect(translationSelectFragment('en', true)).toBe('');
+    expect(translationSelectFragment('de', true)).toBe('translations_lang:translations->de');
+    expect(translationSelectFragment('de', false)).toBe('translations');
+    expect(joinCols('id, slug', '', 'destination:destinations(id)')).toBe(
+      'id, slug, destination:destinations(id)'
+    );
+  });
+
+  it('normalizes projected translations_lang without clobbering existing translations', () => {
+    const projected = {
+      id: 't1',
+      translations_lang: { title: 'Gizeh' },
+      destination: { id: 'd1', translations_lang: { name: 'Kairo' } },
+    };
+    const normalized = normalizeProjectedRow(projected, 'de', true) as Record<string, unknown>;
+    expect(normalized.translations).toEqual({ de: { title: 'Gizeh' } });
+    expect('translations_lang' in normalized).toBe(false);
+    expect((normalized.destination as Record<string, unknown>).translations).toEqual({
+      de: { name: 'Kairo' },
+    });
+
+    const fullRow = {
+      id: 't2',
+      translations: { ar: { title: 'الجيزة' } },
+      translations_lang: { title: 'Ignored' },
+    };
+    const kept = normalizeProjectedRow(fullRow, 'de', true) as Record<string, unknown>;
+    expect(kept.translations).toEqual({ ar: { title: 'الجيزة' } });
   });
 });

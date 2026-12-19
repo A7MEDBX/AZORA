@@ -2,6 +2,7 @@ import React from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { fetchPackages } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
+import { useProgressiveList } from '@/hooks/useProgressiveList';
 import { Container, EmptyState, CardGridSkeleton } from '@/components/ui';
 import { PageHero } from '@/components/common/PageHero';
 import { PackageCard } from '@/components/cards';
@@ -26,6 +27,7 @@ export default function PackagesPage() {
   });
 
   const list = packages || [];
+  const { visibleItems, hasMore, sentinelRef } = useProgressiveList(list, 9, 9);
 
   return (
     <div className={styles.pageWrap}>
@@ -46,11 +48,14 @@ export default function PackagesPage() {
           {isLoading && list.length === 0 ? (
             <CardGridSkeleton count={6} columns={3} />
           ) : list.length > 0 ? (
-            <div className={styles.packagesGrid}>
-              {list.map(pkg => (
-                <PackageCard key={pkg.id} pkg={pkg} />
-              ))}
-            </div>
+            <>
+              <div className={styles.packagesGrid}>
+                {visibleItems.map(pkg => (
+                  <PackageCard key={pkg.id} pkg={pkg} />
+                ))}
+              </div>
+              {hasMore && <div ref={sentinelRef} aria-hidden="true" style={{ height: 1 }} />}
+            </>
           ) : (
             <EmptyState
               icon="🧳"

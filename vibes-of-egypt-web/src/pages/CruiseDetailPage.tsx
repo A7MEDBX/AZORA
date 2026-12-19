@@ -1,7 +1,7 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useLanguage } from '@/context/LanguageContext';
-import { fetchCruiseBySlug, fetchCruises, fetchReviews } from '@/services/catalogService';
+import { fetchCruiseBySlug, fetchReviews } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { CruiseDetailTemplate } from '@/templates';
 import { PageHero } from '@/components/common/PageHero';
@@ -13,11 +13,6 @@ export default function CruiseDetailPage() {
     () => (slug ? fetchCruiseBySlug(slug, language) : Promise.resolve(null)),
     [slug, language],
     null
-  );
-  const { data: relatedList } = useAsyncData(
-    () => (cruise ? fetchCruises({ type: cruise.cruiseType, lang: language }) : Promise.resolve([])),
-    [cruise?.cruiseType, language],
-    []
   );
   const { data: reviews } = useAsyncData(
     () => (slug ? fetchReviews({ targetType: 'cruise', targetId: slug, lang: language }) : Promise.resolve([])),
@@ -55,7 +50,5 @@ export default function CruiseDetailPage() {
     return <PageHero variant="detail" align="start" isLoading />;
   }
 
-  const relatedCruises = relatedList.filter(c => c.id !== cruise.id);
-
-  return <CruiseDetailTemplate cruise={cruise} relatedCruises={relatedCruises} reviews={reviews} />;
+  return <CruiseDetailTemplate cruise={cruise} reviews={reviews} />;
 }

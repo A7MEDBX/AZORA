@@ -73,6 +73,8 @@ export default function SpecialOffersPage() {
                     <div className={styles.imageWrap}>
                       <img
                         {...buildResponsiveImageProps(offer.image, 'card')}
+                        width={640}
+                        height={400}
                         alt={offerTitle}
                         className={styles.cardImg}
                         loading="lazy"
