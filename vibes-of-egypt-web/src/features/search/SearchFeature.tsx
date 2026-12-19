@@ -4,6 +4,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import type { SearchResultItem } from '@/lib/catalog';
 import { searchCatalogApi } from '@/services/catalogService';
 import { EmptyState } from '@/components/ui';
+import { buildResponsiveImageProps } from '@/utils/imageOptimize';
 import styles from './SearchFeature.module.css';
 
 type SearchCategory = 'All' | 'Destination' | 'Tour' | 'Package' | 'Cruise' | 'Experience' | 'Article';
@@ -291,7 +292,13 @@ export const SearchFeature: React.FC = () => {
         <div className={styles.resultsGrid}>
           {filteredResults.map(item => (
             <Link key={`${item.type}-${item.id}`} to={item.url} className={styles.resultCard}>
-              <img src={item.image} alt={item.title} className={styles.resultImg} loading="lazy" />
+              <img
+                {...buildResponsiveImageProps(item.image, 'thumbnail')}
+                alt={item.title}
+                className={styles.resultImg}
+                loading="lazy"
+                decoding="async"
+              />
               <div className={styles.resultBody}>
                 <div className={styles.resultHeader}>
                   <span className={styles.typeBadge}>{translateType(item.type)}</span>

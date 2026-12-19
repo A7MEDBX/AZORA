@@ -1,9 +1,11 @@
+import { optimizeImageUrl } from '@/utils/imageOptimize';
+
 /**
- * Central registry of dedicated, non-repeating, 16:9 widescreen (1920x1080)
+ * Central registry of dedicated, non-repeating, 16:9 widescreen
  * cinematic cover banners for every inner page on Vibes of Egypt.
  *
  * Every asset is hosted on our Cloudinary cloud under `vibes-of-egypt/page-covers/`
- * with `f_auto,q_auto:best,w_1920,h_1080,c_fill,g_auto` delivery optimization.
+ * with `f_auto,q_auto:good,w_1440,h_810,c_fill,g_auto` delivery optimization.
  */
 
 export interface PageCoverConfig {
@@ -13,7 +15,7 @@ export interface PageCoverConfig {
 }
 
 const CLD_COVER_BASE =
-  'https://res.cloudinary.com/dvqqyden/image/upload/f_auto,q_auto:best,w_1920,h_1080,c_fill,g_auto';
+  'https://res.cloudinary.com/dvqqyden/image/upload/f_auto,q_auto:good,w_1440,h_810,c_fill,g_auto';
 
 export const PAGE_COVERS = {
   destinations: {
@@ -104,63 +106,23 @@ export const PAGE_COVERS = {
 } as const satisfies Record<string, PageCoverConfig>;
 
 /**
- * Enhances a Cloudinary image URL with `f_auto,q_auto:best,w_1920,h_1080,c_fill,g_auto`
- * for ultra-crisp full-bleed widescreen hero delivery while leaving non-Cloudinary URLs
- * or already-transformed URLs untouched.
+ * Enhances a Cloudinary or Unsplash hero image URL with balanced widescreen
+ * optimization while stripping any duplicate Cloudinary transforms.
  */
 export function optimizeHeroImageUrl(url?: string | null): string {
-  if (!url) return '';
-  const trimmed = url.trim();
-  if (!trimmed.includes('res.cloudinary.com/') || trimmed.includes('/upload/f_auto')) {
-    return trimmed;
-  }
-  return trimmed.replace(
-    '/image/upload/',
-    '/image/upload/f_auto,q_auto:best,w_1920,h_1080,c_fill,g_auto/'
-  );
+  return optimizeImageUrl(url, {
+    width: 1440,
+    height: 810,
+    crop: 'fill',
+    quality: 'auto:good',
+  });
 }
 
-let preloaded = false;
-
 /**
- * Lightweight background preloader triggered once after initial page idle
- * to pre-warm the browser cache for all static inner-page covers so route
- * transitions display the new cover immediately (0ms wait).
+ * Intentionally a no-op so initial page loads never flood Cloudinary with
+ * 17 simultaneous inner-page cover requests. Each route loads its own
+ * responsive hero image on demand.
  */
 export function preloadPageCovers(): () => void {
-  if (preloaded || typeof window === 'undefined' || typeof Image === 'undefined') {
-    return () => {};
-  }
-
-  let cancelled = false;
-
-  const warmCache = () => {
-    if (cancelled || preloaded) return;
-    preloaded = true;
-    const urls = Object.values(PAGE_COVERS).map((cover) => cover.url);
-    urls.forEach((url) => {
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = url;
-    });
-  };
-
-  const win = window as Window & {
-    requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-    cancelIdleCallback?: (id: number) => void;
-  };
-
-  if (typeof win.requestIdleCallback === 'function') {
-    const idleId = win.requestIdleCallback(warmCache, { timeout: 2200 });
-    return () => {
-      cancelled = true;
-      win.cancelIdleCallback?.(idleId);
-    };
-  }
-
-  const timerId = window.setTimeout(warmCache, 1200);
-  return () => {
-    cancelled = true;
-    window.clearTimeout(timerId);
-  };
+  return () => {};
 }

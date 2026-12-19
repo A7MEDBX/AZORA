@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Cruise } from '@/types';
 import { useLanguage } from '@/context/LanguageContext';
 import { getLocalizedList, getLocalizedValue } from '@/utils/localize';
+import { buildResponsiveImageProps } from '@/utils/imageOptimize';
 import styles from './Cards.module.css';
 
 export interface CruiseCardProps {
@@ -42,12 +43,13 @@ export const CruiseCard: React.FC<CruiseCardProps> = ({
     localizedHighlights.length > 0 ? localizedHighlights : localizedAmenities
   ).slice(0, 3);
   const buttonLabel = actionText || t('btn_view_details', 'View Details');
+  const imgProps = buildResponsiveImageProps(cruise.image, 'card');
 
   return (
     <article className={`${styles.cardShell} ${className}`}>
       <div className={styles.imageWrap}>
         <img
-          src={cruise.image}
+          {...imgProps}
           alt={displayTitle}
           className={styles.cardImg}
           loading="lazy"

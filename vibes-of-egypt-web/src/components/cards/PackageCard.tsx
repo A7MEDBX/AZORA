@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { PackageTour } from '@/types';
 import { useLanguage } from '@/context/LanguageContext';
 import { getLocalizedList, getLocalizedValue } from '@/utils/localize';
+import { buildResponsiveImageProps } from '@/utils/imageOptimize';
 import styles from './Cards.module.css';
 
 export interface PackageCardProps {
@@ -37,12 +38,13 @@ export const PackageCard: React.FC<PackageCardProps> = ({
     getLocalizedValue(pkg, 'description', language);
   const highlights = getLocalizedList(pkg, 'highlights', language).slice(0, 3);
   const buttonLabel = actionText || t('btn_view_details', 'View Details');
+  const imgProps = buildResponsiveImageProps(pkg.image, 'card');
 
   return (
     <article className={`${styles.cardShell} ${className}`}>
       <div className={styles.imageWrap}>
         <img
-          src={pkg.image}
+          {...imgProps}
           alt={displayTitle}
           className={styles.cardImg}
           loading="lazy"

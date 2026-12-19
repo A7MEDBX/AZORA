@@ -16,9 +16,10 @@ import tripPlansRoutes from './tripPlans.routes';
 
 const router = Router();
 
-// Allow browsers to revalidate via ETag (instant 304 Not Modified) without holding stale data after admin edits
+// Allow browsers/CDNs to cache briefly and serve stale-while-revalidate for instant reloads
 function setPublicCatalogCacheHeaders(_req: Request, res: Response, next: NextFunction): void {
-  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+  res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+  res.vary('Accept-Encoding');
   next();
 }
 

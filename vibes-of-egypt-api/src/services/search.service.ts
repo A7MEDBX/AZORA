@@ -25,6 +25,8 @@ import type {
 } from '../types/database';
 import type { SearchQuery, SearchType } from '../validators/search.validator';
 import { sanitizePostgrestSearch } from '../utils/sanitize';
+import { slimTranslationsForLang } from '../utils/localizePayload';
+import type { CatalogReadOptions } from './offer.service';
 import { ensureRowsTranslatedForLang } from './translation.service';
 
 export interface SearchResultsResponse {
@@ -41,7 +43,10 @@ export interface SearchResultsResponse {
   };
 }
 
-export async function searchCatalog(params: SearchQuery): Promise<SearchResultsResponse> {
+export async function searchCatalog(
+  params: SearchQuery,
+  options?: CatalogReadOptions
+): Promise<SearchResultsResponse> {
   const supabase = getSupabaseClient();
   const pattern = sanitizePostgrestSearch(params.q);
   const targetType = params.type;
@@ -214,13 +219,22 @@ export async function searchCatalog(params: SearchQuery): Promise<SearchResultsR
     query: params.q,
     type: targetType,
     total,
-    results: {
-      destinations,
-      tours,
-      packages,
-      cruises,
-      experiences,
-      journal,
-    },
+    results: options?.slimTranslations
+      ? {
+          destinations: destinations.map((d) => slimTranslationsForLang(d, lang)),
+          tours: tours.map((t) => slimTranslationsForLang(t, lang)),
+          packages: packages.map((p) => slimTranslationsForLang(p, lang)),
+          cruises: cruises.map((c) => slimTranslationsForLang(c, lang)),
+          experiences: experiences.map((e) => slimTranslationsForLang(e, lang)),
+          journal: journal.map((j) => slimTranslationsForLang(j, lang)),
+        }
+      : {
+          destinations,
+          tours,
+          packages,
+          cruises,
+          experiences,
+          journal,
+        },
   };
 }

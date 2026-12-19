@@ -1,7 +1,7 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { Button } from '@/components/ui';
-import translationsData from '@/data/translations.json';
-import { isSupportedLanguage } from '@/config/languages';
+import { translateStatic } from '@/context/LanguageContext';
+import { DEFAULT_LANGUAGE, isSupportedLanguage, type SupportedLanguage } from '@/config/languages';
 import styles from './ErrorBoundary.module.css';
 
 interface Props {
@@ -14,8 +14,7 @@ interface State {
 }
 
 function getBoundaryText(key: string, fallback: string): string {
-  const dicts = translationsData as Record<string, Record<string, string>>;
-  let lang = 'en';
+  let lang: SupportedLanguage = DEFAULT_LANGUAGE;
   if (typeof window !== 'undefined') {
     try {
       const saved = window.localStorage.getItem('voe_language');
@@ -24,7 +23,7 @@ function getBoundaryText(key: string, fallback: string): string {
       // ignore
     }
   }
-  return dicts[lang]?.[key] || dicts.en?.[key] || fallback;
+  return translateStatic(lang, key, fallback);
 }
 
 export class ErrorBoundary extends Component<Props, State> {

@@ -44,9 +44,8 @@ interface SearchApiResponse {
   };
 }
 
-function getLangParam(lang?: SupportedLanguage): Record<string, string> | undefined {
-  if (!lang || lang === 'en') return undefined;
-  return { lang };
+function getLangParam(lang?: SupportedLanguage): Record<string, string> {
+  return { lang: lang || 'en' };
 }
 
 export async function fetchDestinations(lang?: SupportedLanguage): Promise<Destination[]> {

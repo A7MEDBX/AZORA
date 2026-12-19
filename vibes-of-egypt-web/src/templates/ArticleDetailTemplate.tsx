@@ -5,6 +5,7 @@ import { PageHero } from '@/components/common/PageHero';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useLanguage } from '@/context/LanguageContext';
 import { formatLocalizedDate, getLocalizedList, getLocalizedValue } from '@/utils/localize';
+import { buildResponsiveImageProps } from '@/utils/imageOptimize';
 import type { ArticleDetailTemplateProps } from './types';
 import styles from './ArticleDetailTemplate.module.css';
 
@@ -79,9 +80,11 @@ export const ArticleDetailTemplate: React.FC<ArticleDetailTemplateProps> = ({
                 <div className={styles.authorBox}>
                   {article.authorAvatar && (
                     <img
-                      src={article.authorAvatar}
+                      {...buildResponsiveImageProps(article.authorAvatar, 'thumbnail')}
                       alt={article.author}
                       className={styles.authorAvatar}
+                      loading="lazy"
+                      decoding="async"
                     />
                   )}
                   <div>
@@ -110,7 +113,13 @@ export const ArticleDetailTemplate: React.FC<ArticleDetailTemplateProps> = ({
                           to={`/journal/${rel.slug || rel.id}`}
                           className={styles.relatedItem}
                         >
-                          <img src={rel.image} alt={relTitle} className={styles.relatedImg} />
+                          <img
+                            {...buildResponsiveImageProps(rel.image, 'card')}
+                            alt={relTitle}
+                            className={styles.relatedImg}
+                            loading="lazy"
+                            decoding="async"
+                          />
                           <div>
                             <h4 className={styles.relatedTitle}>{relTitle}</h4>
                             <span className={styles.relatedDate}>{relDate}</span>

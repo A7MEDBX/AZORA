@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import type { Review } from '@/types';
 import { useLanguage } from '@/context/LanguageContext';
 import { formatLocalizedDate } from '@/utils/localize';
+import { buildResponsiveImageProps } from '@/utils/imageOptimize';
 import styles from './ReviewsSection.module.css';
 
 export interface ReviewsSectionProps {
@@ -153,7 +154,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
               <div className={styles.authorRow}>
                 {rev.avatar ? (
                   <img
-                    src={rev.avatar}
+                    {...buildResponsiveImageProps(rev.avatar, 'thumbnail')}
                     alt={rev.author}
                     className={styles.avatar}
                     loading="lazy"

@@ -1,29 +1,68 @@
 /**
- * Lightweight in-memory TTL cache with in-flight request coalescing
- * for public catalog reads. Automatically invalidated on any successful
- * Admin mutation (POST/PUT/PATCH/DELETE on /api/admin/*).
+ * Lightweight in-memory Stale-While-Revalidate (SWR) TTL cache with in-flight
+ * request coalescing for public catalog reads. Automatically invalidated on
+ * any successful Admin mutation (POST/PUT/PATCH/DELETE on /api/admin/*).
  */
 
 interface CacheEntry<T> {
   value: T;
-  expiresAt: number;
+  freshUntil: number;
+  staleUntil: number;
 }
 
-const DEFAULT_TTL_MS = 60_000; // 60 seconds
+const DEFAULT_FRESH_TTL_MS = 300_000; // 5 minutes
+const DEFAULT_STALE_TTL_MS = 1_800_000; // 30 minutes
 const MAX_CACHE_ENTRIES = 250;
 
 const store = new Map<string, CacheEntry<unknown>>();
 const inflight = new Map<string, Promise<unknown>>();
 let cacheGeneration = 0;
 
+function writeEntry<T>(key: string, value: T, freshTtlMs: number, staleTtlMs: number): void {
+  if (store.size >= MAX_CACHE_ENTRIES && !store.has(key)) {
+    const oldestKey = store.keys().next().value;
+    if (oldestKey !== undefined) {
+      store.delete(oldestKey);
+    }
+  }
+  const now = Date.now();
+  store.set(key, {
+    value,
+    freshUntil: now + freshTtlMs,
+    staleUntil: now + Math.max(freshTtlMs, staleTtlMs),
+  });
+}
+
 export async function cachedCatalogQuery<T>(
   key: string,
   loader: () => Promise<T>,
-  ttlMs = DEFAULT_TTL_MS
+  ttlMs = DEFAULT_FRESH_TTL_MS,
+  staleTtlMs = DEFAULT_STALE_TTL_MS
 ): Promise<T> {
   const now = Date.now();
   const existing = store.get(key) as CacheEntry<T> | undefined;
-  if (existing && existing.expiresAt > now) {
+
+  if (existing && now < existing.freshUntil) {
+    return existing.value;
+  }
+
+  // SWR: return stale entry immediately while refreshing in the background
+  if (existing && now < existing.staleUntil) {
+    if (!inflight.has(key)) {
+      const genAtStart = cacheGeneration;
+      const refresh = loader()
+        .then((result) => {
+          if (cacheGeneration === genAtStart) {
+            writeEntry(key, result, ttlMs, staleTtlMs);
+          }
+          return result;
+        })
+        .catch(() => existing.value)
+        .finally(() => {
+          inflight.delete(key);
+        });
+      inflight.set(key, refresh);
+    }
     return existing.value;
   }
 
@@ -37,13 +76,7 @@ export async function cachedCatalogQuery<T>(
     .then((result) => {
       // Only cache if an admin mutation did not invalidate while this query was in flight
       if (cacheGeneration === genAtStart) {
-        if (store.size >= MAX_CACHE_ENTRIES) {
-          const oldestKey = store.keys().next().value;
-          if (oldestKey !== undefined) {
-            store.delete(oldestKey);
-          }
-        }
-        store.set(key, { value: result, expiresAt: Date.now() + ttlMs });
+        writeEntry(key, result, ttlMs, staleTtlMs);
       }
       return result;
     })

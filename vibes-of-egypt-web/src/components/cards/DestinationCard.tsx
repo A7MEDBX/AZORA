@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Destination } from '@/types';
 import { useLanguage } from '@/context/LanguageContext';
 import { getLocalizedList, getLocalizedValue } from '@/utils/localize';
+import { buildResponsiveImageProps } from '@/utils/imageOptimize';
 import styles from './Cards.module.css';
 
 export interface DestinationCardProps {
@@ -25,6 +26,7 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
     getLocalizedValue(destination, 'shortDescription', language) ||
     getLocalizedValue(destination, 'tagline', language) ||
     getLocalizedValue(destination, 'description', language);
+  const imgProps = buildResponsiveImageProps(destination.image, 'card');
 
   if (variant === 'atlas') {
     return (
@@ -33,7 +35,7 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
         className={`${styles.destinationOverlayCard} ${className}`}
       >
         <img
-          src={destination.image}
+          {...imgProps}
           alt={displayName}
           className={styles.destBgImg}
           loading="lazy"
@@ -64,7 +66,7 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
     >
       <div className={styles.imageWrap}>
         <img
-          src={destination.image}
+          {...imgProps}
           alt={displayName}
           className={styles.cardImg}
           loading="lazy"

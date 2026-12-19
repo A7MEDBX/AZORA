@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Experience } from '@/types';
 import { useLanguage } from '@/context/LanguageContext';
 import { getLocalizedList, getLocalizedValue } from '@/utils/localize';
+import { buildResponsiveImageProps } from '@/utils/imageOptimize';
 import styles from './Cards.module.css';
 
 export interface ExperienceCardProps {
@@ -33,12 +34,13 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
     getLocalizedValue(experience, 'location', language) ||
     t('card_egypt', 'Egypt');
   const buttonLabel = actionText || t('btn_view_details', 'View Details');
+  const imgProps = buildResponsiveImageProps(experience.image, 'card');
 
   return (
     <article className={`${styles.cardShell} ${className}`}>
       <div className={styles.imageWrap}>
         <img
-          src={experience.image}
+          {...imgProps}
           alt={displayTitle}
           className={styles.cardImg}
           loading="lazy"

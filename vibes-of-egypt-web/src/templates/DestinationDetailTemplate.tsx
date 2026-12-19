@@ -11,6 +11,7 @@ import {
   getLocalizedTransList,
   getLocalizedValue,
 } from '@/utils/localize';
+import { buildResponsiveImageProps } from '@/utils/imageOptimize';
 import type { DestinationDetailTemplateProps } from './types';
 import styles from './DestinationDetailTemplate.module.css';
 
@@ -150,10 +151,11 @@ export const DestinationDetailTemplate: React.FC<DestinationDetailTemplateProps>
                       return (
                         <div key={tour.id} className={styles.tourCard}>
                           <img
-                            src={tour.image}
+                            {...buildResponsiveImageProps(tour.image, 'card')}
                             alt={tourTitle}
                             className={styles.tourImg}
                             loading="lazy"
+                            decoding="async"
                           />
                           <div className={styles.tourDetails}>
                             <div className={styles.tourHeader}>

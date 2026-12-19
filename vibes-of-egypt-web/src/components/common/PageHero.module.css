@@ -88,10 +88,9 @@
   height: 100%;
   object-fit: cover;
   object-position: center 42%;
-  opacity: 0;
+  opacity: 1;
   transform: scale(1);
-  will-change: transform, opacity;
-  transition: opacity 350ms ease-out;
+  will-change: transform;
 }
 
 .heroImgLoaded {

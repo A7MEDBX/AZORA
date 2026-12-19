@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/context/LanguageContext';
 import type { SearchResultItem } from '@/lib/catalog';
 import { searchCatalogApi } from '@/services/catalogService';
+import { buildResponsiveImageProps } from '@/utils/imageOptimize';
 import styles from './Navigation.module.css';
 
 export interface SearchOverlayProps {
@@ -214,8 +215,10 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose })
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', minWidth: 0 }}>
                       {item.image && (
                         <img
-                          src={item.image}
+                          {...buildResponsiveImageProps(item.image, 'thumbnail')}
                           alt={item.title}
+                          loading="lazy"
+                          decoding="async"
                           style={{
                             width: '3rem',
                             height: '2.25rem',

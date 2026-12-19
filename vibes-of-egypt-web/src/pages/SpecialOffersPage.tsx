@@ -8,6 +8,7 @@ import { PAGE_COVERS } from '@/constants/pageCovers';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useLanguage } from '@/context/LanguageContext';
 import { getLocalizedValue } from '@/utils/localize';
+import { buildResponsiveImageProps } from '@/utils/imageOptimize';
 import type { SpecialOffer } from '@/types';
 import styles from './SpecialOffers.module.css';
 
@@ -71,10 +72,11 @@ export default function SpecialOffersPage() {
                   <article key={offer.id} className={styles.card}>
                     <div className={styles.imageWrap}>
                       <img
-                        src={offer.image}
+                        {...buildResponsiveImageProps(offer.image, 'card')}
                         alt={offerTitle}
                         className={styles.cardImg}
                         loading="lazy"
+                        decoding="async"
                       />
                       <span className={styles.promoBadge}>
                         {offerDiscount || offerBadge || t('page_offers_badge_fallback', 'Special Offer')}

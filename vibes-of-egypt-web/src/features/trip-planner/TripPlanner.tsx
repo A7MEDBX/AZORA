@@ -12,6 +12,7 @@ import {
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { useLanguage } from '@/context/LanguageContext';
 import { getLocalizedTransField, getLocalizedValue } from '@/utils/localize';
+import { buildResponsiveImageProps } from '@/utils/imageOptimize';
 import { submitTripPlan } from '@/services/inquiriesService';
 import styles from './TripPlanner.module.css';
 
@@ -902,9 +903,11 @@ export const TripPlanner: React.FC = () => {
                     {selectedTrip.image && (
                       <div className={styles.selectedJourneyMedia}>
                         <img
-                          src={selectedTrip.image}
+                          {...buildResponsiveImageProps(selectedTrip.image, 'card')}
                           alt={selectedTrip.title}
                           className={styles.selectedJourneyImg}
+                          loading="lazy"
+                          decoding="async"
                         />
                         <span className={styles.selectedJourneyBadge}>
                           {formatTypeLabel(selectedTrip.type)}
@@ -1189,9 +1192,11 @@ export const TripPlanner: React.FC = () => {
                   <div className={styles.miniTripBanner}>
                     {selectedTrip.image && (
                       <img
-                        src={selectedTrip.image}
+                        {...buildResponsiveImageProps(selectedTrip.image, 'thumbnail')}
                         alt={selectedTrip.title}
                         className={styles.miniTripThumb}
+                        loading="lazy"
+                        decoding="async"
                       />
                     )}
                     <div style={{ minWidth: 0 }}>

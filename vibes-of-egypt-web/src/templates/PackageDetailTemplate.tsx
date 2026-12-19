@@ -11,6 +11,7 @@ import { PageHero } from '@/components/common/PageHero';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useLanguage } from '@/context/LanguageContext';
 import { getLocalizedList, getLocalizedValue } from '@/utils/localize';
+import { buildResponsiveImageProps } from '@/utils/imageOptimize';
 import type { PackageDetailTemplateProps } from './types';
 import styles from './PackageDetailTemplate.module.css';
 
@@ -171,9 +172,10 @@ export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({
                             {step.image && (
                               <div style={{ margin: '0.85rem 0', borderRadius: '0.65rem', overflow: 'hidden' }}>
                                 <img
-                                  src={step.image}
+                                  {...buildResponsiveImageProps(step.image, 'itinerary')}
                                   alt={`${t('detail_day_label', 'Day')} ${dayNumber}: ${dayTitle}`}
                                   loading="lazy"
+                                  decoding="async"
                                   style={{
                                     width: '100%',
                                     maxHeight: '280px',

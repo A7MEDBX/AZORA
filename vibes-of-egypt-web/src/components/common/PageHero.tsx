@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Container } from '@/components/ui/Container';
-import { optimizeHeroImageUrl } from '@/constants/pageCovers';
+import { buildResponsiveImageProps } from '@/utils/imageOptimize';
 import styles from './PageHero.module.css';
 
 export interface PageHeroProps {
@@ -34,7 +34,8 @@ export const PageHero: React.FC<PageHeroProps> = ({
   className = '',
 }) => {
   const { pathname } = useLocation();
-  const resolvedUrl = isLoading ? '' : optimizeHeroImageUrl(imageUrl);
+  const responsiveHero = isLoading ? { src: '' } : buildResponsiveImageProps(imageUrl, 'hero');
+  const resolvedUrl = responsiveHero.src;
   const imgRef = useRef<HTMLImageElement | null>(null);
   const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
 
@@ -80,7 +81,9 @@ export const PageHero: React.FC<PageHeroProps> = ({
         <div key={mediaKey} className={styles.mediaLayer} aria-hidden="true">
           <img
             ref={imgRef}
-            src={resolvedUrl}
+            src={responsiveHero.src}
+            srcSet={responsiveHero.srcSet}
+            sizes={responsiveHero.sizes}
             alt={imageAlt || title || ''}
             className={`${styles.heroImg} ${isLoaded ? styles.heroImgLoaded : ''}`}
             style={{ objectPosition }}

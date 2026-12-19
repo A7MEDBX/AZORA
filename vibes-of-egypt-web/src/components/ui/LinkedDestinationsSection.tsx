@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import type { DestinationSummary } from '@/types';
 import { useLanguage } from '@/context/LanguageContext';
 import { getLocalizedValue } from '@/utils/localize';
+import { buildResponsiveImageProps } from '@/utils/imageOptimize';
 import styles from './LinkedDestinationsSection.module.css';
 
 export interface LinkedDestinationsSectionProps {
@@ -40,7 +41,13 @@ export const LinkedDestinationsSection: React.FC<LinkedDestinationsSectionProps>
                 className={styles.destCard}
               >
                 {dest.image ? (
-                  <img src={dest.image} alt={destName} className={styles.thumb} loading="lazy" />
+                  <img
+                    {...buildResponsiveImageProps(dest.image, 'thumbnail')}
+                    alt={destName}
+                    className={styles.thumb}
+                    loading="lazy"
+                    decoding="async"
+                  />
                 ) : (
                   <div className={styles.thumbPlaceholder}>📍</div>
                 )}

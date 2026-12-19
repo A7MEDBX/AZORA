@@ -17,6 +17,7 @@ import {
 import { fetchSitePage } from '@/services/sitePageService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { buildResponsiveImageProps } from '@/utils/imageOptimize';
 import styles from './About.module.css';
 
 function renderPillarIcon(id: AboutPillar['id']) {
@@ -201,7 +202,7 @@ export default function AboutPage() {
             <figure className={styles.editorialMediaFrame}>
               <div className={styles.editorialImageWrap}>
                 <img
-                  src={media.storyFeature}
+                  {...buildResponsiveImageProps(media.storyFeature, 'card')}
                   alt={copy.story.imageAlt}
                   className={styles.editorialImage}
                   loading="lazy"
@@ -379,7 +380,7 @@ export default function AboutPage() {
               <article key={region.id} className={styles.regionCard}>
                 <div className={styles.regionMediaWrap}>
                   <img
-                    src={media.regionImages[region.id]}
+                    {...buildResponsiveImageProps(media.regionImages[region.id], 'card')}
                     alt={region.title}
                     className={styles.regionMediaImg}
                     loading="lazy"
@@ -439,7 +440,7 @@ export default function AboutPage() {
             <figure className={styles.editorialMediaFrame}>
               <div className={styles.editorialImageWrap}>
                 <img
-                  src={media.responsibleFeature}
+                  {...buildResponsiveImageProps(media.responsibleFeature, 'card')}
                   alt={copy.responsible.imageAlt}
                   className={styles.editorialImage}
                   loading="lazy"

@@ -9,8 +9,9 @@ import { AppError } from '../types/api';
 import type { PackageDto } from '../types/catalog';
 import type { PackageRow } from '../types/database';
 import { cachedCatalogQuery } from '../utils/catalogCache';
+import { slimTranslationsForLang } from '../utils/localizePayload';
 import type { PackagesQuery } from '../validators/catalog.validator';
-import { applyActiveOffer, getActiveOffersMap } from './offer.service';
+import { applyActiveOffer, getActiveOffersMap, type CatalogReadOptions } from './offer.service';
 import { ensureRowsTranslatedForLang } from './translation.service';
 
 const PACKAGE_LIST_SELECT = `
@@ -66,75 +67,90 @@ const PACKAGE_DETAIL_SELECT = `
   )
 `;
 
-export async function listPackages(filters: PackagesQuery): Promise<PackageDto[]> {
+export async function listPackages(
+  filters: PackagesQuery,
+  options?: CatalogReadOptions
+): Promise<PackageDto[]> {
   const lang = resolveRequestedLanguage(filters.lang);
-  const cacheKey = `packages:list:${lang}:${filters.category ?? ''}:${String(filters.featured ?? '')}`;
+  const cacheKey = `packages:list:raw:${filters.category ?? ''}:${String(filters.featured ?? '')}`;
 
-  return cachedCatalogQuery(cacheKey, async () => {
-    const supabase = getSupabaseClient();
+  const [rows, offersMap] = await Promise.all([
+    cachedCatalogQuery(cacheKey, async () => {
+      const supabase = getSupabaseClient();
 
-    let query = supabase
-      .from('packages')
-      .select(PACKAGE_LIST_SELECT)
-      .eq('is_published', true);
+      let query = supabase
+        .from('packages')
+        .select(PACKAGE_LIST_SELECT)
+        .eq('is_published', true);
 
-    if (filters.category && filters.category.toLowerCase() !== 'all') {
-      query = query.ilike('category', `%${filters.category}%`);
-    }
+      if (filters.category && filters.category.toLowerCase() !== 'all') {
+        query = query.ilike('category', `%${filters.category}%`);
+      }
 
-    if (filters.featured !== undefined) {
-      query = query.eq('is_featured', filters.featured);
-    }
+      if (filters.featured !== undefined) {
+        query = query.eq('is_featured', filters.featured);
+      }
 
-    const [{ data, error }, offersMap] = await Promise.all([
-      query.order('sort_order', { ascending: true }).order('created_at', { ascending: false }),
-      getActiveOffersMap(lang),
-    ]);
+      const { data, error } = await query
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: false });
 
-    if (error) {
-      throw new AppError(`Failed to fetch packages: ${error.message}`, 500, 'DATABASE_ERROR');
-    }
+      if (error) {
+        throw new AppError(`Failed to fetch packages: ${error.message}`, 500, 'DATABASE_ERROR');
+      }
 
-    const rows = (data ?? []) as PackageRow[];
+      return (data ?? []) as PackageRow[];
+    }),
+    getActiveOffersMap(lang),
+  ]);
+
+  if (lang !== DEFAULT_LANGUAGE) {
     await ensureRowsTranslatedForLang('packages', rows, lang);
+  }
 
-    return rows.map((row) => applyActiveOffer(mapPackage(row), 'package', offersMap));
-  });
+  const mapped = rows.map((row) => applyActiveOffer(mapPackage(row), 'package', offersMap));
+  return options?.slimTranslations
+    ? mapped.map((item) => slimTranslationsForLang(item, lang))
+    : mapped;
 }
 
 export async function getPackageBySlug(
   slug: string,
-  lang: SupportedLanguage = DEFAULT_LANGUAGE
+  lang: SupportedLanguage = DEFAULT_LANGUAGE,
+  options?: CatalogReadOptions
 ): Promise<PackageDto> {
-  return cachedCatalogQuery(`packages:slug:${slug}:${lang}`, async () => {
-    const supabase = getSupabaseClient();
+  const [row, offersMap] = await Promise.all([
+    cachedCatalogQuery(`packages:slug:${slug}:raw`, async () => {
+      const supabase = getSupabaseClient();
 
-    const [{ data, error }, offersMap] = await Promise.all([
-      supabase
+      const { data, error } = await supabase
         .from('packages')
         .select(PACKAGE_DETAIL_SELECT)
         .eq('slug', slug)
         .eq('is_published', true)
-        .maybeSingle(),
-      getActiveOffersMap(lang),
-    ]);
+        .maybeSingle();
 
-    if (error) {
-      throw new AppError(`Failed to fetch package: ${error.message}`, 500, 'DATABASE_ERROR');
-    }
+      if (error) {
+        throw new AppError(`Failed to fetch package: ${error.message}`, 500, 'DATABASE_ERROR');
+      }
 
-    if (!data) {
-      throw new AppError(`Package "${slug}" not found`, 404, 'NOT_FOUND');
-    }
+      if (!data) {
+        throw new AppError(`Package "${slug}" not found`, 404, 'NOT_FOUND');
+      }
 
-    const row = data as PackageRow;
+      return data as PackageRow;
+    }),
+    getActiveOffersMap(lang),
+  ]);
+
+  if (lang !== DEFAULT_LANGUAGE) {
     const days = Array.isArray(row.package_itinerary_days) ? row.package_itinerary_days : [];
-
     await Promise.all([
       ensureRowsTranslatedForLang('packages', [row], lang),
       ensureRowsTranslatedForLang('package_itinerary_days', days, lang),
     ]);
+  }
 
-    return applyActiveOffer(mapPackage(row), 'package', offersMap);
-  });
+  const mapped = applyActiveOffer(mapPackage(row), 'package', offersMap);
+  return options?.slimTranslations ? slimTranslationsForLang(mapped, lang) : mapped;
 }

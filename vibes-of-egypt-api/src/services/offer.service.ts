@@ -5,12 +5,18 @@ import { AppError } from '../types/api';
 import type { SpecialOfferDto, TranslationsMap } from '../types/catalog';
 import type { SpecialOfferRow } from '../types/database';
 import { cachedCatalogQuery } from '../utils/catalogCache';
+import { slimTranslationsForLang } from '../utils/localizePayload';
 import { ensureRowsTranslatedForLang } from './translation.service';
 
+export interface CatalogReadOptions {
+  slimTranslations?: boolean;
+}
+
 export async function listActiveSpecialOffers(
-  lang: SupportedLanguage = DEFAULT_LANGUAGE
+  lang: SupportedLanguage = DEFAULT_LANGUAGE,
+  options?: CatalogReadOptions
 ): Promise<SpecialOfferDto[]> {
-  return cachedCatalogQuery(`offers:active:${lang}`, async () => {
+  const activeRows = await cachedCatalogQuery('offers:active:raw', async () => {
     const supabase = getSupabaseClient();
     const nowMs = Date.now();
 
@@ -25,7 +31,7 @@ export async function listActiveSpecialOffers(
       throw new AppError(`Failed to fetch special offers: ${error.message}`, 500, 'DATABASE_ERROR');
     }
 
-    const activeRows = ((data ?? []) as SpecialOfferRow[]).filter((offer) => {
+    return ((data ?? []) as SpecialOfferRow[]).filter((offer) => {
       if (offer.starts_at && new Date(offer.starts_at).getTime() > nowMs) {
         return false;
       }
@@ -34,11 +40,16 @@ export async function listActiveSpecialOffers(
       }
       return true;
     });
-
-    await ensureRowsTranslatedForLang('special_offers', activeRows, lang);
-
-    return activeRows.map(mapSpecialOffer);
   });
+
+  if (lang !== DEFAULT_LANGUAGE) {
+    await ensureRowsTranslatedForLang('special_offers', activeRows, lang);
+  }
+
+  const mapped = activeRows.map(mapSpecialOffer);
+  return options?.slimTranslations
+    ? mapped.map((item) => slimTranslationsForLang(item, lang))
+    : mapped;
 }
 
 export async function getActiveOffersMap(

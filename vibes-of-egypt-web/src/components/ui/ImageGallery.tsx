@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
+import { buildResponsiveImageProps } from '@/utils/imageOptimize';
 import { Modal } from './Modal';
 import styles from './UI.module.css';
 
@@ -61,10 +62,11 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({ images, className = 
             aria-label={`View image ${idx + 1} of ${normalizedImages.length}: ${img.alt || 'Gallery photo'}`}
           >
             <img
-              src={img.src}
+              {...buildResponsiveImageProps(img.src, 'gallery')}
               alt={img.alt || defaultAlt || 'Egypt antiquity photo'}
               className={styles.galleryImage}
               loading="lazy"
+              decoding="async"
             />
           </div>
         ))}
@@ -74,8 +76,9 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({ images, className = 
         {activeImg && activeIndex !== null && (
           <div style={{ textAlign: 'center', position: 'relative' }}>
             <img
-              src={activeImg.src}
+              {...buildResponsiveImageProps(activeImg.src, 'lightbox')}
               alt={activeImg.alt || 'Expanded preview'}
+              decoding="async"
               style={{ width: '100%', maxHeight: '72vh', objectFit: 'contain', borderRadius: '0.5rem' }}
             />
             {normalizedImages.length > 1 && (

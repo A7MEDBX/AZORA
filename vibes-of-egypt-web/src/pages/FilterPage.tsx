@@ -22,6 +22,7 @@ import {
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { useLanguage } from '@/context/LanguageContext';
 import { getLocalizedList, getLocalizedValue } from '@/utils/localize';
+import { buildResponsiveImageProps } from '@/utils/imageOptimize';
 import { Container, EmptyState, HorizontalCardSkeleton } from '@/components/ui';
 import { PageHero } from '@/components/common/PageHero';
 import { PAGE_COVERS } from '@/constants/pageCovers';
@@ -935,10 +936,11 @@ export default function FilterPage() {
                     <article key={item.id} className={styles.tourRowCard}>
                       <Link to={item.url} className={styles.cardMedia}>
                         <img
-                          src={item.image}
+                          {...buildResponsiveImageProps(item.image, 'card')}
                           alt={item.title}
                           className={styles.cardImg}
                           loading="lazy"
+                          decoding="async"
                         />
                         {item.badge && <span className={styles.cardBadge}>{item.badge}</span>}
                         {item.discount && (

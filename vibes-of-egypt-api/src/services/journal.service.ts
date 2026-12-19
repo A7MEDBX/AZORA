@@ -9,14 +9,19 @@ import { AppError } from '../types/api';
 import type { JournalArticleDto } from '../types/catalog';
 import type { JournalArticleRow } from '../types/database';
 import { cachedCatalogQuery } from '../utils/catalogCache';
+import { slimTranslationsForLang } from '../utils/localizePayload';
 import type { JournalQuery } from '../validators/catalog.validator';
+import type { CatalogReadOptions } from './offer.service';
 import { ensureRowsTranslatedForLang } from './translation.service';
 
-export async function listJournalArticles(filters: JournalQuery): Promise<JournalArticleDto[]> {
+export async function listJournalArticles(
+  filters: JournalQuery,
+  options?: CatalogReadOptions
+): Promise<JournalArticleDto[]> {
   const lang = resolveRequestedLanguage(filters.lang);
-  const cacheKey = `journal:list:${lang}:${filters.category ?? ''}`;
+  const cacheKey = `journal:list:raw:${filters.category ?? ''}`;
 
-  return cachedCatalogQuery(cacheKey, async () => {
+  const rows = await cachedCatalogQuery(cacheKey, async () => {
     const supabase = getSupabaseClient();
 
     let query = supabase
@@ -36,18 +41,25 @@ export async function listJournalArticles(filters: JournalQuery): Promise<Journa
       throw new AppError(`Failed to fetch journal articles: ${error.message}`, 500, 'DATABASE_ERROR');
     }
 
-    const rows = (data ?? []) as JournalArticleRow[];
-    await ensureRowsTranslatedForLang('journal_articles', rows, lang);
-
-    return rows.map(mapJournalArticle);
+    return (data ?? []) as JournalArticleRow[];
   });
+
+  if (lang !== DEFAULT_LANGUAGE) {
+    await ensureRowsTranslatedForLang('journal_articles', rows, lang);
+  }
+
+  const mapped = rows.map(mapJournalArticle);
+  return options?.slimTranslations
+    ? mapped.map((item) => slimTranslationsForLang(item, lang))
+    : mapped;
 }
 
 export async function getJournalArticleBySlug(
   slug: string,
-  lang: SupportedLanguage = DEFAULT_LANGUAGE
+  lang: SupportedLanguage = DEFAULT_LANGUAGE,
+  options?: CatalogReadOptions
 ): Promise<JournalArticleDto> {
-  return cachedCatalogQuery(`journal:slug:${slug}:${lang}`, async () => {
+  const row = await cachedCatalogQuery(`journal:slug:${slug}:raw`, async () => {
     const supabase = getSupabaseClient();
 
     const { data, error } = await supabase
@@ -65,9 +77,13 @@ export async function getJournalArticleBySlug(
       throw new AppError(`Journal article "${slug}" not found`, 404, 'NOT_FOUND');
     }
 
-    const row = data as JournalArticleRow;
-    await ensureRowsTranslatedForLang('journal_articles', [row], lang);
-
-    return mapJournalArticle(row);
+    return data as JournalArticleRow;
   });
+
+  if (lang !== DEFAULT_LANGUAGE) {
+    await ensureRowsTranslatedForLang('journal_articles', [row], lang);
+  }
+
+  const mapped = mapJournalArticle(row);
+  return options?.slimTranslations ? slimTranslationsForLang(mapped, lang) : mapped;
 }

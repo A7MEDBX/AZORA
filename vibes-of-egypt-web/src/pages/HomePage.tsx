@@ -32,7 +32,7 @@ const HERO_SLIDES = [
     subtextDefault:
       'Private Egyptologist-led tours through Cairo’s Great Pyramids, ancient Luxor temples, and hidden royal tombs.',
     image:
-      'https://images.unsplash.com/photo-1503177119275-0aa32b3a9368?auto=format&fit=crop&w=1920&q=85&fm=webp',
+      'https://images.unsplash.com/photo-1503177119275-0aa32b3a9368?auto=format&fit=crop&w=1600&q=80&fm=webp',
   },
   {
     id: 'packages',
@@ -44,7 +44,7 @@ const HERO_SLIDES = [
     subtextDefault:
       'Seamlessly curated multi-day itineraries combining 5-star stays, private transfers, and iconic landmarks.',
     image:
-      'https://images.unsplash.com/photo-1568322445389-f64ac2515020?auto=format&fit=crop&w=1920&q=85&fm=webp',
+      'https://images.unsplash.com/photo-1568322445389-f64ac2515020?auto=format&fit=crop&w=1600&q=80&fm=webp',
   },
   {
     id: 'cruises',
@@ -56,7 +56,7 @@ const HERO_SLIDES = [
     subtextDefault:
       'Unwind aboard luxury Nile cruisers and private Dahabiyas between Luxor and Aswan.',
     image:
-      'https://images.unsplash.com/photo-1572252009286-268acec5ca0a?auto=format&fit=crop&w=1920&q=85&fm=webp',
+      'https://images.unsplash.com/photo-1572252009286-268acec5ca0a?auto=format&fit=crop&w=1600&q=80&fm=webp',
   },
   {
     id: 'experiences',
@@ -68,7 +68,7 @@ const HERO_SLIDES = [
     subtextDefault:
       'From sunrise hot air balloons over Luxor to Red Sea diving and starry desert safaris.',
     image:
-      'https://images.unsplash.com/photo-1539768942893-daf53e448371?auto=format&fit=crop&w=1920&q=85&fm=webp',
+      'https://images.unsplash.com/photo-1539768942893-daf53e448371?auto=format&fit=crop&w=1600&q=80&fm=webp',
   },
 ];
 
@@ -76,6 +76,19 @@ export default function HomePage() {
   const { language, t } = useLanguage();
   const navigate = useNavigate();
   const [activeSlide, setActiveSlide] = useState(0);
+  const [mountedSlides, setMountedSlides] = useState<number[]>([0]);
+
+  useEffect(() => {
+    const nextIdx = (activeSlide + 1) % HERO_SLIDES.length;
+    const preloadTimer = window.setTimeout(() => {
+      setMountedSlides((prev) => (prev.includes(nextIdx) ? prev : [...prev, nextIdx]));
+    }, 4500);
+    return () => window.clearTimeout(preloadTimer);
+  }, [activeSlide]);
+
+  useEffect(() => {
+    setMountedSlides((prev) => (prev.includes(activeSlide) ? prev : [...prev, activeSlide]));
+  }, [activeSlide]);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -159,15 +172,21 @@ export default function HomePage() {
       {/* Full-Screen Cinematic 4-Slide Hero Section */}
       <section className={styles.heroSection}>
         <div className={styles.heroSlidesTrack} aria-hidden="true">
-          {HERO_SLIDES.map((slide, idx) => (
-            <div
-              key={slide.id}
-              className={`${styles.heroSlideBg} ${
-                idx === activeSlide ? styles.heroSlideBgActive : ''
-              }`}
-              style={{ backgroundImage: `url(${slide.image})` }}
-            />
-          ))}
+          {HERO_SLIDES.map((slide, idx) =>
+            mountedSlides.includes(idx) ? (
+              <img
+                key={slide.id}
+                src={slide.image}
+                alt=""
+                className={`${styles.heroSlideBg} ${
+                  idx === activeSlide ? styles.heroSlideBgActive : ''
+                }`}
+                loading={idx === 0 ? 'eager' : 'lazy'}
+                fetchPriority={idx === 0 ? 'high' : 'low'}
+                decoding={idx === 0 ? 'sync' : 'async'}
+              />
+            ) : null
+          )}
         </div>
         <div className={styles.heroOverlay} />
 

@@ -1,9 +1,15 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SUPPORTED_LANGUAGES } from '../src/config/languages';
 import { LanguageProvider, useLanguage } from '../src/context/LanguageContext';
-import translationsData from '../src/data/translations.json';
+import enDict from '../src/data/locales/en.json';
+import arDict from '../src/data/locales/ar.json';
+import deDict from '../src/data/locales/de.json';
+import frDict from '../src/data/locales/fr.json';
+import esDict from '../src/data/locales/es.json';
+import jaDict from '../src/data/locales/ja.json';
+import ruDict from '../src/data/locales/ru.json';
 import { clearApiCache } from '../src/api/client';
 import { fetchPackages, fetchTours } from '../src/services/catalogService';
 import {
@@ -14,8 +20,16 @@ import {
   getLocalizedValue,
 } from '../src/utils/localize';
 
-describe('Static UI i18n Dictionary Parity (src/data/translations.json)', () => {
-  const dicts = translationsData as Record<string, Record<string, string>>;
+describe('Static UI i18n Dictionary Parity (src/data/locales/*.json)', () => {
+  const dicts: Record<string, Record<string, string>> = {
+    en: enDict,
+    ar: arDict,
+    de: deDict,
+    fr: frDict,
+    es: esDict,
+    ja: jaDict,
+    ru: ruDict,
+  };
   const enKeys = Object.keys(dicts.en).sort();
 
   it('has 100% identical key parity and zero empty values for EVERY supported language', () => {
@@ -133,7 +147,7 @@ describe('LanguageContext RTL/LTR & Language Switching', () => {
     document.documentElement.dir = 'ltr';
   });
 
-  it('sets lang and dir properly for Arabic (rtl), German (ltr), French (ltr), and English (ltr)', () => {
+  it('sets lang and dir properly for Arabic (rtl), German (ltr), French (ltr), and English (ltr)', async () => {
     render(
       <LanguageProvider>
         <LanguageProbe />
@@ -152,14 +166,18 @@ describe('LanguageContext RTL/LTR & Language Switching', () => {
 
     fireEvent.click(screen.getByText('Switch German'));
     expect(screen.getByTestId('current-lang')).toHaveTextContent('de');
-    expect(screen.getByTestId('nav-home')).toHaveTextContent('Startseite');
+    await waitFor(() => {
+      expect(screen.getByTestId('nav-home')).toHaveTextContent('Startseite');
+    });
     expect(document.documentElement.dir).toBe('ltr');
     expect(document.documentElement.lang).toBe('de');
     expect(localStorage.getItem('voe_language')).toBe('de');
 
     fireEvent.click(screen.getByText('Switch French'));
     expect(screen.getByTestId('current-lang')).toHaveTextContent('fr');
-    expect(screen.getByTestId('nav-home')).toHaveTextContent('Accueil');
+    await waitFor(() => {
+      expect(screen.getByTestId('nav-home')).toHaveTextContent('Accueil');
+    });
     expect(document.documentElement.dir).toBe('ltr');
     expect(document.documentElement.lang).toBe('fr');
 
@@ -198,7 +216,7 @@ describe('Catalog Service Language Query Params & Cache Isolation', () => {
     expect(urls[0]).toContain('/tours?lang=de');
     expect(urls[1]).toContain('/tours?lang=fr');
     expect(urls[2]).toContain('/packages?lang=de');
-    expect(urls[3]).toMatch(/\/tours$/);
+    expect(urls[3]).toContain('/tours?lang=en');
     expect(fetchMock).toHaveBeenCalledTimes(4);
   });
 });
