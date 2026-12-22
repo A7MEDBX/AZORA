@@ -1,5 +1,6 @@
 import { getSupabaseClient } from '../config/supabase';
 import { AppError } from '../types/api';
+import { invalidateCatalogCache } from '../utils/catalogCache';
 import type { CreateInquiryInput } from '../validators/inquiry.validator';
 import { validatePolymorphicTarget } from './polymorphic.service';
 
@@ -80,6 +81,8 @@ export async function createInquiry(
       'DATABASE_ERROR'
     );
   }
+
+  invalidateCatalogCache();
 
   return {
     id: data.id as string,

@@ -3,6 +3,7 @@ import { mapSpecialOffer } from '../../mappers/offer.mapper';
 import { AppError } from '../../types/api';
 import type { SpecialOfferDto } from '../../types/catalog';
 import type { SpecialOfferRow } from '../../types/database';
+import { cachedCatalogQuery } from '../../utils/catalogCache';
 import { throwDbError } from '../../utils/dbError';
 import { scheduleRecordTranslation } from '../translation.service';
 import type { AdminListQuery, AdminStatus } from '../../validators/admin/common.validator';
@@ -17,6 +18,9 @@ export interface AdminOfferDto extends SpecialOfferDto {
   updatedAt: string;
 }
 
+const OFFER_LIST_SELECT =
+  'id, slug, title, discount_label, original_price, discounted_price, validity_label, image_url, category, badge, target_type, target_slug, starts_at, ends_at, is_active, sort_order, created_at, updated_at';
+
 function toAdminDto(row: SpecialOfferRow): AdminOfferDto {
   return {
     ...mapSpecialOffer(row),
@@ -29,21 +33,28 @@ function toAdminDto(row: SpecialOfferRow): AdminOfferDto {
 }
 
 export async function listAdminOffers(query: AdminListQuery): Promise<AdminOfferDto[]> {
-  const supabase = getSupabaseClient();
-  let req = supabase.from('special_offers').select('*');
+  return cachedCatalogQuery(
+    `admin:special-offers:list:${query.status ?? 'all'}`,
+    async () => {
+      const supabase = getSupabaseClient();
+      let req = supabase.from('special_offers').select(OFFER_LIST_SELECT);
 
-  if (query.status === 'published') {
-    req = req.eq('is_active', true);
-  } else if (query.status === 'draft' || query.status === 'archived') {
-    req = req.eq('is_active', false);
-  }
+      if (query.status === 'published') {
+        req = req.eq('is_active', true);
+      } else if (query.status === 'draft' || query.status === 'archived') {
+        req = req.eq('is_active', false);
+      }
 
-  const { data, error } = await req
-    .order('sort_order', { ascending: true })
-    .order('created_at', { ascending: false });
+      const { data, error } = await req
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: false });
 
-  if (error) throwDbError(error, 'Failed to list special offers');
-  return ((data ?? []) as SpecialOfferRow[]).map(toAdminDto);
+      if (error) throwDbError(error, 'Failed to list special offers');
+      return ((data ?? []) as unknown as SpecialOfferRow[]).map(toAdminDto);
+    },
+    60_000,
+    300_000
+  );
 }
 
 export async function getAdminOfferById(id: string): Promise<AdminOfferDto> {

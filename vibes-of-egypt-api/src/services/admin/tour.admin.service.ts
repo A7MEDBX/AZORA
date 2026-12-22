@@ -3,6 +3,7 @@ import { mapTour } from '../../mappers/tour.mapper';
 import { AppError } from '../../types/api';
 import type { TourDto } from '../../types/catalog';
 import type { TourRow } from '../../types/database';
+import { cachedCatalogQuery } from '../../utils/catalogCache';
 import { throwDbError } from '../../utils/dbError';
 import { scheduleRecordTranslation } from '../translation.service';
 import {
@@ -21,6 +22,8 @@ export interface AdminTourDto extends TourDto {
 }
 
 const TOUR_SELECT = '*, destination:destinations(id, slug, name, category, image_url)';
+const TOUR_LIST_SELECT =
+  'id, destination_id, slug, title, subheadline, category, city, duration, price, rating, reviews_count, badge, image_url, is_featured, is_published, sort_order, created_at, updated_at, destination:destinations(id, slug, name, category, image_url)';
 
 function toAdminDto(row: TourRow): AdminTourDto {
   return {
@@ -34,21 +37,28 @@ function toAdminDto(row: TourRow): AdminTourDto {
 }
 
 export async function listAdminTours(query: AdminListQuery): Promise<AdminTourDto[]> {
-  const supabase = getSupabaseClient();
-  let req = supabase.from('tours').select(TOUR_SELECT);
+  return cachedCatalogQuery(
+    `admin:tours:list:${query.status ?? 'all'}`,
+    async () => {
+      const supabase = getSupabaseClient();
+      let req = supabase.from('tours').select(TOUR_LIST_SELECT);
 
-  if (query.status === 'published') {
-    req = req.eq('is_published', true);
-  } else if (query.status === 'draft' || query.status === 'archived') {
-    req = req.eq('is_published', false);
-  }
+      if (query.status === 'published') {
+        req = req.eq('is_published', true);
+      } else if (query.status === 'draft' || query.status === 'archived') {
+        req = req.eq('is_published', false);
+      }
 
-  const { data, error } = await req
-    .order('sort_order', { ascending: true })
-    .order('created_at', { ascending: false });
+      const { data, error } = await req
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: false });
 
-  if (error) throwDbError(error, 'Failed to list tours');
-  return ((data ?? []) as TourRow[]).map(toAdminDto);
+      if (error) throwDbError(error, 'Failed to list tours');
+      return ((data ?? []) as unknown as TourRow[]).map(toAdminDto);
+    },
+    60_000,
+    300_000
+  );
 }
 
 export async function getAdminTourById(id: string): Promise<AdminTourDto> {

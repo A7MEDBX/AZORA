@@ -3,6 +3,7 @@ import { mapPackage } from '../../mappers/package.mapper';
 import { AppError } from '../../types/api';
 import type { PackageDto } from '../../types/catalog';
 import type { PackageRow } from '../../types/database';
+import { cachedCatalogQuery } from '../../utils/catalogCache';
 import { throwDbError } from '../../utils/dbError';
 import { scheduleRecordTranslation } from '../translation.service';
 import {
@@ -24,6 +25,9 @@ export interface AdminPackageDto extends PackageDto {
   createdAt: string;
   updatedAt: string;
 }
+
+const PACKAGE_LIST_SELECT =
+  'id, slug, title, category, duration, duration_days, duration_nights, price, rating, reviews_count, badge, image_url, route, is_featured, is_published, sort_order, created_at, updated_at';
 
 const PACKAGE_FULL_SELECT = `
   *,
@@ -143,21 +147,28 @@ async function syncPackageItineraryDays(
 }
 
 export async function listAdminPackages(query: AdminListQuery): Promise<AdminPackageDto[]> {
-  const supabase = getSupabaseClient();
-  let req = supabase.from('packages').select(PACKAGE_FULL_SELECT);
+  return cachedCatalogQuery(
+    `admin:packages:list:${query.status ?? 'all'}`,
+    async () => {
+      const supabase = getSupabaseClient();
+      let req = supabase.from('packages').select(PACKAGE_LIST_SELECT);
 
-  if (query.status === 'published') {
-    req = req.eq('is_published', true);
-  } else if (query.status === 'draft' || query.status === 'archived') {
-    req = req.eq('is_published', false);
-  }
+      if (query.status === 'published') {
+        req = req.eq('is_published', true);
+      } else if (query.status === 'draft' || query.status === 'archived') {
+        req = req.eq('is_published', false);
+      }
 
-  const { data, error } = await req
-    .order('sort_order', { ascending: true })
-    .order('created_at', { ascending: false });
+      const { data, error } = await req
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: false });
 
-  if (error) throwDbError(error, 'Failed to list packages');
-  return ((data ?? []) as PackageRow[]).map(toAdminDto);
+      if (error) throwDbError(error, 'Failed to list packages');
+      return ((data ?? []) as unknown as PackageRow[]).map(toAdminDto);
+    },
+    60_000,
+    300_000
+  );
 }
 
 export async function getAdminPackageById(id: string): Promise<AdminPackageDto> {

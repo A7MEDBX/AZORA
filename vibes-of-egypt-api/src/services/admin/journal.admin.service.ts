@@ -3,6 +3,7 @@ import { mapJournalArticle } from '../../mappers/journal.mapper';
 import { AppError } from '../../types/api';
 import type { JournalArticleDto } from '../../types/catalog';
 import type { JournalArticleRow } from '../../types/database';
+import { cachedCatalogQuery } from '../../utils/catalogCache';
 import { throwDbError } from '../../utils/dbError';
 import { scheduleRecordTranslation } from '../translation.service';
 import {
@@ -22,6 +23,9 @@ export interface AdminJournalDto extends JournalArticleDto {
   updatedAt: string;
 }
 
+const JOURNAL_LIST_SELECT =
+  'id, slug, title, excerpt, image_url, category, read_time, published_date, author_name, author_role, author_avatar_url, is_featured, is_published, created_at, updated_at';
+
 function toAdminDto(row: JournalArticleRow): AdminJournalDto {
   return {
     ...mapJournalArticle(row),
@@ -37,21 +41,28 @@ function todayUtcIsoDate(): string {
 }
 
 export async function listAdminJournalArticles(query: AdminListQuery): Promise<AdminJournalDto[]> {
-  const supabase = getSupabaseClient();
-  let req = supabase.from('journal_articles').select('*');
+  return cachedCatalogQuery(
+    `admin:journal:list:${query.status ?? 'all'}`,
+    async () => {
+      const supabase = getSupabaseClient();
+      let req = supabase.from('journal_articles').select(JOURNAL_LIST_SELECT);
 
-  if (query.status === 'published') {
-    req = req.eq('is_published', true);
-  } else if (query.status === 'draft' || query.status === 'archived') {
-    req = req.eq('is_published', false);
-  }
+      if (query.status === 'published') {
+        req = req.eq('is_published', true);
+      } else if (query.status === 'draft' || query.status === 'archived') {
+        req = req.eq('is_published', false);
+      }
 
-  const { data, error } = await req
-    .order('published_date', { ascending: false })
-    .order('created_at', { ascending: false });
+      const { data, error } = await req
+        .order('published_date', { ascending: false })
+        .order('created_at', { ascending: false });
 
-  if (error) throwDbError(error, 'Failed to list journal articles');
-  return ((data ?? []) as JournalArticleRow[]).map(toAdminDto);
+      if (error) throwDbError(error, 'Failed to list journal articles');
+      return ((data ?? []) as unknown as JournalArticleRow[]).map(toAdminDto);
+    },
+    60_000,
+    300_000
+  );
 }
 
 export async function getAdminJournalArticleById(id: string): Promise<AdminJournalDto> {

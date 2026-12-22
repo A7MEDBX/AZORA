@@ -314,6 +314,15 @@ describe('Backend API HTTP Integration Tests (Supertest)', () => {
         .set('Authorization', `Bearer ${token}`);
       expect(stats.status).toBe(200);
 
+      const notifications = await request(app)
+        .get('/api/admin/notifications')
+        .set('Authorization', `Bearer ${token}`);
+      expect(notifications.status).toBe(200);
+      expect(notifications.body.data).toHaveProperty('inquiries');
+      expect(notifications.body.data).toHaveProperty('tripPlans');
+      expect(notifications.body.data).toHaveProperty('reviews');
+      expect(notifications.body.data.tripPlans[0].id).toBe('tp-99');
+
       const plans = await request(app)
         .get('/api/admin/trip-plans')
         .set('Authorization', `Bearer ${token}`);

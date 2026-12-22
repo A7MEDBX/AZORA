@@ -1,5 +1,9 @@
 import { getSupabaseClient } from '../../config/supabase';
+import { cachedCatalogQuery } from '../../utils/catalogCache';
 import { throwDbError } from '../../utils/dbError';
+import { listAdminInquiries, type AdminInquiryDto } from './inquiry.admin.service';
+import { listAdminReviews, type AdminReviewDto } from './review.admin.service';
+import { listAdminTripPlans, type AdminTripPlanDto } from './tripPlan.admin.service';
 
 export interface CatalogCountKpi {
   total: number;
@@ -20,6 +24,17 @@ export interface AdminStatsDto {
   newInquiries: number;
   newTripPlans: number;
 }
+
+export interface AdminNotificationsDto {
+  inquiries: AdminInquiryDto[];
+  tripPlans: AdminTripPlanDto[];
+  reviews: AdminReviewDto[];
+}
+
+const ADMIN_STATS_FRESH_MS = 60_000;
+const ADMIN_STATS_STALE_MS = 300_000;
+const ADMIN_NOTIFICATIONS_FRESH_MS = 30_000;
+const ADMIN_NOTIFICATIONS_STALE_MS = 120_000;
 
 async function countRows(
   table: string,
@@ -48,42 +63,66 @@ async function countCatalogTable(table: string): Promise<CatalogCountKpi> {
 }
 
 export async function getAdminStats(): Promise<AdminStatsDto> {
-  const [
-    destinations,
-    tours,
-    packages,
-    cruises,
-    experiences,
-    journalArticles,
-    activeSpecialOffers,
-    pendingReviews,
-    newInquiries,
-    newTripPlans,
-  ] = await Promise.all([
-    countCatalogTable('destinations'),
-    countCatalogTable('tours'),
-    countCatalogTable('packages'),
-    countCatalogTable('cruises'),
-    countCatalogTable('experiences'),
-    countCatalogTable('journal_articles'),
-    countRows('special_offers', { column: 'is_active', value: true }),
-    countRows('reviews', { column: 'is_approved', value: false }),
-    countRows('inquiries', { column: 'status', value: 'new' }),
-    countRows('trip_plans', { column: 'status', value: 'new' }),
-  ]);
+  return cachedCatalogQuery(
+    'admin:stats',
+    async () => {
+      const [
+        destinations,
+        tours,
+        packages,
+        cruises,
+        experiences,
+        journalArticles,
+        activeSpecialOffers,
+        pendingReviews,
+        newInquiries,
+        newTripPlans,
+      ] = await Promise.all([
+        countCatalogTable('destinations'),
+        countCatalogTable('tours'),
+        countCatalogTable('packages'),
+        countCatalogTable('cruises'),
+        countCatalogTable('experiences'),
+        countCatalogTable('journal_articles'),
+        countRows('special_offers', { column: 'is_active', value: true }),
+        countRows('reviews', { column: 'is_approved', value: false }),
+        countRows('inquiries', { column: 'status', value: 'new' }),
+        countRows('trip_plans', { column: 'status', value: 'new' }),
+      ]);
 
-  return {
-    catalog: {
-      destinations,
-      tours,
-      packages,
-      cruises,
-      experiences,
-      journalArticles,
+      return {
+        catalog: {
+          destinations,
+          tours,
+          packages,
+          cruises,
+          experiences,
+          journalArticles,
+        },
+        activeSpecialOffers,
+        pendingReviews,
+        newInquiries,
+        newTripPlans,
+      };
     },
-    activeSpecialOffers,
-    pendingReviews,
-    newInquiries,
-    newTripPlans,
-  };
+    ADMIN_STATS_FRESH_MS,
+    ADMIN_STATS_STALE_MS
+  );
+}
+
+export async function getAdminNotifications(): Promise<AdminNotificationsDto> {
+  return cachedCatalogQuery(
+    'admin:notifications',
+    async () => {
+      const [inquiries, tripPlans, reviews] = await Promise.all([
+        listAdminInquiries({ status: 'new' }),
+        listAdminTripPlans({ status: 'new' }),
+        listAdminReviews({ approved: false }),
+      ]);
+
+      return { inquiries, tripPlans, reviews };
+    },
+    ADMIN_NOTIFICATIONS_FRESH_MS,
+    ADMIN_NOTIFICATIONS_STALE_MS
+  );
 }

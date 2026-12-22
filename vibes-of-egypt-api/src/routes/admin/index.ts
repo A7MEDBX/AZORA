@@ -101,9 +101,10 @@ adminRouter.use((req, res, next) => {
   next();
 });
 
-// Admin profile & dashboard KPIs
+// Admin profile, dashboard KPIs & notifications
 adminRouter.get('/me', asyncHandler(operationsController.getAdminMe));
 adminRouter.get('/stats', asyncHandler(operationsController.getStats));
+adminRouter.get('/notifications', asyncHandler(operationsController.getNotifications));
 
 // Customer inquiries management
 const inquiriesAdminRouter = Router();

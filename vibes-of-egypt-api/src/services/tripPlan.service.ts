@@ -1,5 +1,6 @@
 import { getSupabaseClient } from '../config/supabase';
 import { AppError } from '../types/api';
+import { invalidateCatalogCache } from '../utils/catalogCache';
 import type { CreateTripPlanInput } from '../validators/tripPlan.validator';
 
 export interface TripPlanConfirmationDto {
@@ -98,6 +99,8 @@ export async function createTripPlan(
       'DATABASE_ERROR'
     );
   }
+
+  invalidateCatalogCache();
 
   return {
     id: data.id as string,
