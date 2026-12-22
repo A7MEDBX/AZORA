@@ -1,13 +1,15 @@
-import { apiGet, USE_MOCK_DATA } from '@/api/client';
+import { apiGet, apiPost, invalidateApiCacheByPrefix, USE_MOCK_DATA } from '@/api/client';
 import type { SearchResultItem } from '@/lib/catalog';
 import { getLocalizedValue } from '@/utils/localize';
 import type {
+  CreatePublicReviewPayload,
   Cruise,
   Destination,
   Experience,
   JournalArticle,
   PackageTour,
   Review,
+  ReviewsSummary,
   SpecialOffer,
   SupportedLanguage,
   Tour,
@@ -296,26 +298,75 @@ export async function fetchSpecialOffers(lang?: SupportedLanguage): Promise<Spec
   return res.data;
 }
 
-export async function fetchReviews(params?: {
+interface ReviewsListResponse extends ListResponse<Review> {
+  meta?: ReviewsSummary;
+}
+
+export function computeLocalReviewsSummary(reviews: Review[]): ReviewsSummary {
+  const ratingBreakdown: ReviewsSummary['ratingBreakdown'] = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+  let sum = 0;
+  for (const rev of reviews) {
+    const clamped = Math.min(5, Math.max(1, Math.round(rev.rating || 5))) as 1 | 2 | 3 | 4 | 5;
+    ratingBreakdown[clamped] += 1;
+    sum += Number(rev.rating) || 0;
+  }
+  const totalCount = reviews.length;
+  const averageRating = totalCount > 0 ? Math.round((sum / totalCount) * 10) / 10 : 0;
+  return { averageRating, totalCount, ratingBreakdown };
+}
+
+export async function fetchReviewsWithSummary(params?: {
   targetType?: string;
   targetId?: string;
   featured?: boolean;
   limit?: number;
+  sort?: 'recent' | 'highest';
   lang?: SupportedLanguage;
-}): Promise<Review[]> {
+}): Promise<{ reviews: Review[]; summary: ReviewsSummary }> {
   if (USE_MOCK_DATA) {
     const mock = await loadMockCatalog();
-    return mock.getAboutData().reviews;
+    const list = mock.getAboutData().reviews;
+    return { reviews: list, summary: computeLocalReviewsSummary(list) };
   }
   const queryParams = {
     targetType: params?.targetType,
     targetId: params?.targetId,
     featured: params?.featured,
     limit: params?.limit,
+    sort: params?.sort,
     ...(getLangParam(params?.lang) ?? {}),
   };
-  const res = await apiGet<ListResponse<Review>>('/reviews', queryParams);
-  return res.data;
+  const res = await apiGet<ReviewsListResponse>('/reviews', queryParams);
+  const reviews = res.data ?? [];
+  const summary = res.meta ?? computeLocalReviewsSummary(reviews);
+  return { reviews, summary };
+}
+
+export async function fetchReviews(params?: {
+  targetType?: string;
+  targetId?: string;
+  featured?: boolean;
+  limit?: number;
+  sort?: 'recent' | 'highest';
+  lang?: SupportedLanguage;
+}): Promise<Review[]> {
+  const { reviews } = await fetchReviewsWithSummary(params);
+  return reviews;
+}
+
+export async function submitPublicReview(
+  payload: CreatePublicReviewPayload
+): Promise<{ review: Review; approved: boolean; message: string }> {
+  const res = await apiPost<{ data: Review; approved?: boolean; message?: string }>(
+    '/reviews',
+    payload
+  );
+  invalidateApiCacheByPrefix('/reviews');
+  return {
+    review: res.data,
+    approved: res.approved !== false,
+    message: res.message || 'Thank you for sharing your review!',
+  };
 }
 
 export async function searchCatalogApi(

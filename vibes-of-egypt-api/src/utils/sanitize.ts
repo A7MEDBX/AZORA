@@ -17,6 +17,16 @@ export function sanitizeMultiline(value: string): string {
 }
 
 /**
+ * Strips script/style blocks and HTML tags from plain-text public submissions
+ * (e.g. guest reviews) to prevent stored XSS payloads.
+ */
+export function stripHtmlTags(value: string): string {
+  return value
+    .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<[^>]*>/g, ' ');
+}
+
+/**
  * Sanitizes a user search string for safe interpolation inside PostgREST `.or(...ilike...)`.
  * Returns `null` when no searchable characters remain so callers can short-circuit
  * instead of executing a full-table `%%` wildcard scan.

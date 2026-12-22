@@ -275,12 +275,39 @@ export interface Review {
   rating: number;
   date: string;
   location: string;
+  title?: string;
   text: string;
   tourOrCruiseName: string;
   avatar?: string;
   targetType?: string;
   targetId?: string;
   featured?: boolean;
+  createdAt?: string;
+}
+
+export interface ReviewsSummary {
+  averageRating: number;
+  totalCount: number;
+  ratingBreakdown: {
+    5: number;
+    4: number;
+    3: number;
+    2: number;
+    1: number;
+  };
+}
+
+export interface CreatePublicReviewPayload {
+  name: string;
+  email: string;
+  rating: number;
+  title?: string;
+  comment: string;
+  country?: string;
+  tripName?: string;
+  targetType?: 'tour' | 'package' | 'cruise' | 'experience' | 'general';
+  targetId?: string;
+  website?: string;
 }
 
 export interface TripInquiryPayload {

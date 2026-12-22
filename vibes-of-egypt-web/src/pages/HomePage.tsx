@@ -11,6 +11,8 @@ import {
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { Container, Button, SectionHeading, ReviewsSection, CardGridSkeleton } from '@/components/ui';
 import { Reveal } from '@/components/ui/Reveal';
+import { WhyVibesSection } from '@/components/home/WhyVibesSection';
+import { StatsCounterSection } from '@/components/home/StatsCounterSection';
 import { VisaLogo, MastercardLogo, PayPalLogo } from '@/components/ui/PaymentLogos';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import {
@@ -178,9 +180,8 @@ export default function HomePage() {
                 key={slide.id}
                 src={slide.image}
                 alt=""
-                className={`${styles.heroSlideBg} ${
-                  idx === activeSlide ? styles.heroSlideBgActive : ''
-                }`}
+                className={`${styles.heroSlideBg} ${idx === activeSlide ? styles.heroSlideBgActive : ''
+                  }`}
                 loading={idx === 0 ? 'eager' : 'lazy'}
                 fetchPriority={idx === 0 ? 'high' : 'low'}
                 decoding={idx === 0 ? 'sync' : 'async'}
@@ -225,9 +226,8 @@ export default function HomePage() {
                 role="tab"
                 aria-selected={idx === activeSlide}
                 onClick={() => setActiveSlide(idx)}
-                className={`${styles.slideIndicatorBtn} ${
-                  idx === activeSlide ? styles.slideIndicatorActive : ''
-                }`}
+                className={`${styles.slideIndicatorBtn} ${idx === activeSlide ? styles.slideIndicatorActive : ''
+                  }`}
               >
                 <span className={styles.slideIndicatorLabel}>
                   {t(slide.labelKey, slide.labelDefault)}
@@ -447,6 +447,9 @@ export default function HomePage() {
         </section>
       )}
 
+      {/* Animated Social Proof Stats Counter Strip */}
+      <StatsCounterSection />
+
       {/* Upgraded Luxury "Why Travel With Vibes of Egypt" Showcase */}
       <section className={styles.whySection} aria-label={t('sec_why_title', 'Why Travel With Vibes of Egypt')}>
         <Container size="standard">
@@ -551,6 +554,9 @@ export default function HomePage() {
           </div>
         </Container>
       </section>
+
+      {/* The Vibes of Egypt Promise — 3-Pillar Editorial Showcase */}
+      <WhyVibesSection />
 
       {/* Homepage-Only Prominent Accepted Payment Methods Section */}
       <section className={styles.homePaymentSection} aria-label={t('pay_heading', 'Secure & Flexible Payment Methods')}>

@@ -124,10 +124,56 @@
 
 /* BrandLogo */
 .brandLogo {
-  display: flex;
+  display: inline-flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.75rem;
+  justify-content: center;
+  gap: 0.16rem;
   text-decoration: none;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.brandLogoImg {
+  display: block;
+  width: auto;
+  object-fit: contain;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45)) contrast(1.06) brightness(1.05);
+  transition: transform 0.22s ease, filter 0.22s ease;
+}
+
+.brandLogo:hover .brandLogoImg {
+  transform: scale(1.04);
+  filter: drop-shadow(0 3px 12px rgba(201, 154, 67, 0.35)) contrast(1.08) brightness(1.08);
+}
+
+.brandLogoImgSm {
+  height: 3.6rem;
+}
+
+.brandLogoImgMd {
+  height: 4.65rem;
+}
+
+.brandLogoImgLg {
+  height: 5.5rem;
+}
+
+.brandLogoName {
+  font-family: var(--font-heading);
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--color-egyptian-gold, #e6c37a);
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-align: center;
+  line-height: 1.15;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
 }
 
 .logoBadge {

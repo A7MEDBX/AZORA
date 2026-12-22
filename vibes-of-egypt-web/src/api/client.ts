@@ -179,6 +179,21 @@ export function clearApiCache(): void {
 
 export const clearApiGetCache = clearApiCache;
 
+export function invalidateApiCacheByPrefix(pathPrefix: string): void {
+  const normalized = pathPrefix.startsWith('/') ? pathPrefix : `/${pathPrefix}`;
+  const fullPrefix = `${API_BASE_URL}${normalized}`;
+  for (const key of Array.from(getCache.keys())) {
+    if (key.startsWith(fullPrefix)) {
+      getCache.delete(key);
+    }
+  }
+  for (const key of Array.from(inFlightGet.keys())) {
+    if (key.startsWith(fullPrefix)) {
+      inFlightGet.delete(key);
+    }
+  }
+}
+
 export async function apiGet<T>(
   path: string,
   params?: Record<string, string | number | boolean | undefined>

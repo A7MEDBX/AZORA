@@ -8,6 +8,7 @@ import * as offerService from '../services/offer.service';
 import * as packageService from '../services/package.service';
 import * as reviewService from '../services/review.service';
 import * as tourService from '../services/tour.service';
+import type { CreatePublicReviewInput } from '../validators/review.validator';
 import type {
   CruisesQuery,
   ExperiencesQuery,
@@ -127,6 +128,18 @@ export async function getSpecialOffers(req: Request, res: Response): Promise<voi
 
 export async function getReviews(_req: Request, res: Response): Promise<void> {
   const query = getValidatedQuery<ReviewsQuery>(res);
-  const data = await reviewService.listApprovedReviews(query);
-  res.status(200).json({ data, total: data.length });
+  const { data, meta } = await reviewService.listApprovedReviewsWithMeta(query);
+  res.status(200).json({ data, total: data.length, meta });
+}
+
+export async function submitReview(_req: Request, res: Response): Promise<void> {
+  const body = (res.locals.validated as { body: CreatePublicReviewInput }).body;
+  const { review, approved } = await reviewService.createPublicReview(body);
+  res.status(201).json({
+    data: review,
+    approved,
+    message: approved
+      ? 'Thank you for sharing your review! It is now live.'
+      : 'Thank you for sharing your review! It has been received for moderation.',
+  });
 }

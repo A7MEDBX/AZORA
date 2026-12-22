@@ -149,6 +149,7 @@ export const Footer: React.FC = () => {
             <h4 className={styles.colHeading}>{t('footer_company', 'Company & Support')}</h4>
             <ul className={styles.linkList}>
               <li><Link to="/about">{t('nav_about', 'About Us')}</Link></li>
+              <li><Link to="/reviews">{t('nav_reviews', 'Guest Reviews')}</Link></li>
               <li><Link to="/journal">{t('nav_journal', 'Travel Journal')}</Link></li>
               <li><Link to="/travel-tips">{t('nav_travel_tips', 'Travel Tips')}</Link></li>
               <li><Link to="/plan-your-trip">{t('btn_plan_trip', 'Plan Your Journey')}</Link></li>
@@ -168,9 +169,9 @@ export const Footer: React.FC = () => {
                   <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
                 </svg>
                 <div className={styles.contactText}>
-                  <a href="tel:+201010329152">+20 10 103 29 152</a>
+                  <a href="tel:+201010004831">+20 10 1000 4831</a>
                   <a
-                    href="https://wa.me/201010329152"
+                    href="https://wa.me/201010004831"
                     target="_blank"
                     rel="noopener noreferrer"
                     className={styles.contactSubLink}

@@ -24,6 +24,7 @@ export function mapJournalArticle(row: JournalArticleRow): JournalArticleDto {
     title: row.title,
     excerpt: row.excerpt,
     image: row.image_url,
+    gallery: Array.isArray(row.gallery) ? row.gallery : [],
     category: row.category,
     readTime: row.read_time,
     date: formatDisplayDate(row.published_date),

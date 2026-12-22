@@ -3,7 +3,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import styles from './FloatingActions.module.css';
 
 const WHATSAPP_URL =
-  'https://wa.me/201010329152?text=Hello%20Vibes%20of%20Egypt%20Concierge%2C%20I%20would%20like%20to%20plan%20a%20private%20journey.';
+  'https://wa.me/201010004831?text=Hello%20Vibes%20of%20Egypt%20Concierge%2C%20I%20would%20like%20to%20plan%20a%20private%20journey.';
 
 const CIRCLE_RADIUS = 21;
 const CIRCLE_CIRCUMFERENCE = 2 * Math.PI * CIRCLE_RADIUS;
@@ -12,6 +12,8 @@ export const FloatingActions: React.FC = () => {
   const { t } = useLanguage();
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [showPrompt, setShowPrompt] = useState(false);
+  const [promptDismissed, setPromptDismissed] = useState(false);
 
   useEffect(() => {
     let rafId = 0;
@@ -40,8 +42,23 @@ export const FloatingActions: React.FC = () => {
     };
   }, []);
 
+  useEffect(() => {
+    if (promptDismissed) return;
+    const timer = window.setTimeout(() => {
+      setShowPrompt(true);
+    }, 1800);
+    return () => window.clearTimeout(timer);
+  }, [promptDismissed]);
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleDismissPrompt = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setShowPrompt(false);
+    setPromptDismissed(true);
   };
 
   const strokeOffset = CIRCLE_CIRCUMFERENCE * (1 - scrollProgress);
@@ -90,25 +107,59 @@ export const FloatingActions: React.FC = () => {
         </svg>
       </button>
 
-      {/* Persistent Floating WhatsApp Concierge Button */}
-      <a
-        href={WHATSAPP_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={t('whatsapp_aria', 'Chat with Concierge on WhatsApp')}
-        className={styles.whatsappBtn}
-      >
-        <span className={styles.whatsappPulse} aria-hidden="true" />
-        <span className={styles.whatsappTooltip}>{t('whatsapp_tooltip', 'Chat with Concierge')}</span>
-        <svg
-          className={styles.whatsappIcon}
-          viewBox="0 0 32 32"
-          fill="currentColor"
-          aria-hidden="true"
+      {/* Persistent Floating WhatsApp Concierge Dock */}
+      <div className={styles.whatsappDock}>
+        {showPrompt && !promptDismissed && (
+          <div className={styles.whatsappBubble} role="status" aria-live="polite">
+            <a
+              href={WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.whatsappBubbleLink}
+            >
+              <span className={styles.bubbleStatusRow}>
+                <span className={styles.bubbleOnlineDot} aria-hidden="true" />
+                <span className={styles.bubbleTitle}>
+                  {t('whatsapp_prompt_title', 'Plan your Egypt trip with us')}
+                </span>
+              </span>
+              <span className={styles.bubbleSub}>
+                {t('whatsapp_prompt_sub', 'Chat live with our Cairo concierge')}
+              </span>
+            </a>
+            <button
+              type="button"
+              className={styles.bubbleClose}
+              onClick={handleDismissPrompt}
+              aria-label={t('close', 'Close')}
+            >
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" />
+              </svg>
+            </button>
+          </div>
+        )}
+
+        <a
+          href={WHATSAPP_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={t('whatsapp_aria', 'Chat with Concierge on WhatsApp')}
+          className={styles.whatsappBtn}
         >
-          <path d="M16.004 2.667C8.64 2.667 2.667 8.64 2.667 16c0 2.353.615 4.65 1.783 6.674L2.667 29.333l6.842-1.755A13.28 13.28 0 0 0 16.004 29.333c7.363 0 13.33-5.972 13.33-13.333S23.367 2.667 16.004 2.667zm0 24.442c-2.094 0-4.142-.562-5.925-1.624l-.425-.252-4.06 1.041 1.084-3.958-.277-.44a11.082 11.082 0 0 1-1.703-5.876c0-6.125 4.983-11.108 11.11-11.108 6.125 0 11.104 4.983 11.104 11.108 0 6.126-4.979 11.109-11.108 11.109zm6.094-8.322c-.334-.167-1.976-.975-2.282-1.086-.306-.112-.529-.167-.751.167-.223.334-.862 1.086-1.057 1.309-.195.222-.39.25-.724.083-.334-.167-1.41-.52-2.686-1.658-.993-.886-1.664-1.98-1.859-2.314-.195-.334-.021-.514.147-.68.15-.15.334-.39.501-.584.167-.195.223-.334.334-.557.111-.222.056-.417-.028-.584-.083-.167-.751-1.81-1.03-2.478-.271-.651-.547-.563-.751-.573l-.64-.011c-.223 0-.584.083-.89.417-.306.334-1.169 1.142-1.169 2.784s1.197 3.23 1.364 3.452c.167.223 2.355 3.596 5.706 5.043.797.344 1.42.55 1.905.704.8.254 1.529.218 2.104.132.642-.096 1.976-.808 2.254-1.588.278-.779.278-1.447.195-1.588-.084-.14-.306-.223-.64-.39z" />
-        </svg>
-      </a>
+          <span className={styles.whatsappPulse} aria-hidden="true" />
+          <span className={styles.whatsappPulseDelayed} aria-hidden="true" />
+          <span className={styles.whatsappOnlineBadge} aria-hidden="true" />
+          <svg
+            className={styles.whatsappIcon}
+            viewBox="0 0 448 512"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z" />
+          </svg>
+        </a>
+      </div>
     </>
   );
 };

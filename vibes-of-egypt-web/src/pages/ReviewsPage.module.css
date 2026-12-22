@@ -1,0 +1,822 @@
+/* ============================================================
+   VIBES OF EGYPT — Dedicated Guest Reviews Page (/reviews)
+   ============================================================ */
+
+.pageWrap {
+  background: var(--color-warm-ivory, #faf8f4);
+  min-height: 100vh;
+}
+
+.mainSection {
+  padding: clamp(2.5rem, 5vw, 4.5rem) 0 clamp(4rem, 7vw, 6rem);
+}
+
+/* ── Top Overview Strip ─────────────────────────────────────── */
+
+.overviewStrip {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.5rem, 3vw, 3rem);
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  background: #ffffff;
+  border: 1px solid rgba(23, 23, 20, 0.08);
+  border-radius: 1.25rem;
+  box-shadow: 0 10px 30px rgba(17, 17, 15, 0.04);
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+}
+
+.scoreBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  padding-inline-end: clamp(1rem, 2.5vw, 2.25rem);
+  border-inline-end: 1px solid rgba(23, 23, 20, 0.08);
+}
+
+.scoreRow {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+
+.scoreNumber {
+  font-family: var(--font-heading);
+  font-size: clamp(2.5rem, 4vw, 3.35rem);
+  font-weight: 700;
+  line-height: 1;
+  color: #171714;
+}
+
+.scoreOutOf {
+  font-size: 1rem;
+  color: #78716c;
+  font-weight: 500;
+}
+
+.overviewStars {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.overviewStarFilled {
+  width: 18px;
+  height: 18px;
+  color: #c99a43;
+}
+
+.overviewStarEmpty {
+  width: 18px;
+  height: 18px;
+  color: #e7e5e4;
+}
+
+.scoreCaption {
+  margin: 0.15rem 0 0;
+  font-size: 0.84rem;
+  color: #57534e;
+  letter-spacing: 0.01em;
+}
+
+.distributionBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.distRow {
+  display: grid;
+  grid-template-columns: 2.35rem 1fr 2.1rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.distLabel {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #44403c;
+  white-space: nowrap;
+}
+
+.distTrack {
+  height: 7px;
+  border-radius: 9999px;
+  background: #f1ede6;
+  overflow: hidden;
+}
+
+.distFill {
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #b8872f, #d7af62);
+  transition: width 0.35s ease;
+}
+
+.distCount {
+  font-size: 0.78rem;
+  color: #78716c;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.overviewAction {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9rem;
+  padding-inline-start: clamp(1rem, 2.5vw, 2rem);
+  border-inline-start: 1px solid rgba(23, 23, 20, 0.08);
+}
+
+.overviewPrompt {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: #57534e;
+}
+
+.writeCtaBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.78rem 1.5rem;
+  border-radius: 9999px;
+  border: 1px solid #171714;
+  background: #171714;
+  color: #f8f5ef;
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.writeCtaBtn:hover {
+  background: #c99a43;
+  border-color: #c99a43;
+  color: #171714;
+  transform: translateY(-1px);
+}
+
+/* ── Main Two-Column Content Grid ───────────────────────────── */
+
+.contentGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(1.75rem, 3.5vw, 3rem);
+  align-items: start;
+}
+
+.feedCol {
+  min-width: 0;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.filterPills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.filterPill {
+  padding: 0.45rem 0.95rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(23, 23, 20, 0.14);
+  background: #ffffff;
+  color: #44403c;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.filterPill:hover {
+  border-color: #c99a43;
+  color: #171714;
+}
+
+.filterPillActive {
+  background: #171714;
+  border-color: #171714;
+  color: #f5f0e6;
+}
+
+.filterPillActive:hover {
+  color: #f5f0e6;
+}
+
+.sortWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.sortLabel {
+  font-size: 0.8rem;
+  color: #78716c;
+  font-weight: 500;
+}
+
+.sortSelect {
+  padding: 0.45rem 0.85rem;
+  border-radius: 0.65rem;
+  border: 1px solid rgba(23, 23, 20, 0.14);
+  background: #ffffff;
+  color: #171714;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ── Editorial Review Cards ─────────────────────────────────── */
+
+.reviewsList {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.reviewCard {
+  background: #ffffff;
+  border: 1px solid rgba(23, 23, 20, 0.08);
+  border-radius: 1.15rem;
+  padding: clamp(1.35rem, 2.5vw, 1.85rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  box-shadow: 0 4px 18px rgba(17, 17, 15, 0.03);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.reviewCard:hover {
+  border-color: rgba(201, 154, 67, 0.38);
+  box-shadow: 0 12px 28px rgba(17, 17, 15, 0.06);
+}
+
+.reviewCardHighlight {
+  border-color: rgba(201, 154, 67, 0.75);
+  box-shadow: 0 0 0 3px rgba(201, 154, 67, 0.15), 0 14px 32px rgba(17, 17, 15, 0.07);
+  animation: highlightPulse 0.8s ease-out;
+}
+
+@keyframes highlightPulse {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.authorBlock {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.avatarImg {
+  width: 2.65rem;
+  height: 2.65rem;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid rgba(201, 154, 67, 0.45);
+  flex-shrink: 0;
+}
+
+.avatarInitials {
+  width: 2.65rem;
+  height: 2.65rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #171714, #2d2a22);
+  border: 1px solid rgba(201, 154, 67, 0.55);
+  color: #e6c37a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading);
+  font-size: 0.92rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.authorInfo {
+  min-width: 0;
+}
+
+.authorName {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #171714;
+  line-height: 1.25;
+}
+
+.authorMeta {
+  margin: 0.2rem 0 0;
+  font-size: 0.78rem;
+  color: #78716c;
+}
+
+.cardRatingCol {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35rem;
+}
+
+.cardStars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.starFilled {
+  width: 15px;
+  height: 15px;
+  color: #c99a43;
+}
+
+.starEmpty {
+  width: 15px;
+  height: 15px;
+  color: #e5e2dc;
+}
+
+.justPostedBadge {
+  display: inline-block;
+  padding: 0.18rem 0.6rem;
+  border-radius: 9999px;
+  background: rgba(201, 154, 67, 0.14);
+  color: #8f6820;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.reviewHeadline {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: #171714;
+  line-height: 1.32;
+}
+
+.reviewBody {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.72;
+  color: #36332f;
+  white-space: pre-line;
+}
+
+.tripPillRow {
+  display: flex;
+  flex-wrap: wrap;
+  padding-top: 0.25rem;
+}
+
+.tripPill {
+  display: inline-block;
+  padding: 0.26rem 0.72rem;
+  border-radius: 9999px;
+  background: rgba(201, 154, 67, 0.1);
+  border: 1px solid rgba(201, 154, 67, 0.28);
+  color: #86611d;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+/* ── Skeletons & Empty States ───────────────────────────────── */
+
+.skeletonList {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.skeletonCard {
+  background: #ffffff;
+  border: 1px solid rgba(23, 23, 20, 0.07);
+  border-radius: 1.15rem;
+  padding: 1.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.skeletonLineShort,
+.skeletonLineMed,
+.skeletonLineLong {
+  height: 12px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #f0ece4 25%, #e7e1d6 50%, #f0ece4 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+
+.skeletonLineShort {
+  width: 34%;
+}
+
+.skeletonLineMed {
+  width: 68%;
+}
+
+.skeletonLineLong {
+  width: 94%;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.emptyState {
+  background: #ffffff;
+  border: 1px solid rgba(23, 23, 20, 0.08);
+  border-radius: 1.15rem;
+  padding: 2.75rem 1.75rem;
+  text-align: center;
+}
+
+.emptyTitle {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  color: #171714;
+}
+
+.emptyText {
+  margin: 0 0 1.25rem;
+  font-size: 0.92rem;
+  color: #57534e;
+}
+
+.secondaryBtn {
+  padding: 0.6rem 1.25rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(23, 23, 20, 0.2);
+  background: transparent;
+  color: #171714;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.secondaryBtn:hover {
+  border-color: #c99a43;
+  color: #8f6820;
+}
+
+/* ── Right Column: Sticky Review Submission Form ────────────── */
+
+.formCol {
+  position: sticky;
+  top: 6.25rem;
+}
+
+.formCard {
+  background: #ffffff;
+  border: 1px solid rgba(23, 23, 20, 0.09);
+  border-radius: 1.25rem;
+  padding: clamp(1.5rem, 2.8vw, 2.15rem);
+  box-shadow: 0 14px 36px rgba(17, 17, 15, 0.05);
+  scroll-margin-top: 6.5rem;
+}
+
+.formHeader {
+  margin-bottom: 1.4rem;
+}
+
+.formOverline {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: #c99a43;
+  margin-bottom: 0.35rem;
+}
+
+.formTitle {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #171714;
+  line-height: 1.2;
+}
+
+.formSubtitle {
+  margin: 0.45rem 0 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #57534e;
+}
+
+.successBanner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.8rem;
+  background: rgba(22, 163, 74, 0.09);
+  border: 1px solid rgba(22, 163, 74, 0.25);
+  color: #166534;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  margin-bottom: 1.15rem;
+}
+
+.successBanner svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.errorBanner {
+  padding: 0.85rem 1rem;
+  border-radius: 0.8rem;
+  background: rgba(220, 38, 38, 0.08);
+  border: 1px solid rgba(220, 38, 38, 0.24);
+  color: #991b1b;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  margin-bottom: 1.15rem;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+}
+
+.honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.labelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.fieldLabel {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #292524;
+}
+
+.requiredMark {
+  color: #b8872f;
+}
+
+.charCounter {
+  font-size: 0.74rem;
+  color: #78716c;
+  font-variant-numeric: tabular-nums;
+}
+
+.starPickerRow {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.35rem 0;
+}
+
+.starPickerBtn {
+  background: transparent;
+  border: none;
+  padding: 0.2rem;
+  cursor: pointer;
+  color: #d6d3d1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.35rem;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.starPickerBtn:hover,
+.starPickerBtn:focus-visible {
+  transform: scale(1.12);
+  outline: none;
+}
+
+.starPickerBtn:focus-visible {
+  box-shadow: 0 0 0 2px rgba(201, 154, 67, 0.55);
+}
+
+.starPickerActive {
+  color: #c99a43;
+}
+
+.starPickerSvg {
+  width: 26px;
+  height: 26px;
+}
+
+.ratingLabelText {
+  margin-inline-start: 0.55rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #8f6820;
+}
+
+.input,
+.textarea {
+  width: 100%;
+  padding: 0.72rem 0.9rem;
+  border-radius: 0.7rem;
+  border: 1px solid rgba(23, 23, 20, 0.15);
+  background: #fcfbf9;
+  color: #171714;
+  font-family: inherit;
+  font-size: 0.9rem;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.input:focus,
+.textarea:focus {
+  outline: none;
+  background: #ffffff;
+  border-color: #c99a43;
+  box-shadow: 0 0 0 3px rgba(201, 154, 67, 0.16);
+}
+
+.inputError {
+  border-color: #dc2626;
+}
+
+.textarea {
+  resize: vertical;
+  min-height: 118px;
+  line-height: 1.55;
+}
+
+.privacyNote {
+  font-size: 0.74rem;
+  color: #78716c;
+}
+
+.fieldError {
+  font-size: 0.76rem;
+  color: #b91c1c;
+  font-weight: 500;
+}
+
+.twoColRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.submitBtn {
+  margin-top: 0.35rem;
+  width: 100%;
+  padding: 0.88rem 1.4rem;
+  border-radius: 9999px;
+  border: none;
+  background: #171714;
+  color: #f8f5ef;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.submitBtn:hover:not(:disabled) {
+  background: #c99a43;
+  color: #171714;
+  transform: translateY(-1px);
+}
+
+.submitBtn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  animation: spin 0.75s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── Responsive Breakpoints ─────────────────────────────────── */
+
+@media (max-width: 1024px) {
+  .overviewStrip {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .scoreBlock {
+    border-inline-end: none;
+    padding-inline-end: 0;
+  }
+
+  .overviewAction {
+    grid-column: 1 / -1;
+    border-inline-start: none;
+    border-top: 1px solid rgba(23, 23, 20, 0.08);
+    padding-inline-start: 0;
+    padding-top: 1.25rem;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .contentGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .formCol {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .overviewStrip {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .overviewAction {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .twoColRow {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reviewCard,
+  .reviewCardHighlight,
+  .distFill,
+  .writeCtaBtn,
+  .submitBtn,
+  .starPickerBtn,
+  .skeletonLineShort,
+  .skeletonLineMed,
+  .skeletonLineLong,
+  .spinner {
+    animation: none;
+    transition: none;
+  }
+}

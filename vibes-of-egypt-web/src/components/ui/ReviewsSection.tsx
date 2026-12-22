@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import type { Review } from '@/types';
 import { useLanguage } from '@/context/LanguageContext';
 import { formatLocalizedDate } from '@/utils/localize';
@@ -193,6 +194,14 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
           ))}
         </div>
       )}
+
+      {/* Subtle CTA linking to dedicated /reviews page */}
+      <div className={styles.footerCtaRow}>
+        <Link to="/reviews" className={styles.reviewsPageLink}>
+          {t('reviews_section_cta', 'Read All Reviews & Write Yours')}
+          <span aria-hidden="true">→</span>
+        </Link>
+      </div>
     </div>
   );
 };

@@ -103,6 +103,11 @@ export const PAGE_COVERS = {
     alt: 'Citadel of Qaitbay overlooking the Mediterranean coast of Alexandria',
     objectPosition: 'center 42%',
   },
+  reviews: {
+    url: `${CLD_COVER_BASE}/v1797242225/vibes-of-egypt/page-covers/special-offers.jpg`,
+    alt: 'Warm twilight sandstone terrace with glowing Egyptian lanterns overlooking the Nile in Aswan',
+    objectPosition: 'center 46%',
+  },
 } as const satisfies Record<string, PageCoverConfig>;
 
 /**

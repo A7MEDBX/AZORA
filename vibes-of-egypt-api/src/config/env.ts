@@ -33,6 +33,7 @@ const envSchema = z.object({
   LIBRETRANSLATE_URL: z.string().trim().optional().or(z.literal('')),
   LIBRETRANSLATE_API_KEY: z.string().trim().optional().or(z.literal('')),
   AUTO_TRANSLATE_ENABLED: z.string().trim().optional().default('true'),
+  REVIEWS_AUTO_APPROVE: z.string().trim().optional().default('true'),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -71,6 +72,7 @@ export const env = {
   ...parsed.data,
   CORS_ORIGINS: corsOrigins,
   TRUST_PROXY_SETTING: parseTrustProxy(parsed.data.TRUST_PROXY),
+  REVIEWS_AUTO_APPROVE_ENABLED: parsed.data.REVIEWS_AUTO_APPROVE.toLowerCase() !== 'false',
 };
 
 export type Env = typeof env;

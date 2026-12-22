@@ -497,8 +497,8 @@ export default function AboutPage() {
               </div>
               <div className={styles.officeDetailItem}>
                 <span className={styles.officeDetailLabel}>{copy.office.phoneLabel}</span>
-                <a href="tel:+201010329152" className={styles.officeDetailLink}>
-                  +20 10 103 29 152
+                <a href="tel:+201010004831" className={styles.officeDetailLink}>
+                  +20 10 1000 4831
                 </a>
               </div>
               <div className={styles.officeDetailItem}>

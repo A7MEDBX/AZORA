@@ -153,7 +153,9 @@ export default function ContactPage() {
                   <div className={styles.detailLabel}>
                     {t('contact_phone_label', 'Direct Telephone & WhatsApp')}
                   </div>
-                  <div className={styles.detailValue}>+20 (2) 3388-9900 / +20 100 123 4567</div>
+                  <div className={styles.detailValue}>
+                    <a href="tel:+201010004831">+20 10 1000 4831</a>
+                  </div>
                 </div>
               </div>
 

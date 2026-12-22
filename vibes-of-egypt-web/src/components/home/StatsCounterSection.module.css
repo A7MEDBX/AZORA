@@ -1,0 +1,160 @@
+/* ============================================================
+   VIBES OF EGYPT — Luxury Animated Stats Counter Strip
+   LTR & RTL safe with tabular numerals and gold accents
+   ============================================================ */
+
+.band {
+  padding: clamp(2.25rem, 4vw, 3.5rem) 0;
+  background: var(--color-warm-ivory, #faf8f4);
+}
+
+.card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background: linear-gradient(135deg, #171714 0%, #221f18 50%, #151512 100%);
+  border: 1px solid rgba(201, 154, 67, 0.34);
+  box-shadow:
+    0 20px 48px rgba(17, 17, 15, 0.16),
+    inset 0 1px 0 rgba(230, 195, 122, 0.14);
+  padding: clamp(2rem, 3.8vw, 3rem) clamp(1.25rem, 2.5vw, 2rem);
+}
+
+.glowAccent {
+  position: absolute;
+  top: -55%;
+  left: 50%;
+  width: 72%;
+  height: 140%;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(201, 154, 67, 0.14) 0%,
+    rgba(201, 154, 67, 0.03) 48%,
+    transparent 74%
+  );
+  pointer-events: none;
+}
+
+.grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
+}
+
+.statItem {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0.75rem clamp(0.85rem, 1.8vw, 1.5rem);
+}
+
+.statItem + .statItem {
+  border-inline-start: 1px solid rgba(201, 154, 67, 0.2);
+}
+
+.iconWrap {
+  width: 42px;
+  height: 42px;
+  border-radius: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.9rem;
+  background: rgba(201, 154, 67, 0.12);
+  border: 1px solid rgba(201, 154, 67, 0.28);
+  color: #e6c37a;
+}
+
+.icon {
+  width: 20px;
+  height: 20px;
+}
+
+.numberRow {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.08rem;
+  font-family: var(--font-heading);
+  font-size: clamp(2.15rem, 3.6vw, 3rem);
+  font-weight: 700;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.numberValue {
+  color: #f8f5ef;
+}
+
+.numberSuffix {
+  color: #d9ae5b;
+  font-size: 0.78em;
+  font-weight: 700;
+}
+
+.label {
+  margin: 0.65rem 0 0;
+  font-size: clamp(0.82rem, 1.15vw, 0.94rem);
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+  color: rgba(245, 240, 230, 0.78);
+  max-width: 14rem;
+}
+
+/* ── Tablet & Mobile: Clean 2x2 Grid ────────────────────────── */
+
+@media (max-width: 960px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 1.5rem;
+  }
+
+  .statItem + .statItem {
+    border-inline-start: none;
+  }
+
+  .statItem:nth-child(even) {
+    border-inline-start: 1px solid rgba(201, 154, 67, 0.18);
+  }
+
+  .statItem:nth-child(n + 3) {
+    padding-top: 1.45rem;
+    border-top: 1px solid rgba(201, 154, 67, 0.16);
+  }
+}
+
+@media (max-width: 480px) {
+  .card {
+    border-radius: 1.2rem;
+    padding: 1.6rem 0.75rem;
+  }
+
+  .statItem {
+    padding: 0.5rem 0.65rem;
+  }
+
+  .iconWrap {
+    width: 36px;
+    height: 36px;
+    margin-bottom: 0.65rem;
+  }
+
+  .icon {
+    width: 17px;
+    height: 17px;
+  }
+
+  .numberRow {
+    font-size: clamp(1.75rem, 6.5vw, 2.2rem);
+  }
+
+  .label {
+    font-size: 0.78rem;
+  }
+}

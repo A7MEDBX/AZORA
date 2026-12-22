@@ -161,14 +161,17 @@ export const BrandInfoDrawer: React.FC<BrandInfoDrawerProps> = ({ isOpen, onClos
             <Link to="/about" onClick={onClose} className={styles.brandDrawerPillBtn}>
               {t('nav_about', 'About Us')}
             </Link>
+            <Link to="/reviews" onClick={onClose} className={styles.brandDrawerPillBtn}>
+              {t('nav_reviews', 'Guest Reviews')}
+            </Link>
             <Link to="/contact" onClick={onClose} className={styles.brandDrawerPillBtn}>
               {t('nav_contact', 'Contact Us')}
             </Link>
             <Link to="/privacy-policy" onClick={onClose} className={styles.brandDrawerPillBtnAccent}>
-              Privacy Policy
+              {t('footer_privacy', 'Privacy Policy')}
             </Link>
             <Link to="/cancellation-policy" onClick={onClose} className={styles.brandDrawerPillBtnAccent}>
-              Cancellation Policy
+              {t('footer_cancellation', 'Cancellation Policy')}
             </Link>
           </div>
 

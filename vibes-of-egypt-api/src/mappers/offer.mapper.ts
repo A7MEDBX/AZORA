@@ -12,6 +12,7 @@ export function mapSpecialOffer(row: SpecialOfferRow): SpecialOfferDto {
     discountedPrice: Number(row.discounted_price),
     validity: row.validity_label ?? '',
     image: row.image_url,
+    gallery: Array.isArray(row.gallery) ? row.gallery : [],
     category: row.category,
     badge: row.badge ?? '',
     slug: row.target_slug,

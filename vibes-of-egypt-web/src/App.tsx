@@ -35,6 +35,7 @@ const SearchPage = lazy(() => import('@/pages/SearchPage'));
 const PrivacyPolicyPage = lazy(() => import('@/pages/PrivacyPolicyPage'));
 const TermsAndConditionsPage = lazy(() => import('@/pages/TermsAndConditionsPage'));
 const CancellationPolicyPage = lazy(() => import('@/pages/CancellationPolicyPage'));
+const ReviewsPage = lazy(() => import('@/pages/ReviewsPage'));
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 
 export default function App() {
@@ -70,6 +71,7 @@ export default function App() {
               <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
               <Route path="/terms-and-conditions" element={<TermsAndConditionsPage />} />
               <Route path="/cancellation-policy" element={<CancellationPolicyPage />} />
+              <Route path="/reviews" element={<ReviewsPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>

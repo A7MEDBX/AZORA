@@ -222,6 +222,7 @@ export interface JournalArticleDto {
   title: string;
   excerpt: string;
   image: string;
+  gallery?: string[];
   category: string;
   readTime: string;
   date: string;
@@ -245,6 +246,7 @@ export interface SpecialOfferDto {
   discountedPrice: number;
   validity: string;
   image: string;
+  gallery?: string[];
   category: string;
   badge: string;
   slug: string;
@@ -260,10 +262,24 @@ export interface ReviewDto {
   rating: number;
   date: string;
   location: string;
+  title?: string;
   text: string;
   tourOrCruiseName: string;
   avatar?: string;
   targetType?: 'tour' | 'package' | 'cruise' | 'experience' | 'general';
   targetId?: string;
   featured: boolean;
+  createdAt?: string;
+}
+
+export interface ReviewsSummaryDto {
+  averageRating: number;
+  totalCount: number;
+  ratingBreakdown: {
+    5: number;
+    4: number;
+    3: number;
+    2: number;
+    1: number;
+  };
 }

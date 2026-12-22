@@ -183,6 +183,7 @@ export interface JournalArticleRow {
   title: string;
   excerpt: string;
   image_url: string;
+  gallery?: string[] | null;
   category: string;
   read_time: string;
   published_date: string;
@@ -208,6 +209,7 @@ export interface SpecialOfferRow {
   discounted_price: number | string;
   validity_label: string | null;
   image_url: string;
+  gallery?: string[] | null;
   category: string;
   badge: string | null;
   target_type: 'tour' | 'package' | 'cruise' | 'experience';
@@ -224,8 +226,10 @@ export interface SpecialOfferRow {
 export interface ReviewRow {
   id: string;
   author_name: string;
+  author_email?: string | null;
   author_location: string | null;
   author_avatar_url: string | null;
+  title?: string | null;
   rating: number;
   review_date: string;
   comment: string;

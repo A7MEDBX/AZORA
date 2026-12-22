@@ -46,4 +46,7 @@ tour-images/
 tour images/
 tour_images/
 tours-covers/
+*-gallery-images/
+tmp-ai-gallery-seed/
+gallery-preview.html
 *.zip
