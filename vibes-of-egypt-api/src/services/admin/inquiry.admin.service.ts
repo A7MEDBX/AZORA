@@ -1,5 +1,6 @@
 import { getSupabaseClient } from '../../config/supabase';
 import { AppError } from '../../types/api';
+import { cachedCatalogQuery } from '../../utils/catalogCache';
 import { throwDbError } from '../../utils/dbError';
 import { sanitizePostgrestSearch } from '../../utils/sanitize';
 import type {
@@ -67,23 +68,31 @@ function mapAdminInquiry(row: InquiryRow): AdminInquiryDto {
 export async function listAdminInquiries(
   query: AdminInquiriesQuery
 ): Promise<AdminInquiryDto[]> {
-  const supabase = getSupabaseClient();
-  let req = supabase.from('inquiries').select('*');
+  const cacheKey = `admin:inquiries:list:${query.status ?? 'all'}:${query.q ?? ''}`;
+  return cachedCatalogQuery(
+    cacheKey,
+    async () => {
+      const supabase = getSupabaseClient();
+      let req = supabase.from('inquiries').select('*');
 
-  if (query.status) {
-    req = req.eq('status', query.status);
-  }
+      if (query.status) {
+        req = req.eq('status', query.status);
+      }
 
-  if (query.q) {
-    const pattern = sanitizePostgrestSearch(query.q);
-    if (!pattern) return [];
-    req = req.or(`full_name.ilike.${pattern},email.ilike.${pattern},subject.ilike.${pattern}`);
-  }
+      if (query.q) {
+        const pattern = sanitizePostgrestSearch(query.q);
+        if (!pattern) return [];
+        req = req.or(`full_name.ilike.${pattern},email.ilike.${pattern},subject.ilike.${pattern}`);
+      }
 
-  const { data, error } = await req.order('created_at', { ascending: false });
-  if (error) throwDbError(error, 'Failed to list inquiries');
+      const { data, error } = await req.order('created_at', { ascending: false });
+      if (error) throwDbError(error, 'Failed to list inquiries');
 
-  return ((data ?? []) as InquiryRow[]).map(mapAdminInquiry);
+      return ((data ?? []) as InquiryRow[]).map(mapAdminInquiry);
+    },
+    30_000,
+    120_000
+  );
 }
 
 export async function getAdminInquiryById(id: string): Promise<AdminInquiryDto> {

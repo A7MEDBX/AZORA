@@ -131,8 +131,33 @@ async function parseErrorResponse(response: Response): Promise<ApiClientError> {
 
 const FRESH_TTL_MS = 60_000;
 const STALE_TTL_MS = 300_000;
+const SESSION_CACHE_PREFIX = 'voe_api_cache:';
 const getCache = new Map<string, { data: unknown; timestamp: number }>();
 const inFlightGet = new Map<string, Promise<unknown>>();
+
+function readSessionCache(url: string): { data: unknown; timestamp: number } | undefined {
+  if (typeof window === 'undefined' || !window.sessionStorage) return undefined;
+  try {
+    const raw = window.sessionStorage.getItem(`${SESSION_CACHE_PREFIX}${url}`);
+    if (!raw) return undefined;
+    const parsed = JSON.parse(raw) as { data: unknown; timestamp: number };
+    if (parsed && typeof parsed.timestamp === 'number') {
+      return parsed;
+    }
+  } catch {
+    // Ignore corrupt or restricted sessionStorage
+  }
+  return undefined;
+}
+
+function writeSessionCache(url: string, entry: { data: unknown; timestamp: number }): void {
+  if (typeof window === 'undefined' || !window.sessionStorage) return;
+  try {
+    window.sessionStorage.setItem(`${SESSION_CACHE_PREFIX}${url}`, JSON.stringify(entry));
+  } catch {
+    // Ignore quota exceeded or restricted storage
+  }
+}
 
 async function fetchJsonGet<T>(url: string): Promise<T> {
   const existing = inFlightGet.get(url);
@@ -160,7 +185,9 @@ async function fetchJsonGet<T>(url: string): Promise<T> {
     }
 
     const parsed = (await response.json()) as T;
-    getCache.set(url, { data: parsed, timestamp: Date.now() });
+    const entry = { data: parsed, timestamp: Date.now() };
+    getCache.set(url, entry);
+    writeSessionCache(url, entry);
     return parsed;
   })();
 
@@ -175,6 +202,22 @@ async function fetchJsonGet<T>(url: string): Promise<T> {
 export function clearApiCache(): void {
   getCache.clear();
   inFlightGet.clear();
+  if (typeof window !== 'undefined' && window.sessionStorage) {
+    try {
+      const keysToRemove: string[] = [];
+      for (let i = 0; i < window.sessionStorage.length; i += 1) {
+        const key = window.sessionStorage.key(i);
+        if (key && key.startsWith(SESSION_CACHE_PREFIX)) {
+          keysToRemove.push(key);
+        }
+      }
+      for (const key of keysToRemove) {
+        window.sessionStorage.removeItem(key);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }
 }
 
 export const clearApiGetCache = clearApiCache;
@@ -199,7 +242,14 @@ export async function apiGet<T>(
   params?: Record<string, string | number | boolean | undefined>
 ): Promise<T> {
   const url = buildUrl(path, params);
-  const cached = getCache.get(url);
+  let cached = getCache.get(url);
+  if (!cached) {
+    const fromSession = readSessionCache(url);
+    if (fromSession) {
+      cached = fromSession;
+      getCache.set(url, fromSession);
+    }
+  }
   const now = Date.now();
 
   if (cached) {

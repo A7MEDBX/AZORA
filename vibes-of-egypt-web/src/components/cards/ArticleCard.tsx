@@ -38,6 +38,8 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article, className = '
       <div className={styles.articleImgWrap}>
         <img
           {...imgProps}
+          width={640}
+          height={400}
           alt={displayTitle}
           className={styles.articleImg}
           loading="lazy"

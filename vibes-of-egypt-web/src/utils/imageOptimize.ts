@@ -83,7 +83,7 @@ export function optimizeImageUrl(
         ? `c_fill,g_auto,w_${width},h_${height}`
         : `c_limit,w_${width}`;
 
-    const transform = `f_auto,q_${quality},dpr_auto,${sizePart}`;
+    const transform = `f_auto,q_${quality},${sizePart}`;
     return `${prefix}${CLOUDINARY_UPLOAD_MARKER}${transform}/${rest}`;
   }
 
@@ -119,8 +119,8 @@ interface PresetConfig {
 
 const PRESET_CONFIGS: Record<ImagePreset, PresetConfig> = {
   hero: {
-    defaultWidth: 1440,
-    widths: [768, 1280, 1600],
+    defaultWidth: 1280,
+    widths: [768, 1280, 1440],
     sizes: '100vw',
     crop: 'limit',
     quality: 'auto:good',

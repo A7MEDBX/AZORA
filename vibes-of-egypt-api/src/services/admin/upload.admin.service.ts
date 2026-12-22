@@ -31,6 +31,12 @@ function streamBufferToCloudinary(
         public_id: publicIdName,
         resource_type: 'image',
         overwrite: false,
+        transformation: [{ width: 1920, crop: 'limit', quality: 'auto:good' }],
+        eager: [
+          'f_auto,q_auto:good,c_limit,w_640',
+          'f_auto,q_auto:good,c_limit,w_1280',
+        ],
+        eager_async: true,
       },
       (err, result) => {
         if (err || !result) {

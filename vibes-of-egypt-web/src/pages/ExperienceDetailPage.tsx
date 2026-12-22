@@ -1,7 +1,7 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useLanguage } from '@/context/LanguageContext';
-import { fetchExperienceBySlug, fetchExperiences, fetchReviews } from '@/services/catalogService';
+import { fetchExperienceBySlug, fetchReviews } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { ExperienceDetailTemplate } from '@/templates';
 import { PageHero } from '@/components/common/PageHero';
@@ -13,11 +13,6 @@ export default function ExperienceDetailPage() {
     () => (slug ? fetchExperienceBySlug(slug, language) : Promise.resolve(null)),
     [slug, language],
     null
-  );
-  const { data: relatedList } = useAsyncData(
-    () => (experience ? fetchExperiences({ category: experience.category, lang: language }) : Promise.resolve([])),
-    [experience?.category, language],
-    []
   );
   const { data: reviews } = useAsyncData(
     () => (slug ? fetchReviews({ targetType: 'experience', targetId: slug, lang: language }) : Promise.resolve([])),
@@ -55,13 +50,5 @@ export default function ExperienceDetailPage() {
     return <PageHero variant="detail" align="start" isLoading />;
   }
 
-  const relatedExperiences = relatedList.filter(e => e.id !== experience.id);
-
-  return (
-    <ExperienceDetailTemplate
-      experience={experience}
-      relatedExperiences={relatedExperiences}
-      reviews={reviews}
-    />
-  );
+  return <ExperienceDetailTemplate experience={experience} reviews={reviews} />;
 }

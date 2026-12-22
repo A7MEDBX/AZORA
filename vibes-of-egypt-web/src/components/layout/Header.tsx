@@ -1,12 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, lazy, useState, useEffect } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { Container, Button, BrandLogo } from '@/components/ui';
 import { Navigation } from './Navigation';
 import { LanguageSelector } from './LanguageSelector';
-import { SearchOverlay } from './SearchOverlay';
-import { MobileNavigation } from './MobileNavigation';
-import { BrandInfoDrawer } from './BrandInfoDrawer';
 import styles from './Navigation.module.css';
+
+const MobileNavigation = lazy(() =>
+  import('./MobileNavigation').then((m) => ({ default: m.MobileNavigation }))
+);
+const SearchOverlay = lazy(() =>
+  import('./SearchOverlay').then((m) => ({ default: m.SearchOverlay }))
+);
+const BrandInfoDrawer = lazy(() =>
+  import('./BrandInfoDrawer').then((m) => ({ default: m.BrandInfoDrawer }))
+);
 
 export const Header: React.FC = () => {
   const { t } = useLanguage();
@@ -29,7 +36,7 @@ export const Header: React.FC = () => {
       <header className={`${styles.header} ${scrolled ? styles.headerScrolled : ''}`}>
         {/* Permanently Fixed Top Contact & Social Bar */}
         <div className={styles.topBar}>
-          <Container size="standard">
+          <Container size="wide">
             <div className={styles.topBarInner}>
               <div className={styles.topBarLeft}>
                 <a href="mailto:booking@egyptvibes.com" className={styles.topBarLink}>
@@ -78,9 +85,9 @@ export const Header: React.FC = () => {
           </Container>
         </div>
 
-        <Container size="standard" className={styles.headerInner}>
+        <Container size="wide" className={styles.headerInner}>
           {/* Brand Logo with Egyptian Emblem */}
-          <BrandLogo tagline={t('hero_badge', 'Curated Egyptian Luxury')} />
+          <BrandLogo tagline={t('hero_badge', 'Curated Egyptian Luxury')} className={styles.headerBrand} />
 
           {/* Modular Desktop Navigation */}
           <Navigation />
@@ -139,18 +146,30 @@ export const Header: React.FC = () => {
         </Container>
       </header>
 
-      {/* Accessible Mobile Drawer Navigation */}
-      <MobileNavigation
-        isOpen={mobileMenuOpen}
-        onClose={() => setMobileMenuOpen(false)}
-        onOpenSearch={() => setSearchOpen(true)}
-      />
+      {/* Accessible Mobile Drawer Navigation (lazy-loaded on first open) */}
+      {mobileMenuOpen && (
+        <Suspense fallback={null}>
+          <MobileNavigation
+            isOpen={mobileMenuOpen}
+            onClose={() => setMobileMenuOpen(false)}
+            onOpenSearch={() => setSearchOpen(true)}
+          />
+        </Suspense>
+      )}
 
-      {/* Full-screen Search Overlay */}
-      <SearchOverlay isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
+      {/* Full-screen Search Overlay (lazy-loaded on first open) */}
+      {searchOpen && (
+        <Suspense fallback={null}>
+          <SearchOverlay isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
+        </Suspense>
+      )}
 
-      {/* Who We Are & All Socials Drawer */}
-      <BrandInfoDrawer isOpen={brandInfoOpen} onClose={() => setBrandInfoOpen(false)} />
+      {/* Who We Are & All Socials Drawer (lazy-loaded on first open) */}
+      {brandInfoOpen && (
+        <Suspense fallback={null}>
+          <BrandInfoDrawer isOpen={brandInfoOpen} onClose={() => setBrandInfoOpen(false)} />
+        </Suspense>
+      )}
     </>
   );
 };

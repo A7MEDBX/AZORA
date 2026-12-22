@@ -9,10 +9,12 @@ describe('Cloudinary & Unsplash Image Optimization (src/utils/imageOptimize.ts)'
   const unsplashUrl =
     'https://images.unsplash.com/photo-1503177119275-0aa32b3a9368?auto=format&fit=crop&w=1920&q=85&fm=webp';
 
-  it('injects balanced f_auto,q_auto:good,dpr_auto,c_limit transforms on raw Cloudinary URLs', () => {
-    expect(optimizeImageUrl(rawCloudinary, { width: 640 })).toBe(
-      'https://res.cloudinary.com/dvqqyden/image/upload/f_auto,q_auto:good,dpr_auto,c_limit,w_640/v1797249376/vibes-of-egypt/destinations/luxor-cover.jpg'
+  it('injects balanced f_auto,q_auto:good,c_limit transforms without dpr_auto on raw Cloudinary URLs', () => {
+    const out = optimizeImageUrl(rawCloudinary, { width: 640 });
+    expect(out).toBe(
+      'https://res.cloudinary.com/dvqqyden/image/upload/f_auto,q_auto:good,c_limit,w_640/v1797249376/vibes-of-egypt/destinations/luxor-cover.jpg'
     );
+    expect(out).not.toContain('dpr_auto');
   });
 
   it('replaces existing Cloudinary transforms instead of duplicating them', () => {
@@ -23,10 +25,11 @@ describe('Cloudinary & Unsplash Image Optimization (src/utils/imageOptimize.ts)'
       quality: 'auto:good',
     });
     expect(out).toBe(
-      'https://res.cloudinary.com/dvqqyden/image/upload/f_auto,q_auto:good,dpr_auto,c_fill,g_auto,w_1440,h_810/v1797242167/vibes-of-egypt/page-covers/tours.jpg'
+      'https://res.cloudinary.com/dvqqyden/image/upload/f_auto,q_auto:good,c_fill,g_auto,w_1440,h_810/v1797242167/vibes-of-egypt/page-covers/tours.jpg'
     );
     expect(out.match(/f_auto/g)?.length).toBe(1);
     expect(out).not.toContain('q_auto:best');
+    expect(out).not.toContain('dpr_auto');
   });
 
   it('rewrites Unsplash URLs cleanly to responsive WebP', () => {
@@ -60,5 +63,12 @@ describe('Cloudinary & Unsplash Image Optimization (src/utils/imageOptimize.ts)'
 
     const local = buildResponsiveImageProps('/assets/banner.jpg', 'hero');
     expect(local).toEqual({ src: '/assets/banner.jpg' });
+
+    const hero = buildResponsiveImageProps(rawCloudinary, 'hero');
+    expect(hero.src).toContain('c_limit,w_1280');
+    expect(hero.srcSet).toContain('w_768');
+    expect(hero.srcSet).toContain('w_1280');
+    expect(hero.srcSet).toContain('w_1440');
+    expect(hero.srcSet).not.toContain('w_1600');
   });
 });

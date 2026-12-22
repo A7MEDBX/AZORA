@@ -48,13 +48,58 @@ export function setStoredAdminToken(token: string): void {
   window.localStorage.setItem(ADMIN_TOKEN_STORAGE_KEY, token);
 }
 
-const ADMIN_CACHE_TTL_MS = 30_000;
+const ADMIN_CACHE_TTL_MS = 60_000;
+const ADMIN_CACHE_STORAGE_PREFIX = 'voe_admin_cache:';
 const adminGetCache = new Map<string, { data: unknown; timestamp: number }>();
 const adminInFlight = new Map<string, Promise<unknown>>();
+
+function readSessionCache<T>(key: string): { data: T; timestamp: number } | null {
+  try {
+    const raw = window.sessionStorage.getItem(ADMIN_CACHE_STORAGE_PREFIX + key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { data?: T; timestamp?: number };
+    if (typeof parsed.timestamp !== 'number' || Date.now() - parsed.timestamp >= ADMIN_CACHE_TTL_MS) {
+      window.sessionStorage.removeItem(ADMIN_CACHE_STORAGE_PREFIX + key);
+      return null;
+    }
+    return { data: parsed.data as T, timestamp: parsed.timestamp };
+  } catch {
+    return null;
+  }
+}
+
+function writeSessionCache(key: string, data: unknown, timestamp: number): void {
+  try {
+    window.sessionStorage.setItem(
+      ADMIN_CACHE_STORAGE_PREFIX + key,
+      JSON.stringify({ data, timestamp })
+    );
+  } catch {
+    // Ignore quota or privacy-mode storage errors
+  }
+}
+
+function clearSessionCache(): void {
+  try {
+    const keysToRemove: string[] = [];
+    for (let i = 0; i < window.sessionStorage.length; i += 1) {
+      const k = window.sessionStorage.key(i);
+      if (k && k.startsWith(ADMIN_CACHE_STORAGE_PREFIX)) {
+        keysToRemove.push(k);
+      }
+    }
+    for (const k of keysToRemove) {
+      window.sessionStorage.removeItem(k);
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+}
 
 export function invalidateAdminCache(): void {
   adminGetCache.clear();
   adminInFlight.clear();
+  clearSessionCache();
 }
 
 export function clearStoredAdminToken(): void {
@@ -196,6 +241,12 @@ export const adminClient = {
         return cached.data as T;
       }
 
+      const sessionCached = readSessionCache<T>(cacheKey);
+      if (sessionCached) {
+        adminGetCache.set(cacheKey, sessionCached);
+        return sessionCached.data;
+      }
+
       const pending = adminInFlight.get(cacheKey);
       if (pending) {
         return pending as Promise<T>;
@@ -203,7 +254,11 @@ export const adminClient = {
     }
 
     const promise = request<T>('GET', path, { params }).then((res) => {
-      adminGetCache.set(cacheKey, { data: res, timestamp: Date.now() });
+      const ts = Date.now();
+      adminGetCache.set(cacheKey, { data: res, timestamp: ts });
+      if (!options?.bypassCache) {
+        writeSessionCache(cacheKey, res, ts);
+      }
       return res;
     });
 

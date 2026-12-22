@@ -3,6 +3,7 @@ import { mapExperience } from '../../mappers/experience.mapper';
 import { AppError } from '../../types/api';
 import type { ExperienceDto } from '../../types/catalog';
 import type { ExperienceRow } from '../../types/database';
+import { cachedCatalogQuery } from '../../utils/catalogCache';
 import { throwDbError } from '../../utils/dbError';
 import { scheduleRecordTranslation } from '../translation.service';
 import {
@@ -24,6 +25,8 @@ export interface AdminExperienceDto extends ExperienceDto {
 }
 
 const EXPERIENCE_SELECT = '*, destination:destinations(id, slug, name, category, image_url)';
+const EXPERIENCE_LIST_SELECT =
+  'id, destination_id, slug, title, location, category, duration, price, rating, reviews_count, badge, image_url, is_featured, is_published, sort_order, created_at, updated_at, destination:destinations(id, slug, name, category, image_url)';
 
 function toAdminDto(row: ExperienceRow): AdminExperienceDto {
   return {
@@ -37,21 +40,28 @@ function toAdminDto(row: ExperienceRow): AdminExperienceDto {
 }
 
 export async function listAdminExperiences(query: AdminListQuery): Promise<AdminExperienceDto[]> {
-  const supabase = getSupabaseClient();
-  let req = supabase.from('experiences').select(EXPERIENCE_SELECT);
+  return cachedCatalogQuery(
+    `admin:experiences:list:${query.status ?? 'all'}`,
+    async () => {
+      const supabase = getSupabaseClient();
+      let req = supabase.from('experiences').select(EXPERIENCE_LIST_SELECT);
 
-  if (query.status === 'published') {
-    req = req.eq('is_published', true);
-  } else if (query.status === 'draft' || query.status === 'archived') {
-    req = req.eq('is_published', false);
-  }
+      if (query.status === 'published') {
+        req = req.eq('is_published', true);
+      } else if (query.status === 'draft' || query.status === 'archived') {
+        req = req.eq('is_published', false);
+      }
 
-  const { data, error } = await req
-    .order('sort_order', { ascending: true })
-    .order('created_at', { ascending: false });
+      const { data, error } = await req
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: false });
 
-  if (error) throwDbError(error, 'Failed to list experiences');
-  return ((data ?? []) as ExperienceRow[]).map(toAdminDto);
+      if (error) throwDbError(error, 'Failed to list experiences');
+      return ((data ?? []) as unknown as ExperienceRow[]).map(toAdminDto);
+    },
+    60_000,
+    300_000
+  );
 }
 
 export async function getAdminExperienceById(id: string): Promise<AdminExperienceDto> {

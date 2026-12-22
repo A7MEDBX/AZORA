@@ -3,6 +3,7 @@ import { resolveRequestedLanguage } from '../config/languages';
 import * as cruiseService from '../services/cruise.service';
 import * as destinationService from '../services/destination.service';
 import * as experienceService from '../services/experience.service';
+import * as homeService from '../services/home.service';
 import * as journalService from '../services/journal.service';
 import * as offerService from '../services/offer.service';
 import * as packageService from '../services/package.service';
@@ -35,6 +36,12 @@ function getLang(req: Request) {
 function getReadOptions(req: Request): { slimTranslations: boolean } {
   const hasExplicitLang = typeof req.query.lang === 'string' && req.query.lang.trim().length > 0;
   return { slimTranslations: hasExplicitLang };
+}
+
+export async function getHomePage(req: Request, res: Response): Promise<void> {
+  const lang = getLang(req);
+  const data = await homeService.getHomePageData(lang, getReadOptions(req));
+  res.status(200).json({ data });
 }
 
 export async function getDestinations(req: Request, res: Response): Promise<void> {

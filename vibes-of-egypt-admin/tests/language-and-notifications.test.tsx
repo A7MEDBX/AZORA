@@ -112,31 +112,30 @@ describe('NotificationsContext', () => {
     expect(formatRelativeTime('invalid-date')).toBe('Recently');
   });
 
-  it('loads unread counts and optimistically decrements on markAsRead and markAllAsRead', async () => {
-    mockGet
-      .mockResolvedValueOnce({
-        data: [
+  it('loads unread counts from /notifications and optimistically decrements on markAsRead and markAllAsRead', async () => {
+    mockGet.mockResolvedValueOnce({
+      data: {
+        inquiries: [
           {
             id: 'inq-1',
-            full_name: 'Omar Ali',
+            fullName: 'Omar Ali',
             message: 'Interested in Cairo tour',
             status: 'new',
-            created_at: new Date().toISOString(),
+            createdAt: new Date().toISOString(),
           },
         ],
-      })
-      .mockResolvedValueOnce({
-        data: [
+        tripPlans: [
           {
             id: 'plan-1',
-            full_name: 'Sofia Rossi',
-            destinations: ['Luxor'],
+            fullName: 'Sofia Rossi',
+            preferredDestinations: ['Luxor'],
             status: 'new',
-            created_at: new Date().toISOString(),
+            createdAt: new Date().toISOString(),
           },
         ],
-      })
-      .mockResolvedValueOnce({ data: [] });
+        reviews: [],
+      },
+    });
 
     mockPatch.mockResolvedValue({ data: {} });
 
@@ -151,6 +150,8 @@ describe('NotificationsContext', () => {
     await waitFor(() => {
       expect(screen.getByTestId('total-count')).toHaveTextContent('2');
     });
+    expect(mockGet).toHaveBeenCalledTimes(1);
+    expect(mockGet).toHaveBeenCalledWith('/notifications', undefined, { bypassCache: true });
     expect(screen.getByTestId('inq-count')).toHaveTextContent('1');
     expect(screen.getByTestId('plan-count')).toHaveTextContent('1');
 

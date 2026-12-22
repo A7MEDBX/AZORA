@@ -3,6 +3,7 @@ import { mapReview } from '../../mappers/review.mapper';
 import { AppError } from '../../types/api';
 import type { ReviewDto } from '../../types/catalog';
 import type { ReviewRow } from '../../types/database';
+import { cachedCatalogQuery } from '../../utils/catalogCache';
 import { throwDbError } from '../../utils/dbError';
 import type {
   AdminReviewsQuery,
@@ -35,21 +36,29 @@ function toAdminReviewDto(row: ReviewRow): AdminReviewDto {
 export async function listAdminReviews(
   query: AdminReviewsQuery
 ): Promise<AdminReviewDto[]> {
-  const supabase = getSupabaseClient();
-  let req = supabase.from('reviews').select('*');
+  const cacheKey = `admin:reviews:list:${query.approved ?? 'all'}:${query.targetType ?? 'all'}`;
+  return cachedCatalogQuery(
+    cacheKey,
+    async () => {
+      const supabase = getSupabaseClient();
+      let req = supabase.from('reviews').select('*');
 
-  if (query.approved !== undefined) {
-    req = req.eq('is_approved', query.approved);
-  }
+      if (query.approved !== undefined) {
+        req = req.eq('is_approved', query.approved);
+      }
 
-  if (query.targetType) {
-    req = req.eq('entity_type', query.targetType);
-  }
+      if (query.targetType) {
+        req = req.eq('entity_type', query.targetType);
+      }
 
-  const { data, error } = await req.order('created_at', { ascending: false });
-  if (error) throwDbError(error, 'Failed to list reviews');
+      const { data, error } = await req.order('created_at', { ascending: false });
+      if (error) throwDbError(error, 'Failed to list reviews');
 
-  return ((data ?? []) as ReviewRow[]).map(toAdminReviewDto);
+      return ((data ?? []) as ReviewRow[]).map(toAdminReviewDto);
+    },
+    30_000,
+    120_000
+  );
 }
 
 export async function createAdminReview(

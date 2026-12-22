@@ -1,7 +1,7 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useLanguage } from '@/context/LanguageContext';
-import { fetchPackageBySlug, fetchPackages, fetchReviews } from '@/services/catalogService';
+import { fetchPackageBySlug, fetchReviews } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { PackageDetailTemplate } from '@/templates';
 import { PageHero } from '@/components/common/PageHero';
@@ -13,11 +13,6 @@ export default function PackageDetailPage() {
     () => (slug ? fetchPackageBySlug(slug, language) : Promise.resolve(null)),
     [slug, language],
     null
-  );
-  const { data: categoryPackages } = useAsyncData(
-    () => (pkg ? fetchPackages({ category: pkg.category, lang: language }) : Promise.resolve([])),
-    [pkg?.category, language],
-    []
   );
   const { data: reviews } = useAsyncData(
     () => (slug ? fetchReviews({ targetType: 'package', targetId: slug, lang: language }) : Promise.resolve([])),
@@ -55,7 +50,5 @@ export default function PackageDetailPage() {
     return <PageHero variant="detail" align="start" isLoading />;
   }
 
-  const relatedPackages = categoryPackages.filter(p => p.id !== pkg.id);
-
-  return <PackageDetailTemplate packageData={pkg} relatedPackages={relatedPackages} reviews={reviews} />;
+  return <PackageDetailTemplate packageData={pkg} reviews={reviews} />;
 }

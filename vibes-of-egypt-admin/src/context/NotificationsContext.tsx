@@ -52,6 +52,7 @@ export function formatRelativeTime(iso: string): string {
 
 export const NotificationsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { adminUser } = useAuth();
+  const adminUserId = adminUser?.id ?? null;
   const { showNotification } = useToast();
   const navigate = useNavigate();
 
@@ -66,10 +67,14 @@ export const NotificationsProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const seenIdsRef = useRef<Set<string>>(new Set());
   const initializedRef = useRef(false);
+  const navigateRef = useRef(navigate);
+  const showNotificationRef = useRef(showNotification);
+  navigateRef.current = navigate;
+  showNotificationRef.current = showNotification;
 
   const fetchLatest = useCallback(
     async (silent = false) => {
-      if (!adminUser) {
+      if (!adminUserId) {
         setNotifications([]);
         setCounts({ inquiries: 0, tripPlans: 0, reviews: 0, total: 0 });
         initializedRef.current = false;
@@ -80,27 +85,17 @@ export const NotificationsProvider: React.FC<{ children: React.ReactNode }> = ({
       if (!silent) setIsRefreshing(true);
 
       try {
-        const [inqRes, planRes, revRes] = await Promise.all([
-          adminClient.get<{ data: AdminInquiry[] }>(
-            '/inquiries',
-            { status: 'new' },
-            { bypassCache: true }
-          ),
-          adminClient.get<{ data: AdminTripPlan[] }>(
-            '/trip-plans',
-            { status: 'new' },
-            { bypassCache: true }
-          ),
-          adminClient.get<{ data: AdminReview[] }>(
-            '/reviews',
-            { approved: 'false' },
-            { bypassCache: true }
-          ),
-        ]);
+        const res = await adminClient.get<{
+          data: {
+            inquiries: AdminInquiry[];
+            tripPlans: AdminTripPlan[];
+            reviews: AdminReview[];
+          };
+        }>('/notifications', undefined, { bypassCache: true });
 
-        const newInquiries = inqRes.data ?? [];
-        const newPlans = planRes.data ?? [];
-        const pendingReviews = revRes.data ?? [];
+        const newInquiries = res.data?.inquiries ?? [];
+        const newPlans = res.data?.tripPlans ?? [];
+        const pendingReviews = res.data?.reviews ?? [];
 
         const merged: AdminNotificationItem[] = [
           ...newInquiries.map((inq) => ({
@@ -146,8 +141,8 @@ export const NotificationsProvider: React.FC<{ children: React.ReactNode }> = ({
                 : item.kind === 'inquiry'
                 ? 'New Inquiry'
                 : 'Pending Review';
-            showNotification(`${label} from ${item.customerName} — Click to view`, () => {
-              navigate(item.route);
+            showNotificationRef.current(`${label} from ${item.customerName} — Click to view`, () => {
+              navigateRef.current(item.route);
             });
           }
         }
@@ -168,12 +163,12 @@ export const NotificationsProvider: React.FC<{ children: React.ReactNode }> = ({
         if (!silent) setIsRefreshing(false);
       }
     },
-    [adminUser, navigate, showNotification]
+    [adminUserId]
   );
 
   // Initial fetch + visibility-aware 30s background polling
   useEffect(() => {
-    if (!adminUser) return;
+    if (!adminUserId) return;
 
     void fetchLatest(false);
 
@@ -194,7 +189,7 @@ export const NotificationsProvider: React.FC<{ children: React.ReactNode }> = ({
       window.clearInterval(intervalId);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
-  }, [adminUser, fetchLatest]);
+  }, [adminUserId, fetchLatest]);
 
   const markAsRead = useCallback(async (item: AdminNotificationItem) => {
     // Optimistically remove from unread list & decrement badge immediately

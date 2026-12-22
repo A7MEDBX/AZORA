@@ -2,6 +2,7 @@ import React from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { fetchCruises } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
+import { useProgressiveList } from '@/hooks/useProgressiveList';
 import { Container, EmptyState, CardGridSkeleton } from '@/components/ui';
 import { PageHero } from '@/components/common/PageHero';
 import { CruiseCard } from '@/components/cards';
@@ -26,6 +27,7 @@ export default function NileCruisesPage() {
   });
 
   const list = cruises || [];
+  const { visibleItems, hasMore, sentinelRef } = useProgressiveList(list, 9, 9);
 
   return (
     <div className={styles.pageWrap}>
@@ -46,11 +48,14 @@ export default function NileCruisesPage() {
           {isLoading && list.length === 0 ? (
             <CardGridSkeleton count={6} columns={3} />
           ) : list.length > 0 ? (
-            <div className={styles.cruisesGrid}>
-              {list.map(cruise => (
-                <CruiseCard key={cruise.id} cruise={cruise} />
-              ))}
-            </div>
+            <>
+              <div className={styles.cruisesGrid}>
+                {visibleItems.map(cruise => (
+                  <CruiseCard key={cruise.id} cruise={cruise} />
+                ))}
+              </div>
+              {hasMore && <div ref={sentinelRef} aria-hidden="true" style={{ height: 1 }} />}
+            </>
           ) : (
             <EmptyState
               icon="⛵"

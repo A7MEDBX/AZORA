@@ -1,7 +1,7 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useLanguage } from '@/context/LanguageContext';
-import { fetchTourBySlug, fetchTours, fetchReviews } from '@/services/catalogService';
+import { fetchTourBySlug, fetchReviews } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { TourDetailTemplate } from '@/templates';
 import { PageHero } from '@/components/common/PageHero';
@@ -13,11 +13,6 @@ export default function TourDetailPage() {
     () => (slug ? fetchTourBySlug(slug, language) : Promise.resolve(null)),
     [slug, language],
     null
-  );
-  const { data: categoryTours } = useAsyncData(
-    () => (tour ? fetchTours({ category: tour.category, lang: language }) : Promise.resolve([])),
-    [tour?.category, language],
-    []
   );
   const { data: reviews } = useAsyncData(
     () => (slug ? fetchReviews({ targetType: 'tour', targetId: slug, lang: language }) : Promise.resolve([])),
@@ -55,7 +50,5 @@ export default function TourDetailPage() {
     return <PageHero variant="detail" align="start" isLoading />;
   }
 
-  const relatedTours = categoryTours.filter(item => item.id !== tour.id);
-
-  return <TourDetailTemplate tour={tour} relatedTours={relatedTours} reviews={reviews} />;
+  return <TourDetailTemplate tour={tour} reviews={reviews} />;
 }

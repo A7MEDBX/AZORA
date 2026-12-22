@@ -3,6 +3,7 @@ import { mapDestination } from '../../mappers/destination.mapper';
 import { AppError } from '../../types/api';
 import type { DestinationDto } from '../../types/catalog';
 import type { DestinationRow } from '../../types/database';
+import { cachedCatalogQuery } from '../../utils/catalogCache';
 import { throwDbError } from '../../utils/dbError';
 import { scheduleRecordTranslation } from '../translation.service';
 import {
@@ -23,6 +24,9 @@ export interface AdminDestinationDto extends DestinationDto {
   updatedAt: string;
 }
 
+const DESTINATION_LIST_SELECT =
+  'id, slug, name, arabic_name, tagline, category, image_url, hero_image_url, starting_price, is_featured, is_published, sort_order, created_at, updated_at';
+
 function toAdminDto(row: DestinationRow): AdminDestinationDto {
   return {
     ...mapDestination(row, 0),
@@ -37,21 +41,28 @@ function toAdminDto(row: DestinationRow): AdminDestinationDto {
 export async function listAdminDestinations(
   query: AdminListQuery
 ): Promise<AdminDestinationDto[]> {
-  const supabase = getSupabaseClient();
-  let req = supabase.from('destinations').select('*');
+  return cachedCatalogQuery(
+    `admin:destinations:list:${query.status ?? 'all'}`,
+    async () => {
+      const supabase = getSupabaseClient();
+      let req = supabase.from('destinations').select(DESTINATION_LIST_SELECT);
 
-  if (query.status === 'published') {
-    req = req.eq('is_published', true);
-  } else if (query.status === 'draft' || query.status === 'archived') {
-    req = req.eq('is_published', false);
-  }
+      if (query.status === 'published') {
+        req = req.eq('is_published', true);
+      } else if (query.status === 'draft' || query.status === 'archived') {
+        req = req.eq('is_published', false);
+      }
 
-  const { data, error } = await req
-    .order('sort_order', { ascending: true })
-    .order('created_at', { ascending: false });
+      const { data, error } = await req
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: false });
 
-  if (error) throwDbError(error, 'Failed to list destinations');
-  return ((data ?? []) as DestinationRow[]).map(toAdminDto);
+      if (error) throwDbError(error, 'Failed to list destinations');
+      return ((data ?? []) as unknown as DestinationRow[]).map(toAdminDto);
+    },
+    60_000,
+    300_000
+  );
 }
 
 export async function getAdminDestinationById(id: string): Promise<AdminDestinationDto> {

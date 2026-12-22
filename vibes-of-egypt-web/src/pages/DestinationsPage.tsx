@@ -2,6 +2,7 @@ import React from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { fetchDestinations } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
+import { useProgressiveList } from '@/hooks/useProgressiveList';
 import { Container, CardGridSkeleton } from '@/components/ui';
 import { PageHero } from '@/components/common/PageHero';
 import { DestinationCard } from '@/components/cards';
@@ -25,6 +26,9 @@ export default function DestinationsPage() {
     )
   });
 
+  const list = destinations || [];
+  const { visibleItems, hasMore, sentinelRef } = useProgressiveList(list, 9, 9);
+
   return (
     <div className={styles.pageWrap}>
       <PageHero
@@ -45,11 +49,14 @@ export default function DestinationsPage() {
           {isLoading && (!destinations || destinations.length === 0) ? (
             <CardGridSkeleton count={6} columns={3} />
           ) : (
-            <div className={styles.destinationsGrid}>
-              {(destinations || []).map(dest => (
-                <DestinationCard key={dest.id} destination={dest} variant="editorial" />
-              ))}
-            </div>
+            <>
+              <div className={styles.destinationsGrid}>
+                {visibleItems.map(dest => (
+                  <DestinationCard key={dest.id} destination={dest} variant="editorial" />
+                ))}
+              </div>
+              {hasMore && <div ref={sentinelRef} aria-hidden="true" style={{ height: 1 }} />}
+            </>
           )}
         </Container>
       </section>

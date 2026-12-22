@@ -41,6 +41,8 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
       <div className={styles.imageWrap}>
         <img
           {...imgProps}
+          width={640}
+          height={400}
           alt={displayTitle}
           className={styles.cardImg}
           loading="lazy"

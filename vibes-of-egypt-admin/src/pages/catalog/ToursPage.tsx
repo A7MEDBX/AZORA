@@ -10,6 +10,7 @@ import {
   getTransList,
   getTransText,
   LanguageTabs,
+  resolvePrimaryList,
   resolvePrimaryText,
   resolveSafeSlug,
   setTransList,
@@ -114,14 +115,16 @@ export const TourFormPage: React.FC = () => {
   useEffect(() => {
     async function init() {
       try {
-        const destRes = await adminClient.get<{ data: AdminDestination[] }>('/destinations');
+        const [destRes, tourRes] = await Promise.all([
+          adminClient.get<{ data: AdminDestination[] }>('/destinations'),
+          id ? adminClient.get<{ data: AdminTour }>(`/tours/${id}`) : Promise.resolve(null),
+        ]);
         setDestinations(destRes.data);
         if (!isEdit && destRes.data.length > 0) {
           setDestinationId(destRes.data[0].id);
         }
 
-        if (id) {
-          const tourRes = await adminClient.get<{ data: AdminTour }>(`/tours/${id}`);
+        if (tourRes) {
           const t = tourRes.data;
           setDestinationId(t.destinationId);
           setTitle(t.title);
@@ -189,9 +192,9 @@ export const TourFormPage: React.FC = () => {
       images,
       overview: resolvedOverview || null,
       description: resolvedDescription,
-      highlights,
-      included,
-      excluded,
+      highlights: resolvePrimaryList(highlights, translations, 'highlights', activeLang),
+      included: resolvePrimaryList(included, translations, 'included', activeLang),
+      excluded: resolvePrimaryList(excluded, translations, 'excluded', activeLang),
       translations: cleanTranslations(translations),
       featured,
       status,
@@ -460,6 +463,7 @@ export const TourFormPage: React.FC = () => {
                   if (activeLang === 'en') setHighlights(vals);
                   else setTranslations((prev) => setTransList(prev, activeLang, 'highlights', vals));
                 }}
+                placeholder="Add highlight..."
               />
             </div>
             <StringListInput
@@ -469,6 +473,7 @@ export const TourFormPage: React.FC = () => {
                 if (activeLang === 'en') setIncluded(vals);
                 else setTranslations((prev) => setTransList(prev, activeLang, 'included', vals));
               }}
+              placeholder="Add included item..."
             />
             <StringListInput
               label={activeLang === 'en' ? 'Excluded' : `Excluded (${activeLang.toUpperCase()})`}
@@ -477,6 +482,7 @@ export const TourFormPage: React.FC = () => {
                 if (activeLang === 'en') setExcluded(vals);
                 else setTranslations((prev) => setTransList(prev, activeLang, 'excluded', vals));
               }}
+              placeholder="Add excluded item..."
             />
 
             <div className="field">

@@ -8,18 +8,34 @@ import { mapTour } from '../mappers/tour.mapper';
 import { AppError } from '../types/api';
 import type { TourDto } from '../types/catalog';
 import type { TourRow } from '../types/database';
-import { cachedCatalogQuery } from '../utils/catalogCache';
+import { cachedCatalogQuery, peekCachedCatalogQuery } from '../utils/catalogCache';
 import { slimTranslationsForLang } from '../utils/localizePayload';
+import {
+  DESTINATION_SUMMARY_BASE_COLS,
+  TOUR_BASE_COLS,
+  joinCols,
+  normalizeProjectedRow,
+  translationSelectFragment,
+} from '../utils/supabaseSelect';
 import type { ToursQuery } from '../validators/catalog.validator';
 import { applyActiveOffer, getActiveOffersMap, type CatalogReadOptions } from './offer.service';
 import { ensureRowsTranslatedForLang } from './translation.service';
+
+function buildTourSelect(lang: SupportedLanguage, slim: boolean): string {
+  const trFrag = translationSelectFragment(lang, slim);
+  const destCols = joinCols(DESTINATION_SUMMARY_BASE_COLS, trFrag);
+  return joinCols(TOUR_BASE_COLS, trFrag, `destination:destinations(${destCols})`);
+}
 
 export async function listTours(
   filters: ToursQuery,
   options?: CatalogReadOptions
 ): Promise<TourDto[]> {
   const lang = resolveRequestedLanguage(filters.lang);
-  const cacheKey = `tours:list:raw:${filters.category ?? ''}:${filters.destination ?? ''}:${String(filters.featured ?? '')}`;
+  const slim = Boolean(options?.slimTranslations);
+  const cacheScope = slim ? lang : 'all';
+  const cacheKey = `tours:list:${cacheScope}:${filters.category ?? ''}:${filters.destination ?? ''}:${String(filters.featured ?? '')}`;
+  const selectCols = buildTourSelect(lang, slim);
 
   const [rows, offersMap] = await Promise.all([
     cachedCatalogQuery(cacheKey, async () => {
@@ -52,7 +68,7 @@ export async function listTours(
 
       let query = supabase
         .from('tours')
-        .select('*, destination:destinations(id, slug, name, category, image_url, translations)')
+        .select(selectCols)
         .eq('is_published', true);
 
       if (filters.category && filters.category.toLowerCase() !== 'all') {
@@ -75,9 +91,11 @@ export async function listTours(
         throw new AppError(`Failed to fetch tours: ${error.message}`, 500, 'DATABASE_ERROR');
       }
 
-      return (data ?? []) as TourRow[];
+      return ((data ?? []) as unknown as TourRow[]).map((row) =>
+        normalizeProjectedRow(row, lang, slim)
+      );
     }),
-    getActiveOffersMap(lang),
+    getActiveOffersMap(lang, options),
   ]);
 
   if (lang !== DEFAULT_LANGUAGE) {
@@ -85,9 +103,7 @@ export async function listTours(
   }
 
   const mapped = rows.map((row) => applyActiveOffer(mapTour(row), 'tour', offersMap));
-  return options?.slimTranslations
-    ? mapped.map((item) => slimTranslationsForLang(item, lang))
-    : mapped;
+  return slim ? mapped.map((item) => slimTranslationsForLang(item, lang)) : mapped;
 }
 
 export async function getTourBySlug(
@@ -95,13 +111,32 @@ export async function getTourBySlug(
   lang: SupportedLanguage = DEFAULT_LANGUAGE,
   options?: CatalogReadOptions
 ): Promise<TourDto> {
+  const slim = Boolean(options?.slimTranslations);
+  const cacheScope = slim ? lang : 'all';
+
+  // Fast path: serve directly from warmed list cache in <1ms without hitting Supabase
+  const warmList =
+    peekCachedCatalogQuery<TourRow[]>(`tours:list:${cacheScope}:::`) ??
+    peekCachedCatalogQuery<TourRow[]>('tours:list:all:::');
+  const warmMatch = warmList?.find((item) => item.slug === slug);
+
+  if (warmMatch) {
+    const offersMap = await getActiveOffersMap(lang, options);
+    if (lang !== DEFAULT_LANGUAGE) {
+      await ensureRowsTranslatedForLang('tours', [warmMatch], lang);
+    }
+    const mapped = applyActiveOffer(mapTour(warmMatch), 'tour', offersMap);
+    return slim ? slimTranslationsForLang(mapped, lang) : mapped;
+  }
+
+  const selectCols = buildTourSelect(lang, slim);
   const [row, offersMap] = await Promise.all([
-    cachedCatalogQuery(`tours:slug:${slug}:raw`, async () => {
+    cachedCatalogQuery(`tours:slug:${slug}:${cacheScope}`, async () => {
       const supabase = getSupabaseClient();
 
       const { data, error } = await supabase
         .from('tours')
-        .select('*, destination:destinations(id, slug, name, category, image_url, translations)')
+        .select(selectCols)
         .eq('slug', slug)
         .eq('is_published', true)
         .maybeSingle();
@@ -114,9 +149,9 @@ export async function getTourBySlug(
         throw new AppError(`Tour "${slug}" not found`, 404, 'NOT_FOUND');
       }
 
-      return data as TourRow;
+      return normalizeProjectedRow(data as unknown as TourRow, lang, slim);
     }),
-    getActiveOffersMap(lang),
+    getActiveOffersMap(lang, options),
   ]);
 
   if (lang !== DEFAULT_LANGUAGE) {
@@ -124,5 +159,5 @@ export async function getTourBySlug(
   }
 
   const mapped = applyActiveOffer(mapTour(row), 'tour', offersMap);
-  return options?.slimTranslations ? slimTranslationsForLang(mapped, lang) : mapped;
+  return slim ? slimTranslationsForLang(mapped, lang) : mapped;
 }

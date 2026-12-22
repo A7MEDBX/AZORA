@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import { loginAdmin } from '../../services/admin/auth.admin.service';
 import * as inquiryAdminService from '../../services/admin/inquiry.admin.service';
 import * as reviewAdminService from '../../services/admin/review.admin.service';
-import { getAdminStats } from '../../services/admin/stats.admin.service';
+import { getAdminNotifications, getAdminStats } from '../../services/admin/stats.admin.service';
 import * as tripPlanAdminService from '../../services/admin/tripPlan.admin.service';
 import * as uploadAdminService from '../../services/admin/upload.admin.service';
 import { AppError } from '../../types/api';
@@ -53,6 +53,11 @@ export async function getAdminMe(req: Request, res: Response): Promise<void> {
 
 export async function getStats(_req: Request, res: Response): Promise<void> {
   const data = await getAdminStats();
+  res.status(200).json({ data });
+}
+
+export async function getNotifications(_req: Request, res: Response): Promise<void> {
+  const data = await getAdminNotifications();
   res.status(200).json({ data });
 }
 

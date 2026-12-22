@@ -44,43 +44,50 @@ function shouldAutoApproveReviews(): boolean {
 export async function listApprovedReviewsWithMeta(
   filters: ReviewsQuery
 ): Promise<{ data: ReviewDto[]; meta: ReviewsSummaryDto }> {
-  const cacheKey = `reviews:list:${filters.targetType ?? ''}:${filters.targetId ?? ''}:${String(filters.featured ?? '')}:${String(filters.limit ?? '')}:${filters.sort ?? 'recent'}`;
-
-  return cachedCatalogQuery(cacheKey, async () => {
+  // Share a single warmed cache of approved reviews so per-slug detail page requests
+  // (/api/reviews?targetType=tour&targetId=...) respond in < 1ms instead of hitting Supabase cold.
+  const allApproved = await cachedCatalogQuery('reviews:approved:all', async () => {
     const supabase = getSupabaseClient();
 
-    let query = supabase.from('reviews').select('*').eq('is_approved', true);
-
-    if (filters.targetType) {
-      query = query.eq('entity_type', filters.targetType);
-    }
-
-    if (filters.targetId) {
-      query = query.eq('entity_slug', filters.targetId);
-    }
-
-    if (filters.featured !== undefined) {
-      query = query.eq('is_featured', filters.featured);
-    }
-
-    if (filters.sort === 'highest') {
-      query = query.order('rating', { ascending: false }).order('created_at', { ascending: false });
-    } else {
-      query = query.order('created_at', { ascending: false });
-    }
-
-    const { data, error } = await query;
+    const { data, error } = await supabase
+      .from('reviews')
+      .select('*')
+      .eq('is_approved', true)
+      .order('created_at', { ascending: false });
 
     if (error) {
       throw new AppError(`Failed to fetch reviews: ${error.message}`, 500, 'DATABASE_ERROR');
     }
 
-    const allMapped = ((data ?? []) as ReviewRow[]).map(mapReview);
-    const meta = computeReviewsSummary(allMapped);
-    const sliced = filters.limit ? allMapped.slice(0, filters.limit) : allMapped;
-
-    return { data: sliced, meta };
+    return ((data ?? []) as ReviewRow[]).map(mapReview);
   });
+
+  let filtered = allApproved;
+
+  if (filters.targetType) {
+    filtered = filtered.filter((r) => r.targetType === filters.targetType);
+  }
+
+  if (filters.targetId) {
+    filtered = filtered.filter((r) => r.targetId === filters.targetId);
+  }
+
+  if (filters.featured !== undefined) {
+    filtered = filtered.filter((r) => Boolean(r.featured) === filters.featured);
+  }
+
+  if (filters.sort === 'highest') {
+    filtered = [...filtered].sort((a, b) => {
+      if (b.rating !== a.rating) return b.rating - a.rating;
+      return (b.createdAt ?? '').localeCompare(a.createdAt ?? '');
+    });
+  }
+
+  const meta = computeReviewsSummary(filtered);
+  const sliced =
+    filters.limit && filters.limit > 0 ? filtered.slice(0, filters.limit) : filtered;
+
+  return { data: sliced, meta };
 }
 
 export async function listApprovedReviews(filters: ReviewsQuery): Promise<ReviewDto[]> {

@@ -2,8 +2,9 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
-import { isSupportedLanguage } from '@/config/languages';
+import { DEFAULT_LANGUAGE, isSupportedLanguage, type SupportedLanguage } from '@/config/languages';
 import { preloadLocale } from '@/context/LanguageContext';
+import { prefetchCurrentRoute } from '@/services/prefetchRoute';
 import '@/styles/globals.css';
 
 function renderApp() {
@@ -16,20 +17,23 @@ function renderApp() {
   );
 }
 
-let initialNonEnLang: Exclude<Parameters<typeof preloadLocale>[0], 'en'> | null = null;
+let initialLang: SupportedLanguage = DEFAULT_LANGUAGE;
 if (typeof window !== 'undefined') {
   try {
     const saved = window.localStorage.getItem('voe_language');
-    if (isSupportedLanguage(saved) && saved !== 'en') {
-      initialNonEnLang = saved;
+    if (isSupportedLanguage(saved)) {
+      initialLang = saved;
     }
   } catch {
     // Ignore storage errors
   }
+
+  // Start the active route's API fetch immediately in parallel with chunk & locale loading
+  prefetchCurrentRoute(window.location.pathname, initialLang);
 }
 
-if (initialNonEnLang) {
-  preloadLocale(initialNonEnLang).catch(() => {}).finally(renderApp);
+if (initialLang !== 'en') {
+  preloadLocale(initialLang).catch(() => {}).finally(renderApp);
 } else {
   renderApp();
 }

@@ -3,6 +3,7 @@ import { mapCruise } from '../../mappers/cruise.mapper';
 import { AppError } from '../../types/api';
 import type { CruiseDto } from '../../types/catalog';
 import type { CruiseRow } from '../../types/database';
+import { cachedCatalogQuery } from '../../utils/catalogCache';
 import { throwDbError } from '../../utils/dbError';
 import { scheduleRecordTranslation } from '../translation.service';
 import {
@@ -20,6 +21,9 @@ export interface AdminCruiseDto extends CruiseDto {
   updatedAt: string;
 }
 
+const CRUISE_LIST_SELECT =
+  'id, slug, title, profile_name, profile_title, cruise_type, vessel_type, route, capacity, duration, duration_nights, price, rating, reviews_count, badge, image_url, is_featured, is_published, sort_order, created_at, updated_at';
+
 function toAdminDto(row: CruiseRow): AdminCruiseDto {
   return {
     ...mapCruise(row),
@@ -32,21 +36,28 @@ function toAdminDto(row: CruiseRow): AdminCruiseDto {
 }
 
 export async function listAdminCruises(query: AdminListQuery): Promise<AdminCruiseDto[]> {
-  const supabase = getSupabaseClient();
-  let req = supabase.from('cruises').select('*');
+  return cachedCatalogQuery(
+    `admin:cruises:list:${query.status ?? 'all'}`,
+    async () => {
+      const supabase = getSupabaseClient();
+      let req = supabase.from('cruises').select(CRUISE_LIST_SELECT);
 
-  if (query.status === 'published') {
-    req = req.eq('is_published', true);
-  } else if (query.status === 'draft' || query.status === 'archived') {
-    req = req.eq('is_published', false);
-  }
+      if (query.status === 'published') {
+        req = req.eq('is_published', true);
+      } else if (query.status === 'draft' || query.status === 'archived') {
+        req = req.eq('is_published', false);
+      }
 
-  const { data, error } = await req
-    .order('sort_order', { ascending: true })
-    .order('created_at', { ascending: false });
+      const { data, error } = await req
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: false });
 
-  if (error) throwDbError(error, 'Failed to list cruises');
-  return ((data ?? []) as CruiseRow[]).map(toAdminDto);
+      if (error) throwDbError(error, 'Failed to list cruises');
+      return ((data ?? []) as unknown as CruiseRow[]).map(toAdminDto);
+    },
+    60_000,
+    300_000
+  );
 }
 
 export async function getAdminCruiseById(id: string): Promise<AdminCruiseDto> {

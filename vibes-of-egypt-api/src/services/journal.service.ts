@@ -8,8 +8,14 @@ import { mapJournalArticle } from '../mappers/journal.mapper';
 import { AppError } from '../types/api';
 import type { JournalArticleDto } from '../types/catalog';
 import type { JournalArticleRow } from '../types/database';
-import { cachedCatalogQuery } from '../utils/catalogCache';
+import { cachedCatalogQuery, peekCachedCatalogQuery } from '../utils/catalogCache';
 import { slimTranslationsForLang } from '../utils/localizePayload';
+import {
+  JOURNAL_BASE_COLS,
+  joinCols,
+  normalizeProjectedRow,
+  translationSelectFragment,
+} from '../utils/supabaseSelect';
 import type { JournalQuery } from '../validators/catalog.validator';
 import type { CatalogReadOptions } from './offer.service';
 import { ensureRowsTranslatedForLang } from './translation.service';
@@ -19,14 +25,17 @@ export async function listJournalArticles(
   options?: CatalogReadOptions
 ): Promise<JournalArticleDto[]> {
   const lang = resolveRequestedLanguage(filters.lang);
-  const cacheKey = `journal:list:raw:${filters.category ?? ''}`;
+  const slim = Boolean(options?.slimTranslations);
+  const cacheScope = slim ? lang : 'all';
+  const cacheKey = `journal:list:${cacheScope}:${filters.category ?? ''}`;
+  const selectCols = joinCols(JOURNAL_BASE_COLS, translationSelectFragment(lang, slim));
 
   const rows = await cachedCatalogQuery(cacheKey, async () => {
     const supabase = getSupabaseClient();
 
     let query = supabase
       .from('journal_articles')
-      .select('*')
+      .select(selectCols)
       .eq('is_published', true);
 
     if (filters.category && filters.category.toLowerCase() !== 'all') {
@@ -41,7 +50,9 @@ export async function listJournalArticles(
       throw new AppError(`Failed to fetch journal articles: ${error.message}`, 500, 'DATABASE_ERROR');
     }
 
-    return (data ?? []) as JournalArticleRow[];
+    return ((data ?? []) as unknown as JournalArticleRow[]).map((row) =>
+      normalizeProjectedRow(row, lang, slim)
+    );
   });
 
   if (lang !== DEFAULT_LANGUAGE) {
@@ -49,9 +60,7 @@ export async function listJournalArticles(
   }
 
   const mapped = rows.map(mapJournalArticle);
-  return options?.slimTranslations
-    ? mapped.map((item) => slimTranslationsForLang(item, lang))
-    : mapped;
+  return slim ? mapped.map((item) => slimTranslationsForLang(item, lang)) : mapped;
 }
 
 export async function getJournalArticleBySlug(
@@ -59,12 +68,29 @@ export async function getJournalArticleBySlug(
   lang: SupportedLanguage = DEFAULT_LANGUAGE,
   options?: CatalogReadOptions
 ): Promise<JournalArticleDto> {
-  const row = await cachedCatalogQuery(`journal:slug:${slug}:raw`, async () => {
+  const slim = Boolean(options?.slimTranslations);
+  const cacheScope = slim ? lang : 'all';
+
+  const warmList =
+    peekCachedCatalogQuery<JournalArticleRow[]>(`journal:list:${cacheScope}:`) ??
+    peekCachedCatalogQuery<JournalArticleRow[]>('journal:list:all:');
+  const warmMatch = warmList?.find((item) => item.slug === slug);
+
+  if (warmMatch) {
+    if (lang !== DEFAULT_LANGUAGE) {
+      await ensureRowsTranslatedForLang('journal_articles', [warmMatch], lang);
+    }
+    const mapped = mapJournalArticle(warmMatch);
+    return slim ? slimTranslationsForLang(mapped, lang) : mapped;
+  }
+
+  const selectCols = joinCols(JOURNAL_BASE_COLS, translationSelectFragment(lang, slim));
+  const row = await cachedCatalogQuery(`journal:slug:${slug}:${cacheScope}`, async () => {
     const supabase = getSupabaseClient();
 
     const { data, error } = await supabase
       .from('journal_articles')
-      .select('*')
+      .select(selectCols)
       .eq('slug', slug)
       .eq('is_published', true)
       .maybeSingle();
@@ -77,7 +103,7 @@ export async function getJournalArticleBySlug(
       throw new AppError(`Journal article "${slug}" not found`, 404, 'NOT_FOUND');
     }
 
-    return data as JournalArticleRow;
+    return normalizeProjectedRow(data as unknown as JournalArticleRow, lang, slim);
   });
 
   if (lang !== DEFAULT_LANGUAGE) {
@@ -85,5 +111,5 @@ export async function getJournalArticleBySlug(
   }
 
   const mapped = mapJournalArticle(row);
-  return options?.slimTranslations ? slimTranslationsForLang(mapped, lang) : mapped;
+  return slim ? slimTranslationsForLang(mapped, lang) : mapped;
 }

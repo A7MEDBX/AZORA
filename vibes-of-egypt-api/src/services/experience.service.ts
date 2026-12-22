@@ -8,18 +8,34 @@ import { mapExperience } from '../mappers/experience.mapper';
 import { AppError } from '../types/api';
 import type { ExperienceDto } from '../types/catalog';
 import type { ExperienceRow } from '../types/database';
-import { cachedCatalogQuery } from '../utils/catalogCache';
+import { cachedCatalogQuery, peekCachedCatalogQuery } from '../utils/catalogCache';
 import { slimTranslationsForLang } from '../utils/localizePayload';
+import {
+  DESTINATION_SUMMARY_BASE_COLS,
+  EXPERIENCE_BASE_COLS,
+  joinCols,
+  normalizeProjectedRow,
+  translationSelectFragment,
+} from '../utils/supabaseSelect';
 import type { ExperiencesQuery } from '../validators/catalog.validator';
 import { applyActiveOffer, getActiveOffersMap, type CatalogReadOptions } from './offer.service';
 import { ensureRowsTranslatedForLang } from './translation.service';
+
+function buildExperienceSelect(lang: SupportedLanguage, slim: boolean): string {
+  const trFrag = translationSelectFragment(lang, slim);
+  const destCols = joinCols(DESTINATION_SUMMARY_BASE_COLS, trFrag);
+  return joinCols(EXPERIENCE_BASE_COLS, trFrag, `destination:destinations(${destCols})`);
+}
 
 export async function listExperiences(
   filters: ExperiencesQuery,
   options?: CatalogReadOptions
 ): Promise<ExperienceDto[]> {
   const lang = resolveRequestedLanguage(filters.lang);
-  const cacheKey = `experiences:list:raw:${filters.category ?? ''}:${filters.destination ?? ''}:${String(filters.featured ?? '')}`;
+  const slim = Boolean(options?.slimTranslations);
+  const cacheScope = slim ? lang : 'all';
+  const cacheKey = `experiences:list:${cacheScope}:${filters.category ?? ''}:${filters.destination ?? ''}:${String(filters.featured ?? '')}`;
+  const selectCols = buildExperienceSelect(lang, slim);
 
   const [rows, offersMap] = await Promise.all([
     cachedCatalogQuery(cacheKey, async () => {
@@ -52,7 +68,7 @@ export async function listExperiences(
 
       let query = supabase
         .from('experiences')
-        .select('*, destination:destinations(id, slug, name, category, image_url, translations)')
+        .select(selectCols)
         .eq('is_published', true);
 
       if (filters.category && filters.category.toLowerCase() !== 'all') {
@@ -75,9 +91,11 @@ export async function listExperiences(
         throw new AppError(`Failed to fetch experiences: ${error.message}`, 500, 'DATABASE_ERROR');
       }
 
-      return (data ?? []) as ExperienceRow[];
+      return ((data ?? []) as unknown as ExperienceRow[]).map((row) =>
+        normalizeProjectedRow(row, lang, slim)
+      );
     }),
-    getActiveOffersMap(lang),
+    getActiveOffersMap(lang, options),
   ]);
 
   if (lang !== DEFAULT_LANGUAGE) {
@@ -85,9 +103,7 @@ export async function listExperiences(
   }
 
   const mapped = rows.map((row) => applyActiveOffer(mapExperience(row), 'experience', offersMap));
-  return options?.slimTranslations
-    ? mapped.map((item) => slimTranslationsForLang(item, lang))
-    : mapped;
+  return slim ? mapped.map((item) => slimTranslationsForLang(item, lang)) : mapped;
 }
 
 export async function getExperienceBySlug(
@@ -95,13 +111,31 @@ export async function getExperienceBySlug(
   lang: SupportedLanguage = DEFAULT_LANGUAGE,
   options?: CatalogReadOptions
 ): Promise<ExperienceDto> {
+  const slim = Boolean(options?.slimTranslations);
+  const cacheScope = slim ? lang : 'all';
+
+  const warmList =
+    peekCachedCatalogQuery<ExperienceRow[]>(`experiences:list:${cacheScope}:::`) ??
+    peekCachedCatalogQuery<ExperienceRow[]>('experiences:list:all:::');
+  const warmMatch = warmList?.find((item) => item.slug === slug);
+
+  if (warmMatch) {
+    const offersMap = await getActiveOffersMap(lang, options);
+    if (lang !== DEFAULT_LANGUAGE) {
+      await ensureRowsTranslatedForLang('experiences', [warmMatch], lang);
+    }
+    const mapped = applyActiveOffer(mapExperience(warmMatch), 'experience', offersMap);
+    return slim ? slimTranslationsForLang(mapped, lang) : mapped;
+  }
+
+  const selectCols = buildExperienceSelect(lang, slim);
   const [row, offersMap] = await Promise.all([
-    cachedCatalogQuery(`experiences:slug:${slug}:raw`, async () => {
+    cachedCatalogQuery(`experiences:slug:${slug}:${cacheScope}`, async () => {
       const supabase = getSupabaseClient();
 
       const { data, error } = await supabase
         .from('experiences')
-        .select('*, destination:destinations(id, slug, name, category, image_url, translations)')
+        .select(selectCols)
         .eq('slug', slug)
         .eq('is_published', true)
         .maybeSingle();
@@ -114,9 +148,9 @@ export async function getExperienceBySlug(
         throw new AppError(`Experience "${slug}" not found`, 404, 'NOT_FOUND');
       }
 
-      return data as ExperienceRow;
+      return normalizeProjectedRow(data as unknown as ExperienceRow, lang, slim);
     }),
-    getActiveOffersMap(lang),
+    getActiveOffersMap(lang, options),
   ]);
 
   if (lang !== DEFAULT_LANGUAGE) {
@@ -124,5 +158,5 @@ export async function getExperienceBySlug(
   }
 
   const mapped = applyActiveOffer(mapExperience(row), 'experience', offersMap);
-  return options?.slimTranslations ? slimTranslationsForLang(mapped, lang) : mapped;
+  return slim ? slimTranslationsForLang(mapped, lang) : mapped;
 }

@@ -3,6 +3,7 @@ import { Plus, Trash2, Upload } from 'lucide-react';
 import { adminClient } from '@/api/adminClient';
 import { useToast } from '@/context/ToastContext';
 import type { UploadFolder } from '@/types/admin';
+import { optimizeAdminThumbUrl } from '@/utils/imageThumb';
 
 interface GalleryUploadFieldProps {
   label?: string;
@@ -128,8 +129,12 @@ export const GalleryUploadField: React.FC<GalleryUploadFieldProps> = ({
               }}
             >
               <img
-                src={url}
+                src={optimizeAdminThumbUrl(url, 240, 160)}
                 alt={`Gallery ${idx + 1}`}
+                width={110}
+                height={74}
+                loading="lazy"
+                decoding="async"
                 style={{ width: '100%', height: 74, objectFit: 'cover', display: 'block' }}
               />
               <button
