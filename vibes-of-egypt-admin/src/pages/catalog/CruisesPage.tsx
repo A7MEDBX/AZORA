@@ -10,6 +10,7 @@ import {
   getTransList,
   getTransText,
   LanguageTabs,
+  resolvePrimaryList,
   resolvePrimaryText,
   resolveSafeSlug,
   setTransList,
@@ -175,8 +176,8 @@ export const CruiseFormPage: React.FC = () => {
       description: resolvedDescription,
       image: image.trim(),
       images,
-      highlights,
-      amenities,
+      highlights: resolvePrimaryList(highlights, translations, 'highlights', activeLang),
+      amenities: resolvePrimaryList(amenities, translations, 'amenities', activeLang),
       translations: cleanTranslations(translations),
       featured,
       status,
@@ -423,6 +424,7 @@ export const CruiseFormPage: React.FC = () => {
                 if (activeLang === 'en') setHighlights(vals);
                 else setTranslations((prev) => setTransList(prev, activeLang, 'highlights', vals));
               }}
+              placeholder="Add highlight..."
             />
             <StringListInput
               label={activeLang === 'en' ? 'Onboard Amenities' : `Onboard Amenities (${activeLang.toUpperCase()})`}
@@ -431,6 +433,7 @@ export const CruiseFormPage: React.FC = () => {
                 if (activeLang === 'en') setAmenities(vals);
                 else setTranslations((prev) => setTransList(prev, activeLang, 'amenities', vals));
               }}
+              placeholder="Add amenity..."
             />
 
             <div className="field">

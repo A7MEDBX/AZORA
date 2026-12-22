@@ -10,6 +10,7 @@ import {
   getTransList,
   getTransText,
   LanguageTabs,
+  resolvePrimaryList,
   resolvePrimaryText,
   resolveSafeSlug,
   setTransList,
@@ -134,12 +135,14 @@ export const PackageFormPage: React.FC = () => {
   useEffect(() => {
     async function init() {
       try {
-        const destRes = await adminClient.get<{ data: AdminDestination[] }>('/destinations');
+        const [destRes, pkgRes] = await Promise.all([
+          adminClient.get<{ data: AdminDestination[] }>('/destinations'),
+          id ? adminClient.get<{ data: AdminPackage }>(`/packages/${id}`) : Promise.resolve(null),
+        ]);
         setAllDestinations(destRes.data);
         if (destRes.data.length > 0) setDestPickerId(destRes.data[0].id);
 
-        if (id) {
-          const pkgRes = await adminClient.get<{ data: AdminPackage }>(`/packages/${id}`);
+        if (pkgRes) {
           const p = pkgRes.data;
           setTitle(p.title);
           setSlug(p.slug);
@@ -263,9 +266,9 @@ export const PackageFormPage: React.FC = () => {
       images,
       overview: resolvedOverview || null,
       description: resolvedDescription,
-      highlights,
-      inclusions,
-      exclusions,
+      highlights: resolvePrimaryList(highlights, translations, 'highlights', activeLang),
+      inclusions: resolvePrimaryList(inclusions, translations, 'inclusions', activeLang),
+      exclusions: resolvePrimaryList(exclusions, translations, 'exclusions', activeLang),
       translations: cleanTranslations(translations),
       featured,
       status,
@@ -576,6 +579,7 @@ export const PackageFormPage: React.FC = () => {
                     if (activeLang === 'en') setHighlights(vals);
                     else setTranslations((prev) => setTransList(prev, activeLang, 'highlights', vals));
                   }}
+                  placeholder="Add highlight..."
                 />
               </div>
               <StringListInput
@@ -585,6 +589,7 @@ export const PackageFormPage: React.FC = () => {
                   if (activeLang === 'en') setInclusions(vals);
                   else setTranslations((prev) => setTransList(prev, activeLang, 'inclusions', vals));
                 }}
+                placeholder="Add inclusion..."
               />
               <StringListInput
                 label={activeLang === 'en' ? 'Exclusions' : `Exclusions (${activeLang.toUpperCase()})`}
@@ -593,6 +598,7 @@ export const PackageFormPage: React.FC = () => {
                   if (activeLang === 'en') setExclusions(vals);
                   else setTranslations((prev) => setTransList(prev, activeLang, 'exclusions', vals));
                 }}
+                placeholder="Add exclusion..."
               />
             </div>
           </div>

@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import type { AdminStatus } from '@/types/admin';
+import { optimizeAdminThumbUrl } from '@/utils/imageThumb';
 
 export interface CatalogListItem {
   id: string;
@@ -170,7 +171,15 @@ export const CatalogListView: React.FC<CatalogListViewProps> = ({
                     <td>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                         {item.image && (
-                          <img src={item.image} alt={item.title} className="table-thumb" loading="lazy" decoding="async" />
+                          <img
+                            src={optimizeAdminThumbUrl(item.image, 96, 96)}
+                            alt={item.title}
+                            width={44}
+                            height={44}
+                            className="table-thumb"
+                            loading="lazy"
+                            decoding="async"
+                          />
                         )}
                         <div>
                           <div style={{ fontWeight: 600 }}>{item.title}</div>

@@ -3,6 +3,7 @@ import { Trash2, Upload } from 'lucide-react';
 import { adminClient } from '@/api/adminClient';
 import { useToast } from '@/context/ToastContext';
 import type { UploadFolder } from '@/types/admin';
+import { optimizeAdminThumbUrl } from '@/utils/imageThumb';
 
 interface ImageUploadFieldProps {
   label: string;
@@ -122,8 +123,12 @@ export const ImageUploadField: React.FC<ImageUploadFieldProps> = ({
           }}
         >
           <img
-            src={value}
+            src={optimizeAdminThumbUrl(value, 160, 112)}
             alt="Preview"
+            width={72}
+            height={50}
+            loading="lazy"
+            decoding="async"
             style={{
               width: 72,
               height: 50,

@@ -36,7 +36,7 @@ export const Header: React.FC = () => {
       <header className={`${styles.header} ${scrolled ? styles.headerScrolled : ''}`}>
         {/* Permanently Fixed Top Contact & Social Bar */}
         <div className={styles.topBar}>
-          <Container size="standard">
+          <Container size="wide">
             <div className={styles.topBarInner}>
               <div className={styles.topBarLeft}>
                 <a href="mailto:booking@egyptvibes.com" className={styles.topBarLink}>
@@ -85,9 +85,9 @@ export const Header: React.FC = () => {
           </Container>
         </div>
 
-        <Container size="standard" className={styles.headerInner}>
+        <Container size="wide" className={styles.headerInner}>
           {/* Brand Logo with Egyptian Emblem */}
-          <BrandLogo tagline={t('hero_badge', 'Curated Egyptian Luxury')} />
+          <BrandLogo tagline={t('hero_badge', 'Curated Egyptian Luxury')} className={styles.headerBrand} />
 
           {/* Modular Desktop Navigation */}
           <Navigation />

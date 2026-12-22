@@ -10,6 +10,7 @@ import {
   getTransList,
   getTransText,
   LanguageTabs,
+  resolvePrimaryList,
   resolvePrimaryText,
   resolveSafeSlug,
   setTransList,
@@ -111,11 +112,15 @@ export const ExperienceFormPage: React.FC = () => {
   useEffect(() => {
     async function init() {
       try {
-        const destRes = await adminClient.get<{ data: AdminDestination[] }>('/destinations');
+        const [destRes, expRes] = await Promise.all([
+          adminClient.get<{ data: AdminDestination[] }>('/destinations'),
+          id
+            ? adminClient.get<{ data: AdminExperience }>(`/experiences/${id}`)
+            : Promise.resolve(null),
+        ]);
         setDestinations(destRes.data);
 
-        if (id) {
-          const expRes = await adminClient.get<{ data: AdminExperience }>(`/experiences/${id}`);
+        if (expRes) {
           const e = expRes.data;
           setDestinationId(e.destinationId ?? '');
           setTitle(e.title);
@@ -171,7 +176,7 @@ export const ExperienceFormPage: React.FC = () => {
       image: image.trim(),
       gallery,
       description: resolvedDescription,
-      highlights,
+      highlights: resolvePrimaryList(highlights, translations, 'highlights', activeLang),
       inquiryCta: inquiryCta.trim() || null,
       translations: cleanTranslations(translations),
       featured,
@@ -381,6 +386,7 @@ export const ExperienceFormPage: React.FC = () => {
                   if (activeLang === 'en') setHighlights(vals);
                   else setTranslations((prev) => setTransList(prev, activeLang, 'highlights', vals));
                 }}
+                placeholder="Add highlight..."
               />
             </div>
 

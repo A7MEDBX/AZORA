@@ -74,6 +74,70 @@ describe('StringListInput', () => {
     fireEvent.click(screen.getByLabelText('Remove item'));
     expect(onChange).toHaveBeenCalledWith([]);
   });
+
+  it('commits uncommitted draft text on blur without requiring Add click', () => {
+    const onChange = vi.fn();
+    render(
+      <StringListInput
+        label="Highlights"
+        values={['Great Pyramid']}
+        onChange={onChange}
+        placeholder="Add highlight"
+      />
+    );
+
+    const input = screen.getByPlaceholderText('Add highlight');
+    fireEvent.change(input, { target: { value: 'Karnak Temple' } });
+    fireEvent.blur(input);
+
+    expect(onChange).toHaveBeenCalledWith(['Great Pyramid', 'Karnak Temple']);
+  });
+
+  it('edits an existing item inline and saves on Enter', () => {
+    const onChange = vi.fn();
+    render(
+      <StringListInput
+        label="Highlights"
+        values={['Great Pyramid', 'Sphinx']}
+        onChange={onChange}
+        placeholder="Add highlight"
+      />
+    );
+
+    const editButtons = screen.getAllByLabelText('Edit item');
+    fireEvent.click(editButtons[1]);
+
+    const editInput = screen.getByDisplayValue('Sphinx');
+    fireEvent.change(editInput, { target: { value: 'Great Sphinx of Giza' } });
+    fireEvent.keyDown(editInput, { key: 'Enter' });
+
+    expect(onChange).toHaveBeenCalledWith(['Great Pyramid', 'Great Sphinx of Giza']);
+  });
+
+  it('splits pasted multi-line bulleted text into separate items', () => {
+    const onChange = vi.fn();
+    render(
+      <StringListInput
+        label="Highlights"
+        values={[]}
+        onChange={onChange}
+        placeholder="Add highlight"
+      />
+    );
+
+    const input = screen.getByPlaceholderText('Add highlight');
+    fireEvent.paste(input, {
+      clipboardData: {
+        getData: () => '- Giza Pyramids\n• Great Sphinx\n3. Grand Egyptian Museum',
+      },
+    });
+
+    expect(onChange).toHaveBeenCalledWith([
+      'Giza Pyramids',
+      'Great Sphinx',
+      'Grand Egyptian Museum',
+    ]);
+  });
 });
 
 describe('ImageUploadField', () => {
@@ -100,7 +164,11 @@ describe('ImageUploadField', () => {
     );
 
     const img = screen.getByRole('img');
-    expect(img).toHaveAttribute('src', cloudinaryUrl);
+    expect(img).toHaveAttribute(
+      'src',
+      'https://res.cloudinary.com/demo/image/upload/f_auto,q_auto:good,c_fill,g_auto,w_160,h_112/v1700000/vibes-of-egypt/tours/giza-hero.webp'
+    );
+    expect(screen.getByDisplayValue(cloudinaryUrl)).toBeInTheDocument();
 
     const removeBtn = screen.getByRole('button', { name: /remove/i });
     fireEvent.click(removeBtn);
