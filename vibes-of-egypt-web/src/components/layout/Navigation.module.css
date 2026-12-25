@@ -408,7 +408,13 @@
 }
 
 .langFlag {
-  font-size: 0.95rem;
+  width: 1.2rem;
+  height: 0.8rem;
+  border-radius: 2px;
+  display: inline-block;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
+  object-fit: cover;
 }
 
 .langMenu {
@@ -1171,7 +1177,8 @@ a.brandDrawerContactRow:hover {
     height: 2.2rem;
   }
   .langFlag {
-    font-size: 0.85rem;
+    width: 1.05rem;
+    height: 0.7rem;
   }
   .mobileToggle {
     width: 2.3rem;
