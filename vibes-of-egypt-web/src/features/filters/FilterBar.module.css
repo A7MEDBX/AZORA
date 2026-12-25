@@ -68,3 +68,46 @@
 .selectInput:focus {
   border-color: var(--color-egyptian-gold);
 }
+
+@media (max-width: 640px) {
+  .filterBar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.9rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+  }
+
+  .filterPills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 0.25rem;
+  }
+
+  .filterPills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filterLabel,
+  .filterPill {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .filterPill {
+    min-height: 40px;
+  }
+
+  .dropdownWrap {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .selectInput {
+    flex: 1;
+    min-height: 42px;
+    font-size: 1rem;
+  }
+}

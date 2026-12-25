@@ -52,7 +52,7 @@ if (
 }
 
 const corsOrigins = parsed.data.CORS_ORIGIN.split(',')
-  .map((origin) => origin.trim())
+  .map((origin) => origin.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 
 if (parsed.data.NODE_ENV === 'production' && corsOrigins.includes('*')) {

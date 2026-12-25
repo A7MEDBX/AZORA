@@ -103,17 +103,20 @@
 }
 
 @media (max-width: 768px) {
+  .topBar {
+    padding: 0.32rem 0;
+    margin-bottom: 0.45rem;
+  }
   .topBarLeft {
     gap: 0.9rem;
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+  .topBarLink {
+    font-size: 0.72rem;
   }
   .topBarSocials {
     gap: 0.65rem;
-  }
-}
-
-@media (max-width: 580px) {
-  .topBarSocials {
-    display: none;
   }
 }
 
@@ -485,46 +488,95 @@
 .mobileDrawerOverlay {
   position: fixed;
   inset: 0;
-  background: rgba(23, 23, 20, 0.85);
+  background: rgba(15, 15, 13, 0.82);
   backdrop-filter: blur(8px);
-  z-index: 998;
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 1000;
   animation: fadeIn 0.2s ease;
 }
 
 .mobileDrawer {
   position: fixed;
   top: 0;
-  right: 0;
+  inset-inline-end: 0;
   bottom: 0;
-  width: min(85vw, 24rem);
+  width: min(88vw, 22.5rem);
+  max-height: 100dvh;
   background: rgba(23, 23, 20, 0.98);
-  border-left: 1px solid rgba(201, 154, 67, 0.3);
+  border-inline-start: 1px solid rgba(201, 154, 67, 0.3);
   box-shadow: -10px 0 30px rgba(0, 0, 0, 0.7);
-  z-index: 999;
+  z-index: 1001;
   display: flex;
   flex-direction: column;
-  padding: 1.5rem;
+  padding: calc(1rem + env(safe-area-inset-top, 0px)) 1.25rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   animation: slideLeft 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.drawerBrand {
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 0.5rem !important;
+}
+
+.drawerBrand img {
+  height: 2.35rem !important;
+  width: auto !important;
+}
+
+.drawerBrand span {
+  font-size: 0.82rem !important;
+  letter-spacing: 0.1em !important;
 }
 
 .drawerHeader {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 1rem;
+  padding-bottom: 0.85rem;
   border-bottom: 1px solid rgba(201, 154, 67, 0.2);
-  margin-bottom: 1.25rem;
+  margin-bottom: 1rem;
 }
 
 .drawerCloseBtn {
-  background: none;
-  border: none;
+  background: rgba(245, 240, 230, 0.06);
+  border: 1px solid rgba(201, 154, 67, 0.28);
+  border-radius: 50%;
+  width: 2.35rem;
+  height: 2.35rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   color: var(--color-desert-ivory);
-  font-size: 1.5rem;
+  font-size: 1.1rem;
   cursor: pointer;
-  padding: 0.25rem;
   line-height: 1;
+  flex-shrink: 0;
+}
+
+.drawerContactBar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 0.75rem;
+  background: rgba(245, 240, 230, 0.04);
+  border: 1px solid rgba(201, 154, 67, 0.2);
+  margin-top: 0.25rem;
+}
+
+.drawerContactLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: rgba(245, 240, 230, 0.86);
+  text-decoration: none;
+}
+
+.drawerContactLink:hover {
+  color: var(--color-egyptian-gold);
 }
 
 .drawerSearch {
@@ -548,15 +600,22 @@
 }
 
 .drawerLink {
-  padding: 0.75rem 0.5rem;
-  font-size: 1rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.7rem 0.5rem;
+  font-size: 0.98rem;
   font-weight: 600;
   color: var(--color-desert-ivory);
   text-decoration: none;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  background: none;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  text-align: start;
+  cursor: pointer;
+  font-family: inherit;
 }
 
 .drawerLink:hover {
@@ -1048,5 +1107,111 @@ a.brandDrawerContactRow:hover {
 @media (max-width: 420px) {
   .brandDrawerSocialGrid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ── Phone-View Header & Controls (placed last to win CSS cascade) ── */
+@media (max-width: 640px) {
+  .header {
+    padding: 0.55rem 0;
+    background: rgba(17, 17, 15, 0.84);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(201, 154, 67, 0.18);
+  }
+  .headerScrolled {
+    padding: 0.45rem 0;
+    background: rgba(23, 23, 20, 0.97);
+    border-bottom: 1px solid rgba(201, 154, 67, 0.32);
+  }
+  .topBar {
+    display: none;
+  }
+  .headerInner {
+    gap: 0.5rem;
+  }
+  .headerBrand {
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 0.45rem !important;
+    flex-shrink: 1;
+    min-width: 0;
+  }
+  .headerBrand img {
+    height: 2.3rem !important;
+    width: auto !important;
+    flex-shrink: 0;
+  }
+  .headerBrand span {
+    font-size: 0.78rem !important;
+    letter-spacing: 0.09em !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brandInfoTriggerBtn {
+    display: none;
+  }
+  .headerActions {
+    gap: 0.35rem;
+    flex-shrink: 0;
+  }
+  .searchTriggerBtn {
+    width: 2.2rem;
+    height: 2.2rem;
+  }
+  .searchIcon {
+    width: 1rem;
+    height: 1rem;
+  }
+  .langBtn {
+    padding: 0.35rem 0.5rem;
+    font-size: 0.7rem;
+    gap: 0.25rem;
+    height: 2.2rem;
+  }
+  .langFlag {
+    font-size: 0.85rem;
+  }
+  .mobileToggle {
+    width: 2.3rem;
+    height: 2.2rem;
+    padding: 0.45rem;
+    gap: 4px;
+  }
+  .langMenu {
+    max-width: calc(100vw - 1.5rem);
+  }
+  .searchOverlay {
+    padding: 2.5rem 1rem 1.5rem;
+  }
+  .searchInput {
+    font-size: 1rem;
+    padding: 0.9rem 3rem 0.9rem 1.15rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .headerBrand img {
+    height: 2.05rem !important;
+  }
+  .headerBrand span {
+    font-size: 0.68rem !important;
+    letter-spacing: 0.05em !important;
+  }
+  .headerActions {
+    gap: 0.28rem;
+  }
+  .searchTriggerBtn {
+    width: 2rem;
+    height: 2rem;
+  }
+  .langBtn {
+    padding: 0.3rem 0.42rem;
+    height: 2rem;
+  }
+  .mobileToggle {
+    width: 2.15rem;
+    height: 2rem;
   }
 }
