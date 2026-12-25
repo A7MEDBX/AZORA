@@ -16,6 +16,6 @@
     "typecheck": "npm --prefix vibes-of-egypt-api run typecheck && npm --prefix vibes-of-egypt-web run typecheck && npm --prefix vibes-of-egypt-admin run typecheck",
     "test:e2e": "npm --prefix e2e test",
     "test:e2e:ui": "npm --prefix e2e run test:ui",
-    "install:all": "npm --prefix vibes-of-egypt-api install && npm --prefix vibes-of-egypt-web install && npm --prefix vibes-of-egypt-admin install --legacy-peer-deps && npm --prefix e2e install"
+    "install:all": "npm --prefix vibes-of-egypt-api install && npm --prefix vibes-of-egypt-web install && npm --prefix vibes-of-egypt-admin install && npm --prefix e2e install"
   }
 }
