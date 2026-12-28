@@ -34,6 +34,13 @@ const envSchema = z.object({
   LIBRETRANSLATE_API_KEY: z.string().trim().optional().or(z.literal('')),
   AUTO_TRANSLATE_ENABLED: z.string().trim().optional().default('true'),
   REVIEWS_AUTO_APPROVE: z.string().trim().optional().default('true'),
+  SMTP_HOST: z.string().trim().optional().or(z.literal('')),
+  SMTP_PORT: z.coerce.number().int().positive().optional().default(465),
+  SMTP_SECURE: z.string().trim().optional().default('true'),
+  SMTP_USER: z.string().trim().optional().or(z.literal('')),
+  SMTP_PASS: z.string().optional().or(z.literal('')),
+  SMTP_FROM: z.string().trim().optional().or(z.literal('')),
+  SMTP_TO: z.string().trim().optional().or(z.literal('')),
 });
 
 const parsed = envSchema.safeParse(process.env);

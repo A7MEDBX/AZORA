@@ -39,12 +39,12 @@ export const Header: React.FC = () => {
           <Container size="wide">
             <div className={styles.topBarInner}>
               <div className={styles.topBarLeft}>
-                <a href="mailto:booking@egyptvibes.com" className={styles.topBarLink}>
+                <a href="mailto:info@vibesofegypt.com" className={styles.topBarLink}>
                   <svg className={styles.topBarIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                     <rect x="2" y="4" width="20" height="16" rx="2" />
                     <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                   </svg>
-                  <span>booking@egyptvibes.com</span>
+                  <span>info@vibesofegypt.com</span>
                 </a>
 
                 <a href="tel:+201010004831" className={styles.topBarLink}>

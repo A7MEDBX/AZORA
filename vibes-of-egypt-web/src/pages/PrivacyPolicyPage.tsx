@@ -54,8 +54,8 @@ export default function PrivacyPolicyPage() {
               </h2>
               <p>
                 {t('privacy_p4')}{' '}
-                <a href="mailto:concierge@vibesofegypt.com" style={{ color: 'var(--color-egyptian-gold)', fontWeight: 600 }}>
-                  concierge@vibesofegypt.com
+                <a href="mailto:info@vibesofegypt.com" style={{ color: 'var(--color-egyptian-gold)', fontWeight: 600 }}>
+                  info@vibesofegypt.com
                 </a>.
               </p>
             </div>

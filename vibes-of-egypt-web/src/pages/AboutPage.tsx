@@ -503,8 +503,8 @@ export default function AboutPage() {
               </div>
               <div className={styles.officeDetailItem}>
                 <span className={styles.officeDetailLabel}>{copy.office.emailLabel}</span>
-                <a href="mailto:booking@egyptvibes.com" className={styles.officeDetailLink}>
-                  booking@egyptvibes.com
+                <a href="mailto:info@vibesofegypt.com" className={styles.officeDetailLink}>
+                  info@vibesofegypt.com
                 </a>
               </div>
               <div className={styles.officeDetailItem}>

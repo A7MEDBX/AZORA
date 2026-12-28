@@ -2,6 +2,10 @@ import { getSupabaseClient } from '../config/supabase';
 import { AppError } from '../types/api';
 import { invalidateCatalogCache } from '../utils/catalogCache';
 import type { CreateTripPlanInput } from '../validators/tripPlan.validator';
+import {
+  buildTripPlanEmailPayload,
+  sendAdminInquiryNotification,
+} from './email.service';
 
 export interface TripPlanConfirmationDto {
   id: string;
@@ -64,6 +68,10 @@ export async function createTripPlan(
 ): Promise<TripPlanConfirmationDto> {
   const supabase = getSupabaseClient();
 
+  const computedDurationDays = computeDurationDays(input);
+  const resolvedTravelStyle = resolveTravelStyle(input);
+  const additionalNotes = buildAdditionalNotes(input);
+
   const { data, error } = await supabase
     .from('trip_plans')
     .insert({
@@ -71,17 +79,17 @@ export async function createTripPlan(
       travel_start_date: input.travelStartDate ?? null,
       travel_end_date: input.travelEndDate ?? null,
       is_dates_flexible: input.isDatesFlexible ?? false,
-      duration_days: computeDurationDays(input),
+      duration_days: computedDurationDays,
       adults_count: input.adultsCount,
       children_count: input.childrenCount,
       interests: input.interests ?? [],
-      travel_style: resolveTravelStyle(input),
+      travel_style: resolvedTravelStyle,
       budget_per_person: input.budgetPerPerson ?? 'Not specified',
       full_name: input.fullName,
       email: input.email,
       phone: input.phone ?? 'Not provided',
       country: input.country ?? 'Not specified',
-      additional_notes: buildAdditionalNotes(input),
+      additional_notes: additionalNotes,
       preferred_language: input.preferredLanguage ?? 'en',
       request_mode: input.requestMode ?? input.request_mode ?? 'custom',
       target_type: input.targetType ?? input.target_type ?? null,
@@ -101,6 +109,19 @@ export async function createTripPlan(
   }
 
   invalidateCatalogCache();
+
+  // Await email delivery (wrapped safely) so serverless runtimes like Vercel
+  // do not freeze/kill the SMTP socket before Hostinger receives the message.
+  await sendAdminInquiryNotification(
+    buildTripPlanEmailPayload({
+      input,
+      computedDurationDays,
+      resolvedTravelStyle,
+      additionalNotes,
+      submissionId: data.id as string,
+      submittedAt: data.created_at as string,
+    })
+  ).catch(() => undefined);
 
   return {
     id: data.id as string,

@@ -2,6 +2,10 @@ import { getSupabaseClient } from '../config/supabase';
 import { AppError } from '../types/api';
 import { invalidateCatalogCache } from '../utils/catalogCache';
 import type { CreateInquiryInput } from '../validators/inquiry.validator';
+import {
+  buildContactInquiryEmailPayload,
+  sendAdminInquiryNotification,
+} from './email.service';
 import { validatePolymorphicTarget } from './polymorphic.service';
 
 export interface InquiryConfirmationDto {
@@ -54,6 +58,8 @@ export async function createInquiry(
 
   const supabase = getSupabaseClient();
 
+  const resolvedType = resolveDbInquiryType(input.inquiryType, input.targetType);
+
   const { data, error } = await supabase
     .from('inquiries')
     .insert({
@@ -63,7 +69,7 @@ export async function createInquiry(
       country: input.country ?? null,
       subject: input.subject ?? null,
       message: input.message,
-      inquiry_type: resolveDbInquiryType(input.inquiryType, input.targetType),
+      inquiry_type: resolvedType,
       target_slug: targetSlug,
       target_title: targetTitle,
       preferred_travel_date: input.preferredTravelDate ?? null,
@@ -83,6 +89,18 @@ export async function createInquiry(
   }
 
   invalidateCatalogCache();
+
+  // Await email delivery (wrapped safely) so serverless runtimes like Vercel
+  // do not freeze/kill the SMTP socket before Hostinger receives the message.
+  await sendAdminInquiryNotification(
+    buildContactInquiryEmailPayload({
+      input,
+      resolvedInquiryType: resolvedType,
+      targetTitle,
+      submissionId: data.id as string,
+      submittedAt: data.created_at as string,
+    })
+  ).catch(() => undefined);
 
   return {
     id: data.id as string,

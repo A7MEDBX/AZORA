@@ -165,7 +165,9 @@ export default function ContactPage() {
                   <div className={styles.detailLabel}>
                     {t('contact_email_label', 'Electronic Concierge')}
                   </div>
-                  <div className={styles.detailValue}>concierge@vibesofegypt.com</div>
+                  <div className={styles.detailValue}>
+                    <a href="mailto:info@vibesofegypt.com">info@vibesofegypt.com</a>
+                  </div>
                 </div>
               </div>
 
