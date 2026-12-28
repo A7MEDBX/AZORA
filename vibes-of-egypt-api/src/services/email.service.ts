@@ -185,6 +185,107 @@ export function buildContactInquiryEmailPayload(params: {
   };
 }
 
+const DESTINATION_SLUG_LABELS: Record<string, string> = {
+  'cairo-giza': 'Cairo & Giza',
+  'bahariya-white-desert': 'Bahariya & White Desert',
+  'sharm-el-sheikh': 'Sharm El Sheikh',
+  'marsa-alam': 'Marsa Alam',
+  'abu-simbel': 'Abu Simbel',
+  'ain-sokhna': 'Ain Sokhna',
+  'el-alamein': 'El Alamein',
+  'el-gouna': 'El Gouna',
+  'siwa-oasis': 'Siwa Oasis',
+  'saint-catherine': 'Saint Catherine',
+  'st-catherine': 'Saint Catherine',
+  'fayoum-oasis': 'Fayoum Oasis',
+  'black-desert': 'Black Desert',
+  'white-desert': 'White Desert',
+};
+
+function formatDestinationLabel(raw: string): string {
+  const trimmed = raw.trim();
+  const lower = trimmed.toLowerCase();
+  if (DESTINATION_SLUG_LABELS[lower]) {
+    return DESTINATION_SLUG_LABELS[lower];
+  }
+  // If it looks like a lowercase kebab-case slug, title-case it nicely
+  if (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(trimmed)) {
+    return trimmed
+      .split('-')
+      .map((part) => (part.length > 0 ? part[0].toUpperCase() + part.slice(1) : ''))
+      .join(' ');
+  }
+  return trimmed;
+}
+
+interface ParsedTripPlanNotes {
+  preferredDates?: string;
+  travelerType?: string;
+  tripUrl?: string;
+  listedPrice?: string;
+  activeOffer?: string;
+  specialRequests: string | null;
+}
+
+function parseTripPlanNotes(rawNotes: string | null | undefined): ParsedTripPlanNotes {
+  if (!rawNotes || !rawNotes.trim()) {
+    return { specialRequests: null };
+  }
+
+  const parsed: ParsedTripPlanNotes = { specialRequests: null };
+  const remainingParts: string[] = [];
+
+  // Split by double newline (from tripPlan.service.ts) and pipe delimiter (from TripPlanner.tsx)
+  const blocks = rawNotes
+    .split(/\n{2,}/)
+    .flatMap((block) => block.split(/\s*\|\s*/))
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+  for (const part of blocks) {
+    if (/^Accommodation Preference:/i.test(part)) {
+      // Already rendered in structured Accommodation Preference row
+      continue;
+    }
+    if (/^Preferred Dates:/i.test(part)) {
+      parsed.preferredDates = part.replace(/^Preferred Dates:\s*/i, '').trim();
+      continue;
+    }
+    if (/^Traveler Type:/i.test(part)) {
+      parsed.travelerType = part.replace(/^Traveler Type:\s*/i, '').trim();
+      continue;
+    }
+    if (/^URL:/i.test(part)) {
+      const candidate = part.replace(/^URL:\s*/i, '').trim();
+      if (/^https?:\/\//i.test(candidate)) {
+        parsed.tripUrl = candidate;
+        continue;
+      }
+    }
+    if (/^Listed Price:/i.test(part)) {
+      parsed.listedPrice = part.replace(/^Listed Price:\s*/i, '').trim();
+      continue;
+    }
+    if (/^Active Offer:/i.test(part)) {
+      parsed.activeOffer = part.replace(/^Active Offer:\s*/i, '').trim();
+      continue;
+    }
+    if (/^(Selected Trip|Type|Slug|Duration):/i.test(part)) {
+      // Already rendered in structured Journey Details rows
+      continue;
+    }
+    if (/^Special Requests:/i.test(part)) {
+      const cleanReq = part.replace(/^Special Requests:\s*/i, '').trim();
+      if (cleanReq) remainingParts.push(cleanReq);
+      continue;
+    }
+    remainingParts.push(part);
+  }
+
+  parsed.specialRequests = remainingParts.length > 0 ? remainingParts.join('\n\n') : null;
+  return parsed;
+}
+
 export function buildTripPlanEmailPayload(params: {
   input: CreateTripPlanInput;
   computedDurationDays: number;
@@ -211,7 +312,10 @@ export function buildTripPlanEmailPayload(params: {
       ? INQUIRY_TYPE_LABELS[targetType.toLowerCase()] ?? 'Plan Your Journey'
       : 'Plan Your Journey';
 
-  const fields: InquiryEmailField[] = [
+  const parsedNotes = parseTripPlanNotes(additionalNotes);
+
+  // Card 1: Customer Information (Contact & Reference)
+  const customerFields: InquiryEmailField[] = [
     { label: 'Full Name', value: input.fullName, icon: 'person' },
     {
       label: 'Email Address',
@@ -222,7 +326,7 @@ export function buildTripPlanEmailPayload(params: {
   ];
 
   if (input.phone) {
-    fields.push({
+    customerFields.push({
       label: 'Phone Number',
       value: input.phone,
       icon: 'phone',
@@ -231,36 +335,74 @@ export function buildTripPlanEmailPayload(params: {
   }
 
   if (input.country) {
-    fields.push({ label: 'Country', value: input.country, icon: 'location' });
+    customerFields.push({ label: 'Country', value: input.country, icon: 'location' });
   }
 
+  if (input.preferredLanguage) {
+    customerFields.push({
+      label: 'Preferred Language',
+      value: input.preferredLanguage.toUpperCase(),
+      icon: 'language',
+    });
+  }
+
+  if (submissionId) {
+    customerFields.push({
+      label: 'Reference ID',
+      value: `VOE-${submissionId.slice(0, 8).toUpperCase()}`,
+      icon: 'subject',
+    });
+  }
+
+  // Card 2: Journey & Itinerary Details (All Plan Your Journey fields)
+  const journeyFields: InquiryEmailField[] = [
+    {
+      label: 'Request Type',
+      value:
+        requestMode === 'specific'
+          ? `Specific ${categoryLabel}`
+          : 'Custom Bespoke Journey (Plan Your Journey)',
+      icon: 'subject',
+    },
+  ];
+
   if (targetTitle) {
-    fields.push({ label: 'Requested Item', value: targetTitle, icon: 'tag' });
+    journeyFields.push({
+      label: 'Requested Journey',
+      value: targetTitle,
+      icon: 'tag',
+      ...(parsedNotes.tripUrl ? { href: parsedNotes.tripUrl } : {}),
+    });
   }
 
   if (input.preferredDestinations && input.preferredDestinations.length > 0) {
-    fields.push({
-      label: 'Destination',
-      value: input.preferredDestinations.join(', '),
+    journeyFields.push({
+      label: 'Destinations',
+      value: input.preferredDestinations.map(formatDestinationLabel).join(', '),
       icon: 'location',
     });
   }
 
-  fields.push({ label: 'Subject', value: categoryLabel, icon: 'subject' });
-
   if (input.travelStartDate || input.travelEndDate) {
     const dateRange = [input.travelStartDate, input.travelEndDate].filter(Boolean).join(' to ');
     const flexSuffix = input.isDatesFlexible ? ' (Flexible)' : '';
-    fields.push({
+    journeyFields.push({
       label: 'Travel Dates',
       value: `${dateRange}${flexSuffix}`,
       icon: 'calendar',
     });
+  } else if (parsedNotes.preferredDates) {
+    const flexSuffix = input.isDatesFlexible ? ' (Flexible)' : '';
+    journeyFields.push({
+      label: 'Travel Dates',
+      value: `${parsedNotes.preferredDates}${flexSuffix}`,
+      icon: 'calendar',
+    });
   } else if (input.isDatesFlexible) {
-    fields.push({ label: 'Travel Dates', value: 'Flexible Dates', icon: 'calendar' });
+    journeyFields.push({ label: 'Travel Dates', value: 'Flexible Dates', icon: 'calendar' });
   }
 
-  fields.push({
+  journeyFields.push({
     label: 'Duration',
     value: `${computedDurationDays} ${computedDurationDays === 1 ? 'Day' : 'Days'}`,
     icon: 'calendar',
@@ -272,26 +414,38 @@ export function buildTripPlanEmailPayload(params: {
       `${input.childrenCount} ${input.childrenCount === 1 ? 'Child' : 'Children'}`
     );
   }
-  fields.push({ label: 'Travelers', value: travelersParts.join(', '), icon: 'travelers' });
+  journeyFields.push({ label: 'Travelers', value: travelersParts.join(', '), icon: 'travelers' });
 
-  if (resolvedTravelStyle) {
-    fields.push({ label: 'Travel Style', value: resolvedTravelStyle, icon: 'style' });
+  if (parsedNotes.travelerType) {
+    journeyFields.push({
+      label: 'Traveler Type',
+      value: parsedNotes.travelerType,
+      icon: 'travelers',
+    });
+  }
+
+  if (input.accommodationPreference) {
+    journeyFields.push({
+      label: 'Accommodation & Style',
+      value: input.accommodationPreference,
+      icon: 'style',
+    });
+  } else if (resolvedTravelStyle) {
+    journeyFields.push({ label: 'Travel Style', value: resolvedTravelStyle, icon: 'style' });
   }
 
   if (input.budgetPerPerson) {
-    fields.push({ label: 'Budget Per Person', value: input.budgetPerPerson, icon: 'budget' });
+    journeyFields.push({ label: 'Budget Per Person', value: input.budgetPerPerson, icon: 'budget' });
+  } else if (parsedNotes.listedPrice) {
+    journeyFields.push({ label: 'Listed Price', value: parsedNotes.listedPrice, icon: 'budget' });
+  }
+
+  if (parsedNotes.activeOffer) {
+    journeyFields.push({ label: 'Active Offer', value: parsedNotes.activeOffer, icon: 'tag' });
   }
 
   if (input.interests && input.interests.length > 0) {
-    fields.push({ label: 'Interests', value: input.interests.join(', '), icon: 'tag' });
-  }
-
-  if (input.preferredLanguage) {
-    fields.push({
-      label: 'Preferred Language',
-      value: input.preferredLanguage.toUpperCase(),
-      icon: 'language',
-    });
+    journeyFields.push({ label: 'Interests', value: input.interests.join(', '), icon: 'tag' });
   }
 
   return {
@@ -299,8 +453,11 @@ export function buildTripPlanEmailPayload(params: {
     customerName: input.fullName,
     customerEmail: input.email,
     subject: targetTitle ?? categoryLabel,
-    fields,
-    message: additionalNotes,
+    fields: customerFields,
+    journeyFields,
+    journeySectionTitle: 'Journey & Itinerary Details',
+    messageSectionTitle: 'Special Requests & Notes',
+    message: parsedNotes.specialRequests,
     submissionId,
     submittedAt,
   };

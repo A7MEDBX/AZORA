@@ -120,7 +120,7 @@ describe('Email Service Unit Tests (Mock Data & Hostinger SMTP)', () => {
       );
     });
 
-    it('builds Plan Your Journey payload for both flexible-only dates and singular/plural counts', () => {
+    it('builds Plan Your Journey payload with structured Customer Information + Journey Details cards', () => {
       const payload = buildTripPlanEmailPayload({
         input: {
           fullName: 'Nadia Farouk',
@@ -128,27 +128,49 @@ describe('Email Service Unit Tests (Mock Data & Hostinger SMTP)', () => {
           isDatesFlexible: true,
           adultsCount: 1,
           childrenCount: 1,
-          preferredDestinations: ['Siwa Oasis', 'Alexandria'],
-          interests: ['Desert Stargazing'],
+          preferredDestinations: ['cairo-giza', 'siwa-oasis', 'Alexandria'],
+          interests: ['Desert Stargazing', 'Nile Sailing / Dahabiya'],
+          accommodationPreference: 'Ultra Luxury 5★ Suites',
           budgetPerPerson: '$1,500 - $2,500',
           requestMode: 'custom',
         },
         computedDurationDays: 1,
         resolvedTravelStyle: 'Tailor Made',
-        additionalNotes: 'Solo traveler with 1 child, interested in boutique ecolodges.',
+        additionalNotes:
+          'Accommodation Preference: Ultra Luxury 5★ Suites\n\nTraveler Type: Family with Children | Solo traveler with 1 child, interested in boutique ecolodges.',
+        submissionId: 'abcdef12-3456-7890-abcd-ef1234567890',
       });
 
       expect(payload.inquiryCategory).toBe('Plan Your Journey');
       expect(payload.fields).toEqual(
         expect.arrayContaining([
-          expect.objectContaining({ label: 'Destination', value: 'Siwa Oasis, Alexandria' }),
+          expect.objectContaining({ label: 'Full Name', value: 'Nadia Farouk' }),
+          expect.objectContaining({ label: 'Email Address', value: 'nadia@example.com' }),
+          expect.objectContaining({ label: 'Reference ID', value: 'VOE-ABCDEF12' }),
+        ])
+      );
+      expect(payload.journeyFields).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            label: 'Destinations',
+            value: 'Cairo & Giza, Siwa Oasis, Alexandria',
+          }),
           expect.objectContaining({ label: 'Travel Dates', value: 'Flexible Dates' }),
           expect.objectContaining({ label: 'Duration', value: '1 Day' }),
           expect.objectContaining({ label: 'Travelers', value: '1 Adult, 1 Child' }),
-          expect.objectContaining({ label: 'Travel Style', value: 'Tailor Made' }),
+          expect.objectContaining({ label: 'Traveler Type', value: 'Family with Children' }),
+          expect.objectContaining({
+            label: 'Accommodation & Style',
+            value: 'Ultra Luxury 5★ Suites',
+          }),
           expect.objectContaining({ label: 'Budget Per Person', value: '$1,500 - $2,500' }),
+          expect.objectContaining({
+            label: 'Interests',
+            value: 'Desert Stargazing, Nile Sailing / Dahabiya',
+          }),
         ])
       );
+      expect(payload.message).toBe('Solo traveler with 1 child, interested in boutique ecolodges.');
     });
   });
 

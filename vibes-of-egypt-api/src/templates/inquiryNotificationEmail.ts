@@ -39,6 +39,12 @@ export interface InquiryNotificationPayload {
   subject?: string | null;
   /** Ordered dynamic rows to display inside the "Customer Information" card */
   fields: InquiryEmailField[];
+  /** Optional second structured card (used by Plan Your Journey for full itinerary details) */
+  journeyFields?: InquiryEmailField[];
+  /** Optional heading override for the second structured card */
+  journeySectionTitle?: string;
+  /** Optional heading override for the message card */
+  messageSectionTitle?: string;
   /** Complete customer message / additional notes (optional; card hidden if empty) */
   message?: string | null;
   /** Optional submission reference ID */
@@ -219,9 +225,55 @@ export function renderInquiryNotificationEmail(payload: InquiryNotificationPaylo
     .map((field, index) => renderFieldRow(field, index === visibleFields.length - 1))
     .join('\n');
 
+  const visibleJourneyFields = (payload.journeyFields ?? []).filter(
+    (f) => typeof f.value === 'string' && f.value.trim().length > 0
+  );
+  const journeySectionTitle = payload.journeySectionTitle?.trim() || 'Journey & Itinerary Details';
+  const journeySectionHtml =
+    visibleJourneyFields.length > 0
+      ? `<!-- 3B. JOURNEY & ITINERARY DETAILS CARD (PLAN YOUR JOURNEY) -->
+          <tr>
+            <td class="content-pad" style="padding:0 28px 22px 28px;background-color:${COLORS.desertIvory};">
+              <!-- Warm Bronze / Gold Tab Header -->
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td style="background-color:${COLORS.desertSandAccent};border-radius:10px 26px 0 0;padding:10px 28px 10px 16px;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td valign="middle" style="padding-right:10px;font-family:Arial,sans-serif;font-size:16px;line-height:1;color:${COLORS.white};">
+                          &#10022;
+                        </td>
+                        <td valign="middle" style="font-family:Georgia,'Playfair Display','Times New Roman',serif;font-size:17px;font-weight:700;color:${COLORS.white};line-height:1.2;white-space:nowrap;">
+                          ${escapeHtml(journeySectionTitle)}
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Structured Journey Details Rows Card -->
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:${COLORS.cardSurface};border:1px solid ${COLORS.borderWarm};border-radius:0 12px 12px 12px;border-collapse:separate;">
+                <tr>
+                  <td style="padding:6px 0;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+                      ${visibleJourneyFields
+                        .map((field, index) =>
+                          renderFieldRow(field, index === visibleJourneyFields.length - 1)
+                        )
+                        .join('\n')}
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>`
+      : '';
+
   const trimmedMessage = payload.message?.trim() ?? '';
   const hasMessage = trimmedMessage.length > 0;
   const formattedMessageHtml = hasMessage ? formatMessageHtml(trimmedMessage) : '';
+  const messageSectionTitle = payload.messageSectionTitle?.trim() || 'Customer Message';
 
   const messageSectionHtml = hasMessage
     ? `<!-- CUSTOMER MESSAGE CARD -->
@@ -242,7 +294,7 @@ export function renderInquiryNotificationEmail(payload: InquiryNotificationPaylo
                       </table>
                     </td>
                     <td valign="middle" style="font-family:Georgia,'Playfair Display','Times New Roman',serif;font-size:18px;font-weight:700;color:${COLORS.midnightBlack};line-height:1.25;">
-                      Customer Message
+                      ${escapeHtml(messageSectionTitle)}
                     </td>
                   </tr>
                 </table>
@@ -402,6 +454,9 @@ export function renderInquiryNotificationEmail(payload: InquiryNotificationPaylo
             </td>
           </tr>
 
+          <!-- 3B. JOURNEY & ITINERARY DETAILS CARD (OPTIONAL) -->
+          ${journeySectionHtml}
+
           <!-- 4. CUSTOMER MESSAGE CARD (LIGHT DESERT SAND) -->
           ${messageSectionHtml}
 
@@ -499,8 +554,22 @@ export function renderInquiryNotificationEmail(payload: InquiryNotificationPaylo
     ...visibleFields.map((f) => `${f.label}: ${f.value}`),
   ];
 
+  if (visibleJourneyFields.length > 0) {
+    textLines.push(
+      '',
+      journeySectionTitle.toUpperCase(),
+      '----------------------------------------------------',
+      ...visibleJourneyFields.map((f) => `${f.label}: ${f.value}`)
+    );
+  }
+
   if (hasMessage) {
-    textLines.push('', 'CUSTOMER MESSAGE', '----------------------------------------------------', trimmedMessage);
+    textLines.push(
+      '',
+      messageSectionTitle.toUpperCase(),
+      '----------------------------------------------------',
+      trimmedMessage
+    );
   }
 
   textLines.push(
