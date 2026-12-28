@@ -1,6 +1,72 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useLanguage, LANGUAGES } from '@/context/LanguageContext';
+import type { SupportedLanguage } from '@/config/languages';
 import styles from './Navigation.module.css';
+
+const FlagIcon: React.FC<{ code: SupportedLanguage; className?: string }> = ({ code, className }) => {
+  switch (code) {
+    case 'en': // United Kingdom
+      return (
+        <svg className={className} viewBox="0 0 60 40" aria-hidden="true">
+          <rect width="60" height="40" fill="#012169" />
+          <path d="M0 0L60 40M60 0L0 40" stroke="#fff" strokeWidth="8" />
+          <path d="M0 0L60 40M60 0L0 40" stroke="#C8102E" strokeWidth="4" />
+          <path d="M30 0V40M0 20H60" stroke="#fff" strokeWidth="12" />
+          <path d="M30 0V40M0 20H60" stroke="#C8102E" strokeWidth="7" />
+        </svg>
+      );
+    case 'ar': // Egypt
+      return (
+        <svg className={className} viewBox="0 0 60 40" aria-hidden="true">
+          <rect width="60" height="13.34" fill="#CE1126" />
+          <rect y="13.33" width="60" height="13.34" fill="#FFFFFF" />
+          <rect y="26.66" width="60" height="13.34" fill="#000000" />
+          <path d="M27.5 16.5L30 15l2.5 1.5-.6 6.2H28.1z" fill="#C09300" />
+          <rect x="28.3" y="22.3" width="3.4" height="1.6" fill="#C09300" />
+        </svg>
+      );
+    case 'de': // Germany
+      return (
+        <svg className={className} viewBox="0 0 60 40" aria-hidden="true">
+          <rect width="60" height="13.34" fill="#000000" />
+          <rect y="13.33" width="60" height="13.34" fill="#DD0000" />
+          <rect y="26.66" width="60" height="13.34" fill="#FFCE00" />
+        </svg>
+      );
+    case 'fr': // France
+      return (
+        <svg className={className} viewBox="0 0 60 40" aria-hidden="true">
+          <rect width="20" height="40" fill="#002395" />
+          <rect x="20" width="20" height="40" fill="#FFFFFF" />
+          <rect x="40" width="20" height="40" fill="#ED2939" />
+        </svg>
+      );
+    case 'es': // Spain
+      return (
+        <svg className={className} viewBox="0 0 60 40" aria-hidden="true">
+          <rect width="60" height="10" fill="#AA151B" />
+          <rect y="10" width="60" height="20" fill="#F1BF00" />
+          <rect y="30" width="60" height="10" fill="#AA151B" />
+          <rect x="13" y="15" width="7" height="10" rx="2" fill="#AA151B" />
+        </svg>
+      );
+    case 'ja': // Japan
+      return (
+        <svg className={className} viewBox="0 0 60 40" aria-hidden="true">
+          <rect width="60" height="40" fill="#FFFFFF" />
+          <circle cx="30" cy="20" r="10.5" fill="#BC002D" />
+        </svg>
+      );
+    case 'ru': // Russia
+      return (
+        <svg className={className} viewBox="0 0 60 40" aria-hidden="true">
+          <rect width="60" height="13.34" fill="#FFFFFF" />
+          <rect y="13.33" width="60" height="13.34" fill="#0039A6" />
+          <rect y="26.66" width="60" height="13.34" fill="#D52B1E" />
+        </svg>
+      );
+  }
+};
 
 export interface LanguageSelectorProps {
   className?: string;
@@ -47,7 +113,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ className = 
         aria-haspopup="listbox"
         aria-label={t('nav_select_language', 'Select Language')}
       >
-        <span className={styles.langFlag}>{currentLang.flag}</span>
+        <FlagIcon code={currentLang.code} className={styles.langFlag} />
         <span>{currentLang.code.toUpperCase()}</span>
         <svg
           className={`${styles.chevron} ${isOpen ? styles.chevronOpen : ''}`}
@@ -78,7 +144,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ className = 
               role="option"
               aria-selected={language === lang.code}
             >
-              <span>{lang.flag}</span>
+              <FlagIcon code={lang.code} className={styles.langFlag} />
               <span>{lang.nativeName}</span>
               <span className={styles.langNameEn}>({lang.name})</span>
             </button>

@@ -357,13 +357,54 @@
 @media (max-width: 768px) {
   .pageBanner {
     min-height: clamp(18rem, 34vh, 23rem);
-    padding: 8rem 0 3.5rem;
+    padding: 7.5rem 0 3.25rem;
   }
   .bannerTitle {
     font-size: 2rem;
   }
   .bannerSubtitle {
     font-size: 0.95rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .pageBanner {
+    min-height: clamp(15rem, 30vh, 20rem);
+    padding: 5.5rem 0 2.5rem;
+  }
+  .bannerTitle {
+    font-size: 1.75rem;
+  }
+  .bannerSubtitle {
+    font-size: 0.9rem;
+  }
+  .accordionTrigger {
+    padding: 1rem 1.15rem;
+    font-size: 1rem;
+  }
+  .accordionContent {
+    padding: 0 1.15rem 1rem;
+    font-size: 0.9rem;
+  }
+  .input, .select, .textarea {
+    font-size: 1rem;
+  }
+  .modalOverlay {
+    padding: 1rem;
+  }
+  .modalCard {
+    padding: 1.25rem;
+    max-height: 88dvh;
+  }
+  .modalTitle {
+    font-size: 1.25rem;
+  }
+  .emptyState {
+    padding: 3rem 1.25rem;
+  }
+  .galleryGrid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 0.75rem;
   }
 }
 
