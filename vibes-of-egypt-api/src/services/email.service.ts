@@ -322,7 +322,26 @@ export async function sendAdminInquiryNotification(
   const allowInTest =
     options?.allowInTest === true || process.env.SMTP_ALLOW_IN_TEST === 'true';
 
-  if (!smtpConfig || (process.env.NODE_ENV === 'test' && !allowInTest)) {
+  if (process.env.NODE_ENV === 'test' && !allowInTest) {
+    return {
+      delivered: false,
+      provider: 'log-only',
+      recipient,
+      rendered,
+    };
+  }
+
+  if (!smtpConfig) {
+    if (process.env.NODE_ENV !== 'test') {
+      const missing: string[] = [];
+      if (!process.env.SMTP_HOST?.trim()) missing.push('SMTP_HOST');
+      if (!process.env.SMTP_USER?.trim()) missing.push('SMTP_USER');
+      const rawPass = process.env.SMTP_PASS?.trim() || '';
+      if (!rawPass || rawPass === 'YOUR_EMAIL_PASSWORD_HERE') missing.push('SMTP_PASS');
+      console.warn(
+        `[email] Hostinger SMTP skipped (log-only). Missing/placeholder env vars: ${missing.join(', ') || 'invalid SMTP_PORT'}`
+      );
+    }
     return {
       delivered: false,
       provider: 'log-only',
@@ -341,6 +360,12 @@ export async function sendAdminInquiryNotification(
       html: rendered.html,
       text: rendered.text,
     });
+
+    if (process.env.NODE_ENV !== 'test') {
+      console.info(
+        `[email] Hostinger SMTP delivered to ${smtpConfig.to} (replyTo=${rendered.replyTo}, messageId=${info.messageId})`
+      );
+    }
 
     return {
       delivered: true,
