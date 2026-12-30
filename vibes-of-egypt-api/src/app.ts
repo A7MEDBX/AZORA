@@ -30,6 +30,8 @@ const LOCAL_DEV_ORIGIN_REGEX =
 const OFFICIAL_PRODUCTION_ORIGINS = new Set([
   'https://www.vibesofegypt.com',
   'https://vibesofegypt.com',
+  'https://vibes-of-egypt.vercel.app',
+  'https://vibes-of-egypt-dash.vercel.app',
 ]);
 
 // CORS configuration
