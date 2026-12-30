@@ -69,7 +69,7 @@ function resolveSmtpConfig(): SmtpConfig | null {
   const port = Number(stripOuterQuotes(process.env.SMTP_PORT) || 465);
   const secure = (stripOuterQuotes(process.env.SMTP_SECURE) || 'true').toLowerCase() === 'true';
   const user = stripOuterQuotes(process.env.SMTP_USER);
-  const pass = process.env.SMTP_PASS?.trim() || '';
+  const pass = stripOuterQuotes(process.env.SMTP_PASS);
 
   if (
     !host ||

@@ -37,7 +37,7 @@ const PILLARS: PillarItem[] = [
     titleDefault: '24/7 Cairo Concierge & VIP Care',
     descKey: 'why_vibes_pillar2_desc',
     descDefault:
-      'From private airport meet-and-assist and domestic flight coordination to late-evening dining reservations, our Zamalek-based specialists stay connected with you every mile across Egypt.',
+      'From private airport meet-and-assist and domestic flight coordination to late-evening dining reservations, our Luxor-based specialists stay connected with you every mile across Egypt.',
     tagKey: 'why_vibes_pillar2_tag',
     tagDefault: 'Cairo Desk · VIP Airport Meet & Assist',
     Icon: Headphones,

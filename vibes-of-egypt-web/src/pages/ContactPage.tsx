@@ -142,7 +142,7 @@ export default function ContactPage() {
                 <div>
                   <div className={styles.detailLabel}>{t('contact_hq_label', 'Headquarters')}</div>
                   <div className={styles.detailValue}>
-                    {t('contact_hq_value', 'Pyramids Plateau Heights, Giza, Cairo, Egypt')}
+                    {t('contact_hq_value', 'Luxor, Mohamed Farid Street, Egypt')}
                   </div>
                 </div>
               </div>

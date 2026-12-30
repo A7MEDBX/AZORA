@@ -275,7 +275,7 @@ export const ABOUT_CONTENT: Record<AboutLocale, AboutPageCopy> = {
           number: '04',
           title: '24/7 On-Ground Care',
           description:
-            'Travel with complete peace of mind backed by your licensed Egyptologist guide and our round-the-clock Zamalek concierge operations team.',
+            'Travel with complete peace of mind backed by your licensed Egyptologist guide and our round-the-clock Luxor concierge operations team.',
         },
       ],
     },
@@ -467,13 +467,13 @@ export const ABOUT_CONTENT: Record<AboutLocale, AboutPageCopy> = {
       ],
     },
     office: {
-      overline: 'CAIRO HEADQUARTERS & CREDENTIALS',
+      overline: 'LUXOR HEADQUARTERS & CREDENTIALS',
       heading: 'Licensed, Local & Always Within Reach',
       description:
-        'Our Zamalek, Cairo operations desk coordinates every flight, river sailing, private driver, and Egyptologist guide directly on the ground—giving you immediate human support before and throughout your stay in Egypt.',
+        'Our Luxor operations desk coordinates every flight, river sailing, private driver, and Egyptologist guide directly on the ground—giving you immediate human support before and throughout your stay in Egypt.',
       licenseLabel: 'Egyptian Ministry of Tourism License #2948',
-      addressLabel: 'Cairo Office',
-      addressValue: '26th of July Corridor, Zamalek, Cairo, Egypt',
+      addressLabel: 'Luxor Office',
+      addressValue: 'Luxor, Mohamed Farid Street, Egypt',
       phoneLabel: 'Direct Concierge & WhatsApp',
       emailLabel: 'Reservations & Curators',
       hoursLabel: 'Support Hours',
@@ -585,7 +585,7 @@ export const ABOUT_CONTENT: Record<AboutLocale, AboutPageCopy> = {
           number: '04',
           title: 'رعاية ميدانية 24/7',
           description:
-            'سافر براحة بال تامة برفقة مرشدك المتخصص في علم المصريات ودعم متواصل على مدار الساعة من مكتب عملياتنا في الزمالك.',
+            'سافر براحة بال تامة برفقة مرشدك المتخصص في علم المصريات ودعم متواصل على مدار الساعة من مكتب عملياتنا في الأقصر.',
         },
       ],
     },
@@ -777,13 +777,13 @@ export const ABOUT_CONTENT: Record<AboutLocale, AboutPageCopy> = {
       ],
     },
     office: {
-      overline: 'مقرّنا في القاهرة والاعتمادات',
+      overline: 'مقرّنا في الأقصر والاعتمادات',
       heading: 'مرخّصون، محليون، ودائماً بالقرب منك',
       description:
-        'يُدير مكتب عملياتنا في الزمالك بالقاهرة كل رحلة طيران، وإبحار نيلي، وسائق خاص، ومرشد متخصص بشكل مباشر على الأرض—ليمنحك دعماً إنسانياً فورياً قبل وأثناء إقامتك في مصر.',
+        'يُدير مكتب عملياتنا في الأقصر كل رحلة طيران، وإبحار نيلي، وسائق خاص، ومرشد متخصص بشكل مباشر على الأرض—ليمنحك دعماً إنسانياً فورياً قبل وأثناء إقامتك في مصر.',
       licenseLabel: 'ترخيص وزارة السياحة المصرية رقم 2948',
-      addressLabel: 'مكتب القاهرة',
-      addressValue: 'محور 26 يوليو، الزمالك، القاهرة، مصر',
+      addressLabel: 'مكتب الأقصر',
+      addressValue: 'الأقصر، شارع محمد فريد، مصر',
       phoneLabel: 'الكونسيرج المباشر وواتساب',
       emailLabel: 'الحجوزات وتصميم الرحلات',
       hoursLabel: 'ساعات الدعم',

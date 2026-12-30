@@ -197,8 +197,8 @@ export const Footer: React.FC = () => {
                   <circle cx="12" cy="10" r="3" />
                 </svg>
                 <div className={styles.contactText}>
-                  <span>{t('footer_address_line1', '26th of July Corridor, Zamalek')}</span>
-                  <span className={styles.contactSub}>{t('footer_address_line2', 'Cairo, Arab Republic of Egypt')}</span>
+                  <span>{t('footer_address_line1', 'Luxor, Mohamed Farid Street')}</span>
+                  <span className={styles.contactSub}>{t('footer_address_line2', 'Arab Republic of Egypt')}</span>
                 </div>
               </li>
 
