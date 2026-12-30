@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { useLanguage } from '@/context/LanguageContext';
 import { Container } from '@/components/ui';
 import { PageHero } from '@/components/common/PageHero';
@@ -53,6 +54,19 @@ export default function TermsAndConditionsPage() {
                 {t('terms_h4')}
               </h2>
               <p>{t('terms_p4')}</p>
+            </div>
+
+            <div>
+              <h2 style={{ fontFamily: 'var(--font-heading)', color: 'var(--color-midnight-black)', marginBottom: '0.75rem' }}>
+                {t('terms_h5')}
+              </h2>
+              <p style={{ marginBottom: '0.75rem' }}>{t('terms_p5')}</p>
+              <Link
+                to="/cancellation-policy"
+                style={{ color: 'var(--color-egyptian-gold)', fontWeight: 600, textDecoration: 'underline' }}
+              >
+                {t('cancel_title', 'Cancellation & Refund Policy')}
+              </Link>
             </div>
           </div>
         </Container>

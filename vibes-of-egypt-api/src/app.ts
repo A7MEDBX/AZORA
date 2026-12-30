@@ -27,6 +27,11 @@ app.use(
 const LOCAL_DEV_ORIGIN_REGEX =
   /^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3})(:\d+)?$/i;
 
+const OFFICIAL_PRODUCTION_ORIGINS = new Set([
+  'https://www.vibesofegypt.com',
+  'https://vibesofegypt.com',
+]);
+
 // CORS configuration
 app.use(
   cors({
@@ -36,7 +41,12 @@ app.use(
         callback(null, true);
         return;
       }
-      if (env.CORS_ORIGINS.includes('*') || env.CORS_ORIGINS.includes(origin)) {
+      const normalizedOrigin = origin.replace(/\/+$/, '');
+      if (
+        env.CORS_ORIGINS.includes('*') ||
+        env.CORS_ORIGINS.includes(normalizedOrigin) ||
+        OFFICIAL_PRODUCTION_ORIGINS.has(normalizedOrigin)
+      ) {
         callback(null, true);
         return;
       }

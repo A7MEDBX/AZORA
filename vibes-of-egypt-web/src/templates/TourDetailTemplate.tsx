@@ -308,7 +308,17 @@ export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({
                   </Link>
 
                   <p className={styles.policyNote}>
-                    🔒 {t('detail_free_cancel_note', 'Free cancellation up to 48 hours prior. No deposit needed for initial reservation inquiry.')}
+                    🔒{' '}
+                  {t(
+                    'detail_free_cancel_note',
+                    'Confirmed bookings require a 25%–30% non-refundable deposit (50% for Peak Seasons & Private Charters). Subject to our strict Cancellation & Refund Policy.'
+                  )}{' '}
+                  <Link
+                    to="/cancellation-policy"
+                    style={{ color: 'var(--color-egyptian-gold)', textDecoration: 'underline', fontWeight: 600 }}
+                  >
+                    {t('footer_cancellation', 'Cancellation Policy')}
+                  </Link>
                   </p>
                 </div>
               </div>

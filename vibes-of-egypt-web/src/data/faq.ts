@@ -27,8 +27,8 @@ export const faqs: FaqItem[] = [
   },
   {
     id: 'faq-payment-deposit',
-    question: 'What is your booking and deposit policy?',
-    answer: 'To secure your bespoke itinerary and hotel/cruise suites, we require a 25% deposit upon formal itinerary confirmation. The remaining balance is due 30 days prior to your arrival date. Flexible rebooking policies apply for added peace of mind.',
+    question: 'What is your booking, deposit, and cancellation policy?',
+    answer: 'All confirmed bookings require a minimum 25%–30% non-refundable deposit (50% for Peak Seasons and Private Dahabiya/Yacht Charters), with the remaining balance due 30 days prior to arrival. Every cancellation incurs a minimum 10% non-refundable administrative & payment-gateway fee, and tiered cancellation penalties apply (up to 100% within 14 days for standard packages, 30 days for Peak Seasons, or 72 hours for private day tours). Issued flight/train tickets, VIP monument permits, and private vessel charter deposits are strictly non-refundable.',
     category: 'Booking & Policies'
   },
   {
