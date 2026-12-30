@@ -44,20 +44,31 @@ const INQUIRY_TYPE_LABELS: Record<string, string> = {
   offer: 'Special Offer Inquiry',
 };
 
+function stripOuterQuotes(value: string | undefined): string {
+  const trimmed = (value ?? '').trim();
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'"))
+  ) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
 function resolveRecipientEmail(): string {
-  return process.env.SMTP_TO?.trim() || 'info@vibesofegypt.com';
+  return stripOuterQuotes(process.env.SMTP_TO) || 'info@vibesofegypt.com';
 }
 
 function resolveSenderAddress(): string {
   // Hostinger requires `from` to match the authenticated SMTP_USER mailbox
-  return process.env.SMTP_FROM?.trim() || 'Vibes of Egypt <info@vibesofegypt.com>';
+  return stripOuterQuotes(process.env.SMTP_FROM) || 'Vibes of Egypt <info@vibesofegypt.com>';
 }
 
 function resolveSmtpConfig(): SmtpConfig | null {
-  const host = process.env.SMTP_HOST?.trim() || '';
-  const port = Number(process.env.SMTP_PORT || 465);
-  const secure = (process.env.SMTP_SECURE ?? 'true').trim().toLowerCase() === 'true';
-  const user = process.env.SMTP_USER?.trim() || '';
+  const host = stripOuterQuotes(process.env.SMTP_HOST);
+  const port = Number(stripOuterQuotes(process.env.SMTP_PORT) || 465);
+  const secure = (stripOuterQuotes(process.env.SMTP_SECURE) || 'true').toLowerCase() === 'true';
+  const user = stripOuterQuotes(process.env.SMTP_USER);
   const pass = process.env.SMTP_PASS?.trim() || '';
 
   if (

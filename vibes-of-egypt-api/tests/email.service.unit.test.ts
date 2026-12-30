@@ -227,6 +227,31 @@ describe('Email Service Unit Tests (Mock Data & Hostinger SMTP)', () => {
       });
     });
 
+    it('strips accidental outer quotes from SMTP_FROM and SMTP_TO (Vercel UI safeguard)', async () => {
+      process.env.SMTP_FROM = '"Vibes of Egypt <info@vibesofegypt.com>"';
+      process.env.SMTP_TO = '"info@vibesofegypt.com"';
+
+      const sendMailMock = vi.fn().mockResolvedValue({ messageId: '<unquoted@vibesofegypt.com>' });
+      vi.spyOn(nodemailer, 'createTransport').mockReturnValue({
+        sendMail: sendMailMock,
+      } as unknown as nodemailer.Transporter);
+
+      const payload = buildContactInquiryEmailPayload({
+        input: {
+          fullName: 'Quote Test',
+          email: 'quote@example.com',
+          message: 'Testing outer quote stripping.',
+          inquiryType: 'general',
+        },
+        resolvedInquiryType: 'general',
+      });
+
+      const result = await sendAdminInquiryNotification(payload, { allowInTest: true });
+      expect(result.delivered).toBe(true);
+      expect(sendMailMock.mock.calls[0][0].from).toBe('Vibes of Egypt <info@vibesofegypt.com>');
+      expect(sendMailMock.mock.calls[0][0].to).toBe('info@vibesofegypt.com');
+    });
+
     it('reuses cached transporter across multiple emails with identical SMTP config', async () => {
       const sendMailMock = vi.fn().mockResolvedValue({ messageId: '<cached@vibesofegypt.com>' });
       const createTransportSpy = vi
