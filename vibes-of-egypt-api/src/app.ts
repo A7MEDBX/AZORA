@@ -27,14 +27,7 @@ app.use(
 const LOCAL_DEV_ORIGIN_REGEX =
   /^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3})(:\d+)?$/i;
 
-const OFFICIAL_PRODUCTION_ORIGINS = new Set([
-  'https://www.vibesofegypt.com',
-  'https://vibesofegypt.com',
-  'https://vibes-of-egypt.vercel.app',
-  'https://vibes-of-egypt-dash.vercel.app',
-]);
-
-// CORS configuration
+// CORS configuration (strictly controlled via CORS_ORIGIN env variable)
 app.use(
   cors({
     origin: (origin, callback) => {
@@ -44,11 +37,7 @@ app.use(
         return;
       }
       const normalizedOrigin = origin.replace(/\/+$/, '');
-      if (
-        env.CORS_ORIGINS.includes('*') ||
-        env.CORS_ORIGINS.includes(normalizedOrigin) ||
-        OFFICIAL_PRODUCTION_ORIGINS.has(normalizedOrigin)
-      ) {
+      if (env.CORS_ORIGINS.includes('*') || env.CORS_ORIGINS.includes(normalizedOrigin)) {
         callback(null, true);
         return;
       }
