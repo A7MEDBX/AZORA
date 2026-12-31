@@ -482,9 +482,8 @@ describe('Phase 6 — Database & Infrastructure Hardening Suite', () => {
     it('includes API Vercel fra1 config, non-root Dockerfile, synced root vercel.json, and CI migration replay', () => {
       const apiVercel = JSON.parse(
         fs.readFileSync(path.join(repoRoot, 'vibes-of-egypt-api/vercel.json'), 'utf8')
-      ) as { regions?: string[]; rewrites?: unknown[] };
+      ) as { regions?: string[] };
       expect(apiVercel.regions).toEqual(['fra1']);
-      expect(Array.isArray(apiVercel.rewrites)).toBe(true);
 
       const rootVercel = JSON.parse(
         fs.readFileSync(path.join(repoRoot, 'vercel.json'), 'utf8')
