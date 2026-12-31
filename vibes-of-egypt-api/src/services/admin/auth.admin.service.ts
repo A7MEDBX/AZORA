@@ -67,8 +67,12 @@ export async function revokeAdminTokenAsync(
   revokeAdminToken(jti, exp);
 
   const shouldUseDb =
-    Boolean(env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) &&
-    (process.env.NODE_ENV !== 'test' || options?.useDatabaseInTest === true);
+    options?.useDatabaseInTest === true ||
+    (Boolean(
+      (env.SUPABASE_URL || process.env.SUPABASE_URL) &&
+        (env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY)
+    ) &&
+      process.env.NODE_ENV !== 'test');
   if (!shouldUseDb) return;
 
   try {
@@ -107,8 +111,12 @@ export async function isAdminTokenRevokedAsync(
   if (isAdminTokenRevoked(jti)) return true;
 
   const shouldUseDb =
-    Boolean(env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) &&
-    (process.env.NODE_ENV !== 'test' || options?.useDatabaseInTest === true);
+    options?.useDatabaseInTest === true ||
+    (Boolean(
+      (env.SUPABASE_URL || process.env.SUPABASE_URL) &&
+        (env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY)
+    ) &&
+      process.env.NODE_ENV !== 'test');
   if (!shouldUseDb) return false;
 
   try {
