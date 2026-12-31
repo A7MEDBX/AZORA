@@ -2,12 +2,15 @@ import type { Request } from 'express';
 import rateLimit from 'express-rate-limit';
 import { env } from '../config/env';
 
-const isProd = env.NODE_ENV === 'production';
+const isProd = env.NODE_ENV === 'production' || process.env.VERCEL_ENV === 'production';
 
 /**
  * Extracts and normalizes the client IP address for per-IP rate limiting.
  * Relies on Express `req.ip` (which only honors `X-Forwarded-For` when `TRUST_PROXY` is enabled)
  * and strips the IPv4-mapped IPv6 prefix (`::ffff:`) so IPv4/IPv6 dual-stack sockets share one bucket.
+ *
+ * Note for Vercel Serverless production: pair these Express limiters with Vercel Firewall / WAF
+ * edge rate-limiting rules so abusive traffic is blocked at the edge before invoking functions.
  */
 export function getNormalizedClientIp(req: Request): string {
   const raw = req.ip || req.socket.remoteAddress || 'unknown';
@@ -34,7 +37,7 @@ export const apiRateLimiter = rateLimit({
 
 /**
  * Short-burst IP rate limiter for public customer forms
- * (POST /api/inquiries and POST /api/trip-plans).
+ * (POST /api/inquiries, POST /api/trip-plans, and POST /api/reviews).
  * Blocks rapid-fire bot bursts: default 2 submissions / 60 seconds / IP across all environments.
  */
 export const submissionBurstLimiter = rateLimit({
@@ -54,7 +57,7 @@ export const submissionBurstLimiter = rateLimit({
 
 /**
  * Sustained per-IP rate limiter for public customer submission forms
- * (POST /api/inquiries and POST /api/trip-plans share one per-IP quota).
+ * (POST /api/inquiries, POST /api/trip-plans, and POST /api/reviews share one per-IP quota).
  * Strictly enforced in ALL environments: default 5 submissions / 15 minutes / IP
  * (configurable via FORM_RATE_LIMIT_MAX & FORM_RATE_LIMIT_WINDOW_MINUTES).
  */

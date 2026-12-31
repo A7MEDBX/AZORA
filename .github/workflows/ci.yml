@@ -1,0 +1,134 @@
+name: CI — Build, Test & Database Migration Verification
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API (Typecheck, Test, Build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: vibes-of-egypt-api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: vibes-of-egypt-api/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  web:
+    name: Public Web (Typecheck, Test, Build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: vibes-of-egypt-web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: vibes-of-egypt-web/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  admin:
+    name: Admin Portal (Typecheck, Test, Build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: vibes-of-egypt-admin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: vibes-of-egypt-admin/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  db-migrations:
+    name: Database Migrations Clean-Room Replay
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_test_password
+          POSTGRES_DB: vibes_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: ci_test_password
+      PGDATABASE: vibes_ci
+    steps:
+      - uses: actions/checkout@v4
+      - name: Provision Supabase-compatible roles
+        run: |
+          psql -v ON_ERROR_STOP=1 -c "
+            DO \$\$
+            BEGIN
+              IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN CREATE ROLE anon NOLOGIN; END IF;
+              IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN CREATE ROLE authenticated NOLOGIN; END IF;
+              IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN CREATE ROLE service_role NOLOGIN BYPASSRLS; END IF;
+            END \$\$;
+          "
+      - name: Replay all SQL migrations sequentially (001 -> latest)
+        run: |
+          for file in $(ls -1 vibes-of-egypt-api/supabase/migrations/*.sql | sort); do
+            echo "==> Applying $file"
+            psql -v ON_ERROR_STOP=1 -f "$file"
+          done
+      - name: Verify RPCs, reconciled columns, and PII privilege lockdown
+        run: |
+          psql -v ON_ERROR_STOP=1 -c "
+            SELECT public.get_admin_dashboard_stats();
+            DO \$\$
+            BEGIN
+              IF has_column_privilege('anon', 'public.reviews', 'author_email', 'SELECT') THEN
+                RAISE EXCEPTION 'SECURITY FAILURE: anon can SELECT reviews.author_email';
+              END IF;
+              IF NOT has_column_privilege('anon', 'public.reviews', 'author_name', 'SELECT') THEN
+                RAISE EXCEPTION 'REGRESSION: anon cannot SELECT public review columns';
+              END IF;
+              IF NOT EXISTS (
+                SELECT 1 FROM information_schema.columns
+                WHERE table_schema = 'public' AND table_name = 'trip_plans' AND column_name = 'request_mode'
+              ) THEN
+                RAISE EXCEPTION 'DRIFT: trip_plans.request_mode missing';
+              END IF;
+              IF NOT EXISTS (
+                SELECT 1 FROM information_schema.columns
+                WHERE table_schema = 'public' AND table_name = 'packages' AND column_name = 'translations'
+              ) THEN
+                RAISE EXCEPTION 'DRIFT: packages.translations missing';
+              END IF;
+            END \$\$;
+          "

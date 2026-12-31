@@ -2,6 +2,7 @@ import { getSupabaseClient } from '../../config/supabase';
 import { AppError } from '../../types/api';
 import { cachedCatalogQuery } from '../../utils/catalogCache';
 import { throwDbError } from '../../utils/dbError';
+import type { PaginatedResult } from '../../utils/pagination';
 import { sanitizePostgrestSearch } from '../../utils/sanitize';
 import type {
   AdminTripPlansQuery,
@@ -112,6 +113,73 @@ export async function listAdminTripPlans(
       if (error) throwDbError(error, 'Failed to list trip plans');
 
       return ((data ?? []) as TripPlanRow[]).map(mapAdminTripPlan);
+    },
+    30_000,
+    120_000
+  );
+}
+
+/**
+ * True SQL-paginated listing using PostgREST `.range(from, to)` + `{ count: 'exact' }`.
+ * Eliminates the 1,000-row PostgREST truncation cliff for growing trip-plan tables.
+ */
+export async function listAdminTripPlansPaginated(
+  query: AdminTripPlansQuery
+): Promise<PaginatedResult<AdminTripPlanDto>> {
+  if (query.page === undefined && query.limit === undefined) {
+    const items = await listAdminTripPlans(query);
+    return { data: items, total: items.length };
+  }
+
+  const limit = Math.min(100, Math.max(1, query.limit ?? 20));
+  const page = Math.max(1, query.page ?? 1);
+  const from = (page - 1) * limit;
+  const to = from + limit - 1;
+  const cacheKey = `admin:trip-plans:page:${query.status ?? 'all'}:${query.q ?? ''}:${page}:${limit}`;
+
+  return cachedCatalogQuery(
+    cacheKey,
+    async () => {
+      const supabase = getSupabaseClient();
+      let req = supabase.from('trip_plans').select('*', { count: 'exact' });
+
+      if (query.status) {
+        req = req.eq('status', query.status);
+      }
+
+      if (query.q) {
+        const pattern = sanitizePostgrestSearch(query.q);
+        if (!pattern) {
+          return {
+            data: [],
+            total: 0,
+            pagination: { page, limit, total: 0, totalPages: 0, hasMore: false },
+          };
+        }
+        req = req.or(`full_name.ilike.${pattern},email.ilike.${pattern}`);
+      }
+
+      const { data, count, error } = await req
+        .order('created_at', { ascending: false })
+        .range(from, to);
+
+      if (error) throwDbError(error, 'Failed to list trip plans');
+
+      const mapped = ((data ?? []) as TripPlanRow[]).map(mapAdminTripPlan);
+      const total = typeof count === 'number' ? count : mapped.length;
+      const totalPages = total === 0 ? 0 : Math.ceil(total / limit);
+
+      return {
+        data: mapped,
+        total,
+        pagination: {
+          page,
+          limit,
+          total,
+          totalPages,
+          hasMore: page < totalPages,
+        },
+      };
     },
     30_000,
     120_000

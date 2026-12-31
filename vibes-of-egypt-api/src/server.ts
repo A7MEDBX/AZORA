@@ -8,9 +8,20 @@ import { listActiveSpecialOffers } from './services/offer.service';
 import { listPackages } from './services/package.service';
 import { listApprovedReviews } from './services/review.service';
 import { listTours } from './services/tour.service';
+import { drainBackgroundTasks } from './utils/backgroundTasks';
+import { logger } from './utils/logger';
+
+function isServerlessRuntime(): boolean {
+  return Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+}
 
 async function warmPublicCatalogCache(): Promise<void> {
-  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY || env.NODE_ENV === 'test') {
+  if (
+    !env.SUPABASE_URL ||
+    !env.SUPABASE_SERVICE_ROLE_KEY ||
+    env.NODE_ENV === 'test' ||
+    isServerlessRuntime()
+  ) {
     return;
   }
   const start = Date.now();
@@ -27,17 +38,15 @@ async function warmPublicCatalogCache(): Promise<void> {
       listJournalArticles({ lang: 'en' }, warmOpts),
       listApprovedReviews({}),
     ]);
-    console.log(`[vibes-of-egypt-api] Catalog cache warmed in ${Date.now() - start}ms`);
+    logger.info('catalog_cache_warmed', { durationMs: Date.now() - start });
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
-    console.warn(`[vibes-of-egypt-api] Non-fatal cache warmup skipped: ${msg}`);
+    logger.warn('catalog_cache_warmup_skipped', { error: msg });
   }
 }
 
 const server = app.listen(env.PORT, () => {
-  console.log(
-    `[vibes-of-egypt-api] Server listening on port ${env.PORT} (${env.NODE_ENV})`
-  );
+  logger.info('server_listening', { port: env.PORT, nodeEnv: env.NODE_ENV });
   void warmPublicCatalogCache();
 });
 
@@ -46,29 +55,37 @@ server.keepAliveTimeout = 65_000;
 server.headersTimeout = 66_000;
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
+const BACKGROUND_DRAIN_TIMEOUT_MS = 5_000;
 let isShuttingDown = false;
 
 function shutdown(signal: string): void {
   if (isShuttingDown) return;
   isShuttingDown = true;
 
-  console.log(`[vibes-of-egypt-api] Received ${signal}, shutting down gracefully...`);
+  logger.info('server_shutdown_started', { signal });
 
   const forceExitTimer = setTimeout(() => {
-    console.error(
-      `[vibes-of-egypt-api] Graceful shutdown timed out after ${SHUTDOWN_TIMEOUT_MS}ms; forcing exit.`
-    );
+    logger.error('server_shutdown_timeout', { timeoutMs: SHUTDOWN_TIMEOUT_MS });
     process.exit(1);
   }, SHUTDOWN_TIMEOUT_MS);
   forceExitTimer.unref();
 
   server.close((err) => {
-    clearTimeout(forceExitTimer);
     if (err) {
-      console.error('[vibes-of-egypt-api] Error during shutdown:', err.message);
+      clearTimeout(forceExitTimer);
+      logger.error('server_shutdown_error', { error: err.message });
       process.exit(1);
+      return;
     }
-    process.exit(0);
+
+    void drainBackgroundTasks(BACKGROUND_DRAIN_TIMEOUT_MS).then(({ drained, remaining }) => {
+      clearTimeout(forceExitTimer);
+      if (!drained) {
+        logger.warn('background_tasks_drain_incomplete', { remaining });
+      }
+      logger.info('server_shutdown_complete', { signal, drained });
+      process.exit(0);
+    });
   });
 }
 
@@ -77,10 +94,10 @@ process.on('SIGTERM', () => shutdown('SIGTERM'));
 
 process.on('unhandledRejection', (reason) => {
   const message = reason instanceof Error ? reason.message : String(reason);
-  console.error('[vibes-of-egypt-api] Unhandled promise rejection:', message);
+  logger.error('unhandled_rejection', { error: message });
 });
 
 process.on('uncaughtException', (err) => {
-  console.error('[vibes-of-egypt-api] Uncaught exception:', err.message);
+  logger.error('uncaught_exception', { error: err.message });
   shutdown('uncaughtException');
 });

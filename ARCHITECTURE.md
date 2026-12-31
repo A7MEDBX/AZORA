@@ -4,7 +4,7 @@
 **Vibes of Egypt** is a premium Egypt tourism web application showcasing destinations, tours, travel packages, Nile cruises, and curated experiences, with conversion-focused inquiry and custom trip-planning flows.
 
 - **Design Source of Truth:** Approved Google Stitch screens + `DESIGN.md`
-- **Current Phase:** Production-ready Frontend (Typed local data, API-ready architecture — NO backend or database yet)
+- **Current Phase:** Full-Stack Production Architecture (`vibes-of-egypt-web` + `vibes-of-egypt-admin` + `vibes-of-egypt-api` backed by Supabase PostgreSQL & Cloudinary CDN; see `docs/DISASTER_RECOVERY_RUNBOOK.md` for operational procedures)
 - **Market:** Egypt exclusively
 - **Brand:** Vibes of Egypt (preserve the official supplied logo across all implementations)
 

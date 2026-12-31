@@ -1,9 +1,37 @@
-import { defineConfig } from 'vite';
+import fs from 'node:fs';
+import path from 'node:path';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
-import path from 'path';
+
+/**
+ * Removes legacy local mock JPEGs (`dist/images/destinations` and `dist/images/tours`, ~6.53 MB)
+ * from production builds when live API + Cloudinary mode is active (`VITE_USE_MOCK_DATA !== 'true'`),
+ * while keeping `dist/images/brand` logos and preserving offline mock development.
+ */
+function pruneUnusedMockImages(): Plugin {
+  let outDir = 'dist';
+  return {
+    name: 'prune-unused-mock-images',
+    apply: 'build',
+    configResolved(resolved) {
+      outDir = resolved.build.outDir;
+    },
+    closeBundle() {
+      if (String(process.env.VITE_USE_MOCK_DATA || 'false').toLowerCase() === 'true') {
+        return;
+      }
+      for (const subdir of ['destinations', 'tours']) {
+        const target = path.resolve(import.meta.dirname, outDir, 'images', subdir);
+        if (fs.existsSync(target)) {
+          fs.rmSync(target, { recursive: true, force: true });
+        }
+      }
+    },
+  };
+}
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), pruneUnusedMockImages()],
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, './src'),

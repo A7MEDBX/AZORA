@@ -7,7 +7,9 @@ import {
 } from '../config/languages';
 import { getSupabaseClient } from '../config/supabase';
 import type { TranslationsMap } from '../types/database';
+import { trackBackgroundTask } from '../utils/backgroundTasks';
 import { invalidateCatalogCacheByPrefix } from '../utils/catalogCache';
+import { logger } from '../utils/logger';
 
 const TABLE_CACHE_PREFIXES: Record<TranslatableTable, string[]> = {
   destinations: ['destinations:', 'home:', 'search:', 'tours:', 'experiences:', 'packages:'],
@@ -542,7 +544,22 @@ export function getActiveTranslationProvider(): TranslationProvider {
 export function isAutoTranslateEnabled(): boolean {
   if (overrideProviderForTests) return true;
   if (env.NODE_ENV === 'test') return false;
-  return env.AUTO_TRANSLATE_ENABLED.toLowerCase() !== 'false';
+  if (env.AUTO_TRANSLATE_ENABLED.toLowerCase() === 'false') return false;
+
+  // In production, disable fragile undocumented third-party scraping fallbacks
+  // unless an official provider (DeepL / Google Cloud / LibreTranslate) is configured
+  // or ALLOW_UNOFFICIAL_TRANSLATE_FALLBACK=true is explicitly opted into.
+  const isProd = env.NODE_ENV === 'production' || process.env.VERCEL_ENV === 'production';
+  const hasOfficialProvider = Boolean(
+    env.DEEPL_API_KEY?.trim() ||
+      env.GOOGLE_TRANSLATE_API_KEY?.trim() ||
+      env.LIBRETRANSLATE_URL?.trim()
+  );
+  if (isProd && !hasOfficialProvider && !env.ALLOW_UNOFFICIAL_TRANSLATE_FALLBACK_ENABLED) {
+    return false;
+  }
+
+  return true;
 }
 
 export function setTranslationProviderForTesting(provider: TranslationProvider | null): void {
@@ -1195,7 +1212,7 @@ export async function ensureRowsTranslatedForLang<
   };
 
   if (options?.nonBlocking) {
-    void runTranslation();
+    trackBackgroundTask(`i18n:read:${table}:${lang}`, runTranslation());
     return rows;
   }
 
@@ -1206,7 +1223,8 @@ export async function ensureRowsTranslatedForLang<
 /**
  * Write-time non-blocking translation trigger for Admin create/update endpoints.
  * Translates all missing target languages in the background, persists to Supabase,
- * and invalidates `catalogCache`. Never blocks or fails the Admin HTTP response.
+ * and invalidates `catalogCache`. Tracked via `trackBackgroundTask` so Vercel
+ * `waitUntil()` and graceful Node shutdown wait for writes to complete.
  */
 export function scheduleRecordTranslation(
   table: TranslatableTable,
@@ -1215,7 +1233,7 @@ export function scheduleRecordTranslation(
 ): void {
   if (!isAutoTranslateEnabled()) return;
 
-  void (async () => {
+  const task = (async () => {
     try {
       await ensureRowTranslated(table, record, targetLanguages, {
         persist: true,
@@ -1243,14 +1261,13 @@ export function scheduleRecordTranslation(
         }
       }
     } catch (err) {
-      console.warn(
-        JSON.stringify({
-          event: 'i18n_write_time_translation_failed',
-          table,
-          rowId: typeof record.id === 'string' ? record.id : undefined,
-          error: err instanceof Error ? err.message : String(err),
-        })
-      );
+      logger.warn('i18n_write_time_translation_failed', {
+        table,
+        rowId: typeof record.id === 'string' ? record.id : undefined,
+        error: err instanceof Error ? err.message : String(err),
+      });
     }
   })();
+
+  trackBackgroundTask(`i18n:write:${table}`, task);
 }

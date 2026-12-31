@@ -43,7 +43,14 @@ function normalizeUrl(url?: string | null): string {
 function uploadBuffer(buffer: Buffer, folder: string, publicId: string): Promise<UploadApiResponse> {
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
-      { folder, public_id: publicId, resource_type: 'image', overwrite: true, invalidate: true },
+      {
+        folder,
+        public_id: publicId,
+        resource_type: 'image',
+        overwrite: true,
+        invalidate: true,
+        transformation: [{ width: 1920, crop: 'limit', quality: 'auto:good' }],
+      },
       (err, res) => {
         if (err || !res) reject(new Error(err?.message ?? 'Upload failed'));
         else resolve(res);

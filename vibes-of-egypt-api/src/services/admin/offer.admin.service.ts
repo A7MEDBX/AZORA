@@ -91,6 +91,7 @@ export async function createAdminOffer(input: CreateOfferInput): Promise<AdminOf
       discounted_price: input.discountedPrice,
       validity_label: input.validity ?? null,
       image_url: input.image,
+      gallery: input.gallery ?? [],
       category: input.category,
       badge: input.badge ?? null,
       target_type: input.targetType,
@@ -146,6 +147,7 @@ export async function updateAdminOffer(
   if (input.discountedPrice !== undefined) updates.discounted_price = input.discountedPrice;
   if (input.validity !== undefined) updates.validity_label = input.validity;
   if (input.image !== undefined) updates.image_url = input.image;
+  if (input.gallery !== undefined) updates.gallery = input.gallery;
   if (input.category !== undefined) updates.category = input.category;
   if (input.badge !== undefined) updates.badge = input.badge;
   if (input.startsAt !== undefined) updates.starts_at = input.startsAt;

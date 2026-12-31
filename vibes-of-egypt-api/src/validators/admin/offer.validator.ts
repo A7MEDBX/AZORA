@@ -19,6 +19,7 @@ const baseOfferFields = z.object({
   discountedPrice: z.coerce.number().min(0),
   validity: z.string().trim().max(200).optional().nullable(),
   image: z.string().trim().min(1).max(2048),
+  gallery: z.array(z.string().trim().min(1).max(2048)).max(20).optional().default([]),
   category: z.string().trim().min(2).max(100),
   badge: z.string().trim().max(80).optional().nullable(),
   targetType: z.enum(OFFER_TARGET_TYPES),

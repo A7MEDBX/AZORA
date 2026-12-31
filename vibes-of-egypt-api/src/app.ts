@@ -6,6 +6,7 @@ import { compressResponse } from './middleware/compress';
 import { errorHandler } from './middleware/errorHandler';
 import { notFound } from './middleware/notFound';
 import { apiRateLimiter } from './middleware/rateLimiter';
+import { requestLogger } from './middleware/requestLogger';
 import apiRoutes from './routes';
 
 const app = express();
@@ -64,12 +65,17 @@ export function isCorsOriginAllowed(
   return false;
 }
 
+// Assign X-Request-Id and emit structured PII-safe HTTP access logs
+app.use(requestLogger);
+
 // CORS configuration (strictly controlled via CORS_ORIGIN env variable)
 app.use(
   cors({
     origin: (origin, callback) => {
       const activeNodeEnv =
-        process.env.NODE_ENV === 'production' ? 'production' : env.NODE_ENV;
+        process.env.VERCEL_ENV === 'production' || process.env.NODE_ENV === 'production'
+          ? 'production'
+          : env.NODE_ENV;
       callback(null, isCorsOriginAllowed(origin, { nodeEnv: activeNodeEnv }));
     },
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],

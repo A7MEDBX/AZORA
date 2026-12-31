@@ -3,6 +3,7 @@ import { ZodError } from 'zod';
 import { env } from '../config/env';
 import { AppError, type ApiErrorResponse } from '../types/api';
 import { mapDbError, type PostgrestLikeError } from '../utils/dbError';
+import { logger } from '../utils/logger';
 
 const PG_ERROR_CODES = new Set(['23505', '23503', '22P02', '23514']);
 
@@ -18,16 +19,32 @@ function isPostgresConstraintError(err: unknown): err is PostgrestLikeError {
 
 export function errorHandler(
   err: unknown,
-  _req: Request,
+  req: Request,
   res: Response<ApiErrorResponse>,
   _next: NextFunction
 ): void {
-  const isProd = env.NODE_ENV === 'production' || process.env.NODE_ENV === 'production';
+  const isProd =
+    env.NODE_ENV === 'production' ||
+    process.env.NODE_ENV === 'production' ||
+    process.env.VERCEL_ENV === 'production';
+
+  // Critical CDN safeguard: never allow 4xx/5xx error responses to inherit public
+  // catalog Cache-Control headers and get cached by Vercel Edge or browsers.
+  if (!res.headersSent) {
+    res.setHeader('Cache-Control', 'private, no-store');
+  }
 
   if (err instanceof AppError) {
     const isServerError = err.statusCode >= 500;
-    if (isServerError && env.NODE_ENV !== 'test') {
-      console.error(`[AppError ${err.statusCode} ${err.code}]`, err.message);
+    if (isServerError) {
+      logger.error('api_app_error', {
+        requestId: req.requestId,
+        method: req.method,
+        path: (req.originalUrl || req.url).split('?')[0],
+        statusCode: err.statusCode,
+        code: err.code,
+        message: err.message,
+      });
     }
 
     const safeMessage =
@@ -83,9 +100,12 @@ export function errorHandler(
     return;
   }
 
-  if (env.NODE_ENV !== 'test') {
-    console.error('[Unhandled Error]', err);
-  }
+  logger.error('api_unhandled_error', {
+    requestId: req.requestId,
+    method: req.method,
+    path: (req.originalUrl || req.url).split('?')[0],
+    error: err,
+  });
 
   res.status(500).json({
     error: {

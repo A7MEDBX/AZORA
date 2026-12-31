@@ -23,7 +23,12 @@ function setPublicCatalogCacheHeaders(req: Request, res: Response, next: NextFun
   if (req.method === 'GET' || req.method === 'HEAD') {
     res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=1800');
     res.vary('Accept-Encoding');
-    res.vary('Accept-Language');
+    // Only vary on Accept-Language when ?lang= is absent; explicit ?lang= is already
+    // part of the URL cache key, avoiding severe Vercel Edge cache fragmentation.
+    const hasExplicitLang = typeof req.query.lang === 'string' && req.query.lang.trim().length > 0;
+    if (!hasExplicitLang) {
+      res.vary('Accept-Language');
+    }
     res.vary('Origin');
   } else {
     res.setHeader('Cache-Control', 'private, no-store');

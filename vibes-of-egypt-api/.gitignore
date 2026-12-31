@@ -1,8 +1,9 @@
 # Dependencies
 node_modules/
 
-# Build output
+# Build & test coverage output
 dist/
+coverage/
 
 # Environment variables
 .env

@@ -22,10 +22,10 @@ export const EXPERIENCE_BASE_COLS =
   'id, destination_id, slug, title, location, category, duration, price, rating, reviews_count, badge, image_url, gallery, description, highlights, practical_info, inquiry_cta, is_featured, is_published, sort_order, created_at, updated_at';
 
 export const OFFER_BASE_COLS =
-  'id, slug, title, discount_label, description, original_price, discounted_price, validity_label, image_url, category, badge, target_type, target_slug, starts_at, ends_at, is_active, sort_order, created_at, updated_at';
+  'id, slug, title, discount_label, description, original_price, discounted_price, validity_label, image_url, gallery, category, badge, target_type, target_slug, starts_at, ends_at, is_active, sort_order, created_at, updated_at';
 
 export const JOURNAL_BASE_COLS =
-  'id, slug, title, excerpt, image_url, category, read_time, published_date, author_name, author_role, author_avatar_url, content, tags, is_featured, is_published, created_at, updated_at';
+  'id, slug, title, excerpt, image_url, gallery, category, read_time, published_date, author_name, author_role, author_avatar_url, content, tags, is_featured, is_published, created_at, updated_at';
 
 // Lightweight search-card projections: omit detail-only blobs (gallery, itinerary,
 // full article content, practical_info, ship_info, inclusions/exclusions) and nested joins.
@@ -45,7 +45,7 @@ export const EXPERIENCE_SEARCH_COLS =
   'id, destination_id, slug, title, location, category, duration, price, rating, reviews_count, badge, image_url, is_featured, is_published, sort_order, created_at, updated_at';
 
 export const JOURNAL_SEARCH_COLS =
-  'id, slug, title, excerpt, image_url, category, read_time, published_date, author_name, author_role, is_featured, is_published, sort_order, created_at, updated_at';
+  'id, slug, title, excerpt, image_url, category, read_time, published_date, author_name, author_role, is_featured, is_published, created_at, updated_at';
 
 /**
  * Returns the PostgREST JSONB projection fragment for `translations`:

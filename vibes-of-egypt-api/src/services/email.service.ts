@@ -1,11 +1,13 @@
 import nodemailer, { type Transporter } from 'nodemailer';
 import { env } from '../config/env';
+import { getSupabaseClient } from '../config/supabase';
 import {
   renderInquiryNotificationEmail,
   type InquiryEmailField,
   type InquiryNotificationPayload,
   type RenderedEmail,
 } from '../templates/inquiryNotificationEmail';
+import { logger } from '../utils/logger';
 import type { CreateInquiryInput } from '../validators/inquiry.validator';
 import type { CreateTripPlanInput } from '../validators/tripPlan.validator';
 
@@ -603,6 +605,37 @@ export function buildTripPlanEmailPayload(params: {
   };
 }
 
+async function recordFailedNotificationOutbox(params: {
+  recipient: string;
+  subject: string;
+  submissionId?: string | null;
+  category: string;
+  errorMessage: string;
+}): Promise<void> {
+  if (process.env.NODE_ENV === 'test' || !env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    return;
+  }
+  try {
+    const supabase = getSupabaseClient();
+    const { error } = await supabase.from('notification_outbox').insert({
+      channel: 'email',
+      category: params.category,
+      submission_id: params.submissionId ?? null,
+      recipient: params.recipient,
+      subject: params.subject,
+      status: 'failed',
+      attempts: 1,
+      last_error: params.errorMessage.slice(0, 500),
+    });
+    // Silently ignore if Migration 010 (notification_outbox) is not yet applied
+    if (error && error.code !== 'PGRST205') {
+      logger.warn('notification_outbox_insert_failed', { code: error.code });
+    }
+  } catch {
+    // Non-fatal fallback
+  }
+}
+
 /**
  * Dispatches the branded admin inquiry notification email via Hostinger SMTP
  * (Nodemailer) when SMTP_* credentials are configured; otherwise renders and
@@ -629,16 +662,16 @@ export async function sendAdminInquiryNotification(
   }
 
   if (!smtpConfig) {
-    if (process.env.NODE_ENV !== 'test') {
-      const missing: string[] = [];
-      if (!process.env.SMTP_HOST?.trim()) missing.push('SMTP_HOST');
-      if (!process.env.SMTP_USER?.trim()) missing.push('SMTP_USER');
-      const rawPass = process.env.SMTP_PASS?.trim() || '';
-      if (!rawPass || rawPass === 'YOUR_EMAIL_PASSWORD_HERE') missing.push('SMTP_PASS');
-      console.warn(
-        `[email] Hostinger SMTP skipped (log-only). Missing/placeholder env vars: ${missing.join(', ') || 'invalid SMTP_PORT'}`
-      );
-    }
+    const missing: string[] = [];
+    if (!process.env.SMTP_HOST?.trim()) missing.push('SMTP_HOST');
+    if (!process.env.SMTP_USER?.trim()) missing.push('SMTP_USER');
+    const rawPass = process.env.SMTP_PASS?.trim() || '';
+    if (!rawPass || rawPass === 'YOUR_EMAIL_PASSWORD_HERE') missing.push('SMTP_PASS');
+    logger.warn('email_smtp_skipped_log_only', {
+      missingEnvVars: missing.length > 0 ? missing : ['invalid SMTP_PORT'],
+      category: payload.inquiryCategory,
+      submissionId: payload.submissionId ?? undefined,
+    });
     return {
       delivered: false,
       provider: 'log-only',
@@ -647,9 +680,11 @@ export async function sendAdminInquiryNotification(
     };
   }
 
+  const transporter = getSmtpTransporter(smtpConfig);
+  const deadlineMs = options?.timeoutMs ?? DEFAULT_SMTP_DEADLINE_MS;
+  const startedAt = Date.now();
+
   try {
-    const transporter = getSmtpTransporter(smtpConfig);
-    const deadlineMs = options?.timeoutMs ?? DEFAULT_SMTP_DEADLINE_MS;
     const info = await sendMailWithDeadline(
       transporter.sendMail({
         from: smtpConfig.from,
@@ -659,14 +694,16 @@ export async function sendAdminInquiryNotification(
         html: rendered.html,
         text: rendered.text,
       }),
-      deadlineMs
+      Math.max(1, deadlineMs)
     );
 
-    if (process.env.NODE_ENV !== 'test') {
-      console.info(
-        `[email] Hostinger SMTP delivered to ${smtpConfig.to} (replyTo=${rendered.replyTo}, messageId=${info.messageId})`
-      );
-    }
+    // Never log customer email PII (replyTo) to stdout
+    logger.info('email_smtp_delivered', {
+      category: payload.inquiryCategory,
+      submissionId: payload.submissionId ?? undefined,
+      messageId: info.messageId,
+      durationMs: Date.now() - startedAt,
+    });
 
     return {
       delivered: true,
@@ -676,14 +713,36 @@ export async function sendAdminInquiryNotification(
       messageId: info.messageId,
     };
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    console.warn('[email] Hostinger SMTP delivery failed:', message);
+    const lastErrorMessage = err instanceof Error ? err.message : String(err);
+
+    // Always emit sanitized structured warning on SMTP failure (never logging SMTP_PASS or customer email PII)
+    console.warn(
+      JSON.stringify({
+        timestamp: new Date().toISOString(),
+        level: 'warn',
+        service: 'vibes-of-egypt-api',
+        event: 'email_smtp_delivery_failed',
+        category: payload.inquiryCategory,
+        submissionId: payload.submissionId ?? undefined,
+        error: lastErrorMessage,
+        durationMs: Date.now() - startedAt,
+      })
+    );
+
+    await recordFailedNotificationOutbox({
+      recipient: smtpConfig.to,
+      subject: rendered.subject,
+      submissionId: payload.submissionId,
+      category: payload.inquiryCategory,
+      errorMessage: lastErrorMessage,
+    });
+
     return {
       delivered: false,
       provider: 'smtp',
       recipient: smtpConfig.to,
       rendered,
-      error: message,
+      error: lastErrorMessage,
     };
   }
 }

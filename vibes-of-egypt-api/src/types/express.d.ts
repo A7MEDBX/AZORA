@@ -6,6 +6,7 @@ export interface AdminUser {
 declare global {
   namespace Express {
     interface Request {
+      requestId?: string;
       adminUser?: AdminUser;
       adminTokenJti?: string;
       adminTokenExp?: number;

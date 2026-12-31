@@ -44,7 +44,10 @@ const envSchema = z.object({
   LIBRETRANSLATE_URL: z.string().trim().optional().or(z.literal('')),
   LIBRETRANSLATE_API_KEY: z.string().trim().optional().or(z.literal('')),
   AUTO_TRANSLATE_ENABLED: z.string().trim().optional().default('true'),
+  ALLOW_UNOFFICIAL_TRANSLATE_FALLBACK: z.string().trim().optional().default('false'),
   REVIEWS_AUTO_APPROVE: z.string().trim().optional().default('true'),
+  LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).optional(),
+  SENTRY_DSN: z.string().trim().optional().or(z.literal('')),
   SMTP_HOST: z.string().trim().optional().or(z.literal('')),
   SMTP_PORT: z.coerce.number().int().positive().optional().default(465),
   SMTP_SECURE: z.string().trim().optional().default('true'),
@@ -73,13 +76,24 @@ function isWeakPlaceholderSecret(secret: string): boolean {
 }
 
 export function parseAndValidateEnv(rawEnv: Record<string, string | undefined>) {
-  // Treat Vercel production deployments as production even if NODE_ENV was omitted
+  // Vercel production deployments MUST enforce production posture even if a stale
+  // NODE_ENV=development variable was accidentally configured in Vercel settings.
   const effectiveNodeEnv =
-    rawEnv.NODE_ENV ?? (rawEnv.VERCEL_ENV === 'production' ? 'production' : undefined);
+    rawEnv.VERCEL_ENV === 'production' ? 'production' : rawEnv.NODE_ENV;
+
+  // On Vercel production, requests always traverse Vercel's trusted edge proxy;
+  // default TRUST_PROXY to "1" when unset so per-IP rate limiting reads real client IPs.
+  const effectiveTrustProxy =
+    rawEnv.TRUST_PROXY !== undefined && rawEnv.TRUST_PROXY.trim() !== ''
+      ? rawEnv.TRUST_PROXY
+      : rawEnv.VERCEL_ENV === 'production'
+        ? '1'
+        : undefined;
 
   const parsed = envSchema.safeParse({
     ...rawEnv,
     ...(effectiveNodeEnv !== undefined ? { NODE_ENV: effectiveNodeEnv } : {}),
+    ...(effectiveTrustProxy !== undefined ? { TRUST_PROXY: effectiveTrustProxy } : {}),
   });
 
   if (!parsed.success) {
@@ -127,6 +141,8 @@ export function parseAndValidateEnv(rawEnv: Record<string, string | undefined>) 
     CORS_ORIGINS: corsOrigins,
     TRUST_PROXY_SETTING: parseTrustProxy(parsed.data.TRUST_PROXY),
     REVIEWS_AUTO_APPROVE_ENABLED: parsed.data.REVIEWS_AUTO_APPROVE.toLowerCase() !== 'false',
+    ALLOW_UNOFFICIAL_TRANSLATE_FALLBACK_ENABLED:
+      parsed.data.ALLOW_UNOFFICIAL_TRANSLATE_FALLBACK.toLowerCase() === 'true',
   };
 }
 

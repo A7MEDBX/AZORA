@@ -1,0 +1,43 @@
+name: Scheduled Database Backup (Encrypted pg_dump)
+
+on:
+  schedule:
+    # Daily at 02:00 UTC (04:00 Cairo time)
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+jobs:
+  backup:
+    name: Dump & Encrypt Supabase Database
+    runs-on: ubuntu-latest
+    # Runs only when SUPABASE_DB_URL and BACKUP_ENCRYPTION_PASSPHRASE secrets are configured
+    if: ${{ secrets.SUPABASE_DB_URL != '' && secrets.BACKUP_ENCRYPTION_PASSPHRASE != '' }}
+    steps:
+      - name: Install PostgreSQL 16 client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-16
+
+      - name: Run logical pg_dump and AES-256 encrypt
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          STAMP=$(date -u +"%Y%m%dT%H%M%SZ")
+          DUMP_FILE="vibes-of-egypt-${STAMP}.dump"
+          ENC_FILE="${DUMP_FILE}.enc"
+          pg_dump "$SUPABASE_DB_URL" --format=custom --no-owner --no-acl --schema=public -f "$DUMP_FILE"
+          openssl enc -aes-256-cbc -pbkdf2 -iter 100000 -salt -in "$DUMP_FILE" -out "$ENC_FILE" -pass env:BACKUP_ENCRYPTION_PASSPHRASE
+          sha256sum "$ENC_FILE" > "${ENC_FILE}.sha256"
+          rm -f "$DUMP_FILE"
+          echo "BACKUP_FILE=${ENC_FILE}" >> "$GITHUB_ENV"
+
+      - name: Upload encrypted backup artifact (30-day retention)
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-backup-${{ github.run_number }}
+          path: |
+            ${{ env.BACKUP_FILE }}
+            ${{ env.BACKUP_FILE }}.sha256
+          retention-days: 30

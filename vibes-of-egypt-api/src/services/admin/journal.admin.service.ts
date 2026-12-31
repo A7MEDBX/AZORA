@@ -93,6 +93,7 @@ export async function createAdminJournalArticle(
       title: input.title,
       excerpt: input.excerpt,
       image_url: input.image,
+      gallery: input.gallery ?? [],
       category: input.category,
       read_time: input.readTime,
       published_date: publishedDate,
@@ -128,6 +129,7 @@ export async function updateAdminJournalArticle(
   if (input.title !== undefined) updates.title = input.title;
   if (input.excerpt !== undefined) updates.excerpt = input.excerpt;
   if (input.image !== undefined) updates.image_url = input.image;
+  if (input.gallery !== undefined) updates.gallery = input.gallery;
   if (input.category !== undefined) updates.category = input.category;
   if (input.readTime !== undefined) updates.read_time = input.readTime;
   if (input.author !== undefined) updates.author_name = input.author;

@@ -92,27 +92,82 @@ adminRouter.use(requireAdmin);
 // Revoke current admin session token on logout
 adminRouter.post('/auth/logout', asyncHandler(operationsController.handleAdminLogout));
 
-// Scoped cache invalidation after successful admin mutations so operational updates
-// (inquiries, trip plans, uploads) do not wipe warm public catalog caches.
+// Scoped cache invalidation after successful admin mutations so editing one resource
+// does not wipe unrelated warm catalog caches (preventing cache stampedes).
+const ADMIN_MUTATION_CACHE_PREFIXES: Array<{ match: string; prefixes: string[] }> = [
+  {
+    match: '/inquiries',
+    prefixes: ['admin:inquiries', 'admin:stats', 'admin:notifications'],
+  },
+  {
+    match: '/trip-plans',
+    prefixes: ['admin:trip-plans', 'admin:stats', 'admin:notifications'],
+  },
+  {
+    match: '/reviews',
+    prefixes: ['reviews:', 'home:', 'admin:reviews', 'admin:stats', 'admin:notifications'],
+  },
+  {
+    match: '/destinations',
+    prefixes: [
+      'destinations:',
+      'tours:',
+      'packages:',
+      'experiences:',
+      'home:',
+      'search:',
+      'admin:destinations',
+      'admin:stats',
+    ],
+  },
+  {
+    match: '/tours',
+    prefixes: ['tours:', 'destinations:', 'home:', 'search:', 'admin:tours', 'admin:stats'],
+  },
+  {
+    match: '/packages',
+    prefixes: ['packages:', 'destinations:', 'home:', 'search:', 'admin:packages', 'admin:stats'],
+  },
+  {
+    match: '/cruises',
+    prefixes: ['cruises:', 'home:', 'search:', 'admin:cruises', 'admin:stats'],
+  },
+  {
+    match: '/experiences',
+    prefixes: ['experiences:', 'destinations:', 'home:', 'search:', 'admin:experiences', 'admin:stats'],
+  },
+  {
+    match: '/special-offers',
+    prefixes: [
+      'offers:',
+      'tours:',
+      'packages:',
+      'cruises:',
+      'experiences:',
+      'destinations:',
+      'home:',
+      'search:',
+      'admin:special-offers',
+      'admin:stats',
+    ],
+  },
+  {
+    match: '/journal',
+    prefixes: ['journal:', 'search:', 'admin:journal', 'admin:stats'],
+  },
+];
+
 adminRouter.use((req, res, next) => {
   if (req.method !== 'GET' && req.method !== 'HEAD' && req.method !== 'OPTIONS') {
     res.on('finish', () => {
       if (res.statusCode < 400) {
         const p = req.path;
-        if (p.startsWith('/inquiries')) {
-          invalidateCatalogCacheByPrefix('admin:inquiries', 'admin:stats', 'admin:notifications');
-        } else if (p.startsWith('/trip-plans')) {
-          invalidateCatalogCacheByPrefix('admin:trip-plans', 'admin:stats', 'admin:notifications');
-        } else if (p.startsWith('/reviews')) {
-          invalidateCatalogCacheByPrefix(
-            'reviews:',
-            'home:',
-            'admin:reviews',
-            'admin:stats',
-            'admin:notifications'
-          );
-        } else if (p.startsWith('/uploads') || p.startsWith('/auth')) {
-          // Uploads and auth logout do not alter catalog entries
+        if (p.startsWith('/uploads') || p.startsWith('/auth')) {
+          return;
+        }
+        const matched = ADMIN_MUTATION_CACHE_PREFIXES.find((rule) => p.startsWith(rule.match));
+        if (matched) {
+          invalidateCatalogCacheByPrefix(...matched.prefixes);
         } else {
           invalidateCatalogCache();
         }
@@ -199,7 +254,7 @@ reviewsAdminRouter.delete(
 );
 adminRouter.use('/reviews', reviewsAdminRouter);
 
-// Supabase Storage media uploads
+// Cloudinary Media Storage uploads
 const uploadsAdminRouter = Router();
 uploadsAdminRouter.post('/image', uploadSingleImage, asyncHandler(operationsController.uploadImage));
 uploadsAdminRouter.delete(

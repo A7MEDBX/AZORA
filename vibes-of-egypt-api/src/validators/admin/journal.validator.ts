@@ -14,6 +14,7 @@ export const createJournalSchema = z
     title: z.string().trim().min(2).max(250),
     excerpt: z.string().trim().min(10).max(600),
     image: z.string().trim().min(1).max(2048),
+    gallery: z.array(z.string().trim().min(1).max(2048)).max(20).optional().default([]),
     category: z.string().trim().min(2).max(100),
     readTime: z.string().trim().min(1).max(60),
     publishedAt: isoDateSchema,

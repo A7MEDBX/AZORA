@@ -3,9 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "description": "Root workspace runner for Vibes of Egypt (API, Public Web, Admin Portal, and E2E suite).",
+  "engines": {
+    "node": ">=20.19.0 <23"
+  },
   "scripts": {
-    "dev": "npm run dev:api & npm run dev:web & npm run dev:admin & wait",
-    "dev:all": "npm run dev:api & npm run dev:web & npm run dev:admin & wait",
+    "dev": "node scripts/dev.mjs",
+    "dev:all": "node scripts/dev.mjs",
     "dev:api": "npm --prefix vibes-of-egypt-api run dev",
     "dev:web": "npm --prefix vibes-of-egypt-web run dev",
     "dev:admin": "npm --prefix vibes-of-egypt-admin run dev",

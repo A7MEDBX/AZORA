@@ -5,6 +5,7 @@ import type { ReviewDto } from '../../types/catalog';
 import type { ReviewRow } from '../../types/database';
 import { cachedCatalogQuery } from '../../utils/catalogCache';
 import { throwDbError } from '../../utils/dbError';
+import type { PaginatedResult } from '../../utils/pagination';
 import type {
   AdminReviewsQuery,
   CreateAdminReviewInput,
@@ -55,6 +56,65 @@ export async function listAdminReviews(
       if (error) throwDbError(error, 'Failed to list reviews');
 
       return ((data ?? []) as ReviewRow[]).map(toAdminReviewDto);
+    },
+    30_000,
+    120_000
+  );
+}
+
+/**
+ * True SQL-paginated listing using PostgREST `.range(from, to)` + `{ count: 'exact' }`.
+ * Eliminates the 1,000-row PostgREST truncation cliff for growing reviews tables.
+ */
+export async function listAdminReviewsPaginated(
+  query: AdminReviewsQuery
+): Promise<PaginatedResult<AdminReviewDto>> {
+  if (query.page === undefined && query.limit === undefined) {
+    const items = await listAdminReviews(query);
+    return { data: items, total: items.length };
+  }
+
+  const limit = Math.min(100, Math.max(1, query.limit ?? 20));
+  const page = Math.max(1, query.page ?? 1);
+  const from = (page - 1) * limit;
+  const to = from + limit - 1;
+  const cacheKey = `admin:reviews:page:${query.approved ?? 'all'}:${query.targetType ?? 'all'}:${page}:${limit}`;
+
+  return cachedCatalogQuery(
+    cacheKey,
+    async () => {
+      const supabase = getSupabaseClient();
+      let req = supabase.from('reviews').select('*', { count: 'exact' });
+
+      if (query.approved !== undefined) {
+        req = req.eq('is_approved', query.approved);
+      }
+
+      if (query.targetType) {
+        req = req.eq('entity_type', query.targetType);
+      }
+
+      const { data, count, error } = await req
+        .order('created_at', { ascending: false })
+        .range(from, to);
+
+      if (error) throwDbError(error, 'Failed to list reviews');
+
+      const mapped = ((data ?? []) as ReviewRow[]).map(toAdminReviewDto);
+      const total = typeof count === 'number' ? count : mapped.length;
+      const totalPages = total === 0 ? 0 : Math.ceil(total / limit);
+
+      return {
+        data: mapped,
+        total,
+        pagination: {
+          page,
+          limit,
+          total,
+          totalPages,
+          hasMore: page < totalPages,
+        },
+      };
     },
     30_000,
     120_000
