@@ -30,7 +30,7 @@ export const Footer: React.FC = () => {
 
             <div className={styles.socialRow} aria-label="Social Media">
               <a
-                href="https://instagram.com"
+                href="https://www.instagram.com/vibesofegypt2026?hvrq=MXRwNzMxMW4wOHA="
                 target="_blank"
                 rel="noopener noreferrer"
                 className={styles.socialBtn}
@@ -43,7 +43,7 @@ export const Footer: React.FC = () => {
                 </svg>
               </a>
               <a
-                href="https://facebook.com"
+                href="https://www.facebook.com/share/19zvccL6kF/?mibextid=wwXIfr"
                 target="_blank"
                 rel="noopener noreferrer"
                 className={styles.socialBtn}
