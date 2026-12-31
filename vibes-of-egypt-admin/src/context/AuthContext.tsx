@@ -5,6 +5,7 @@ import {
   clearStoredAdminToken,
   getStoredAdminToken,
   setStoredAdminToken,
+  setUnauthorizedHandler,
 } from '@/api/adminClient';
 import type { AdminUser } from '@/types/admin';
 
@@ -19,41 +20,30 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-function decodeJwtAdminHint(token: string): AdminUser | null {
-  try {
-    const parts = token.split('.');
-    if (parts.length !== 3) return null;
-    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
-    const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
-    const decoded = JSON.parse(window.atob(padded)) as Record<string, unknown>;
-    if (typeof decoded.exp === 'number' && decoded.exp * 1000 <= Date.now()) {
-      return null;
-    }
-    if (decoded.role !== 'admin') return null;
-    const id = typeof decoded.sub === 'string' ? decoded.sub : typeof decoded.id === 'string' ? decoded.id : '';
-    const email = typeof decoded.email === 'string' ? decoded.email : '';
-    if (!id || !email) return null;
-    return { id, email };
-  } catch {
-    return null;
-  }
-}
-
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [adminUser, setAdminUser] = useState<AdminUser | null>(() => {
-    const token = getStoredAdminToken();
-    return token ? decodeJwtAdminHint(token) : null;
-  });
-  const [isLoading, setIsLoading] = useState<boolean>(() => {
-    const token = getStoredAdminToken();
-    if (!token) return false;
-    return decodeJwtAdminHint(token) === null;
-  });
+  // Never grant access based on unverified client-side JWT decoding; always wait for /me
+  const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(() => Boolean(getStoredAdminToken()));
   const [authError, setAuthError] = useState<string | null>(null);
+
+  const handleUnauthorized = useCallback(() => {
+    clearStoredAdminToken();
+    setAdminUser(null);
+    setAuthError('Your session expired or is invalid. Please sign in again.');
+  }, []);
+
+  useEffect(() => {
+    setUnauthorizedHandler(handleUnauthorized);
+    return () => {
+      setUnauthorizedHandler(null);
+    };
+  }, [handleUnauthorized]);
 
   const verifyAdminSession = useCallback(async (): Promise<AdminUser | null> => {
     try {
-      const res = await adminClient.get<{ data: AdminUser }>('/me');
+      const res = await adminClient.get<{ data: AdminUser }>('/me', undefined, {
+        bypassCache: true,
+      });
       setAdminUser(res.data);
       setAuthError(null);
       return res.data;
@@ -111,6 +101,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const signOut = useCallback(async () => {
+    await adminClient.logout();
     clearStoredAdminToken();
     setAdminUser(null);
     setAuthError(null);

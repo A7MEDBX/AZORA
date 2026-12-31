@@ -1,13 +1,15 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { Container, Accordion } from '@/components/ui';
 import { PageHero } from '@/components/common/PageHero';
 import { PAGE_COVERS } from '@/constants/pageCovers';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { useJsonLd } from '@/hooks/useJsonLd';
+import { buildFaqPageGraph } from '@/utils/structuredData';
 import styles from './Faq.module.css';
 
 export default function FaqPage() {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
 
   usePageMeta({
     title: t('faq_hero_title', 'Frequently Asked Questions'),
@@ -17,10 +19,26 @@ export default function FaqPage() {
     )
   });
 
-  const faqs = [1, 2, 3, 4, 5].map((num) => ({
-    question: t(`faq_q${num}`),
-    answer: t(`faq_a${num}`),
-  }));
+  const faqs = useMemo(
+    () =>
+      [1, 2, 3, 4, 5].map((num) => ({
+        question: t(`faq_q${num}`),
+        answer: t(`faq_a${num}`),
+      })),
+    [t]
+  );
+
+  const faqSchema = useMemo(
+    () =>
+      buildFaqPageGraph({
+        faqs,
+        lang: language,
+        homeLabel: t('nav_home', 'Home'),
+        faqLabel: t('faq_hero_title', 'Frequently Asked Questions'),
+      }),
+    [faqs, language, t]
+  );
+  useJsonLd('page-schema', faqSchema);
 
   return (
     <div className={styles.pageWrap}>

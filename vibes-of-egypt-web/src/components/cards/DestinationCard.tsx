@@ -17,7 +17,7 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
   variant = 'editorial',
   className = '',
 }) => {
-  const { language, t } = useLanguage();
+  const { language, t, localizePath } = useLanguage();
   const displayName = getLocalizedValue(destination, 'name', language);
   const displayCategory = getLocalizedValue(destination, 'category', language);
   const displayBestTime = getLocalizedValue(destination, 'bestTimeToVisit', language);
@@ -31,7 +31,7 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
   if (variant === 'atlas') {
     return (
       <Link
-        to={`/destinations/${destination.slug || destination.id}`}
+        to={localizePath(`/destinations/${destination.slug || destination.id}`)}
         className={`${styles.destinationOverlayCard} ${className}`}
       >
         <img
@@ -63,7 +63,7 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
 
   return (
     <Link
-      to={`/destinations/${destination.slug || destination.id}`}
+      to={localizePath(`/destinations/${destination.slug || destination.id}`)}
       className={`${styles.cardShell} ${className}`}
     >
       <div className={styles.imageWrap}>

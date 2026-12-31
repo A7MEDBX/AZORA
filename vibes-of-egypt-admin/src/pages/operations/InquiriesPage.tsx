@@ -1,10 +1,13 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Mail, Search, Trash2, X } from 'lucide-react';
 import { adminClient } from '@/api/adminClient';
+import { TablePagination } from '@/components/TablePagination';
 import { useNotifications } from '@/context/NotificationsContext';
 import { useToast } from '@/context/ToastContext';
 import type { AdminInquiry, InquiryStatus } from '@/types/admin';
+
+const PAGE_SIZE = 25;
 
 const STATUS_TABS: { label: string; value: 'all' | InquiryStatus }[] = [
   { label: 'All', value: 'all' },
@@ -36,10 +39,12 @@ export const InquiriesPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<'all' | InquiryStatus>('all');
   const [searchTerm, setSearchTerm] = useState('');
+  const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<AdminInquiry | null>(null);
   const [updatingStatus, setUpdatingStatus] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<AdminInquiry | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const hasMountedRef = useRef(false);
   const { showSuccess, showError } = useToast();
   const { refreshNotifications } = useNotifications();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -52,6 +57,7 @@ export const InquiriesPage: React.FC = () => {
         q: searchTerm.trim() || undefined,
       });
       setInquiries(res.data);
+      setPage(1);
     } catch (err: unknown) {
       showError(err instanceof Error ? err.message : 'Failed to load inquiries.');
     } finally {
@@ -60,11 +66,22 @@ export const InquiriesPage: React.FC = () => {
   }, [statusFilter, searchTerm, showError]);
 
   useEffect(() => {
+    // Load immediately on initial mount; debounce only subsequent typing/filter updates
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      void load();
+      return;
+    }
     const timer = window.setTimeout(() => {
       void load();
     }, 200);
     return () => window.clearTimeout(timer);
   }, [load]);
+
+  const visibleInquiries = useMemo(() => {
+    const start = (page - 1) * PAGE_SIZE;
+    return inquiries.slice(start, start + PAGE_SIZE);
+  }, [inquiries, page]);
 
   useEffect(() => {
     const openId = searchParams.get('open');
@@ -179,7 +196,7 @@ export const InquiriesPage: React.FC = () => {
                 </tr>
               </thead>
               <tbody>
-                {inquiries.map((inq) => (
+                {visibleInquiries.map((inq) => (
                   <tr
                     key={inq.id}
                     onClick={() => setSelected(inq)}
@@ -220,6 +237,14 @@ export const InquiriesPage: React.FC = () => {
             </table>
           )}
         </div>
+        {!isLoading && (
+          <TablePagination
+            page={page}
+            pageSize={PAGE_SIZE}
+            totalItems={inquiries.length}
+            onPageChange={setPage}
+          />
+        )}
       </div>
 
       {/* Inquiry Detail Modal */}

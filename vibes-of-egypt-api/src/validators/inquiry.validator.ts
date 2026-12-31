@@ -34,7 +34,7 @@ const isoDateSchema = z
 export const createInquirySchema = z
   .object({
     fullName: z
-      .string({ required_error: 'Full name is required' })
+      .string({ error: 'Full name is required' })
       .transform(sanitizeSingleLine)
       .pipe(
         z
@@ -43,7 +43,7 @@ export const createInquirySchema = z
           .max(120, 'Full name must be at most 120 characters')
       ),
     email: z
-      .string({ required_error: 'Email is required' })
+      .string({ error: 'Email is required' })
       .transform(sanitizeSingleLine)
       .pipe(
         z
@@ -63,7 +63,7 @@ export const createInquirySchema = z
       .pipe(z.string().max(200, 'Subject must be at most 200 characters'))
       .optional(),
     message: z
-      .string({ required_error: 'Message is required' })
+      .string({ error: 'Message is required' })
       .transform(sanitizeMultiline)
       .pipe(
         z
@@ -91,7 +91,7 @@ export const createInquirySchema = z
 
     if (hasType !== hasId) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         path: hasType ? ['targetId'] : ['targetType'],
         message: 'Both targetType and targetId must be provided together',
       });

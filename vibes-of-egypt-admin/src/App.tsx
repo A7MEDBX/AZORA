@@ -1,12 +1,13 @@
 import { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { AdminLayout } from '@/components/AdminLayout';
 import { RequireAdmin } from '@/components/RequireAdmin';
 import { AuthProvider } from '@/context/AuthContext';
-import { NotificationsProvider } from '@/context/NotificationsContext';
 import { ToastProvider } from '@/context/ToastContext';
 
-// Lazy-loaded routes so Recharts and heavy CRUD forms only load when visited
+// Lazy-loaded layout (including NotificationsProvider) & routes so /login stays minimal
+const AuthenticatedAdminLayout = lazy(() =>
+  import('@/components/AdminLayout').then((m) => ({ default: m.AuthenticatedAdminLayout }))
+);
 const DashboardPage = lazy(() =>
   import('@/pages/DashboardPage').then((m) => ({ default: m.DashboardPage }))
 );
@@ -87,15 +88,14 @@ export default function App() {
     <BrowserRouter>
       <ToastProvider>
         <AuthProvider>
-          <NotificationsProvider>
-            <Suspense fallback={<AdminRouteFallback />}>
+          <Suspense fallback={<AdminRouteFallback />}>
             <Routes>
               <Route path="/login" element={<LoginPage />} />
 
               <Route
                 element={
                   <RequireAdmin>
-                    <AdminLayout />
+                    <AuthenticatedAdminLayout />
                   </RequireAdmin>
                 }
               >
@@ -138,8 +138,7 @@ export default function App() {
 
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
-            </Suspense>
-          </NotificationsProvider>
+          </Suspense>
         </AuthProvider>
       </ToastProvider>
     </BrowserRouter>

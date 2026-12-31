@@ -1,73 +1,26 @@
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/context/LanguageContext';
 import { fetchHomePageData, type HomePageData } from '@/services/catalogService';
-import { buildResponsiveImageProps } from '@/utils/imageOptimize';
 import { useAsyncData } from '@/hooks/useAsyncData';
-import { Container, Button, SectionHeading, ReviewsSection, CardGridSkeleton } from '@/components/ui';
+import { Container } from '@/components/ui/Container';
+import { SectionHeading } from '@/components/ui/SectionHeading';
+import { CardGridSkeleton } from '@/components/ui/Skeleton';
 import { Reveal } from '@/components/ui/Reveal';
+import { HeroCarousel } from '@/components/home/HeroCarousel';
 import { WhyVibesSection } from '@/components/home/WhyVibesSection';
 import { StatsCounterSection } from '@/components/home/StatsCounterSection';
 import { VisaLogo, MastercardLogo, PayPalLogo } from '@/components/ui/PaymentLogos';
 import { usePageMeta } from '@/hooks/usePageMeta';
-import {
-  DestinationCard,
-  TourCard,
-  PackageCard,
-  CruiseCard,
-} from '@/components/cards';
+import { DestinationCard } from '@/components/cards/DestinationCard';
+import { TourCard } from '@/components/cards/TourCard';
+import { PackageCard } from '@/components/cards/PackageCard';
+import { CruiseCard } from '@/components/cards/CruiseCard';
 import styles from './Home.module.css';
 
-const HERO_SLIDES = [
-  {
-    id: 'tours',
-    labelKey: 'hero_slide1_label',
-    labelDefault: 'Iconic Tours',
-    headlineKey: 'hero_slide1_headline',
-    headlineDefault: 'Discover the Timeless Wonders of Egypt',
-    subtextKey: 'hero_slide1_subtext',
-    subtextDefault:
-      'Private Egyptologist-led tours through Cairo’s Great Pyramids, ancient Luxor temples, and hidden royal tombs.',
-    image:
-      'https://images.unsplash.com/photo-1503177119275-0aa32b3a9368?auto=format&fit=crop&w=1600&q=80&fm=webp',
-  },
-  {
-    id: 'packages',
-    labelKey: 'hero_slide2_label',
-    labelDefault: 'Luxury Packages',
-    headlineKey: 'hero_slide2_headline',
-    headlineDefault: 'Tailor-Made Egypt Travel Packages',
-    subtextKey: 'hero_slide2_subtext',
-    subtextDefault:
-      'Seamlessly curated multi-day itineraries combining 5-star stays, private transfers, and iconic landmarks.',
-    image:
-      'https://images.unsplash.com/photo-1568322445389-f64ac2515020?auto=format&fit=crop&w=1600&q=80&fm=webp',
-  },
-  {
-    id: 'cruises',
-    labelKey: 'hero_slide3_label',
-    labelDefault: 'Nile Cruises',
-    headlineKey: 'hero_slide3_headline',
-    headlineDefault: 'Sail the Legendary Nile in Pure Elegance',
-    subtextKey: 'hero_slide3_subtext',
-    subtextDefault:
-      'Unwind aboard luxury Nile cruisers and private Dahabiyas between Luxor and Aswan.',
-    image:
-      'https://images.unsplash.com/photo-1572252009286-268acec5ca0a?auto=format&fit=crop&w=1600&q=80&fm=webp',
-  },
-  {
-    id: 'experiences',
-    labelKey: 'hero_slide4_label',
-    labelDefault: 'Unique Experiences',
-    headlineKey: 'hero_slide4_headline',
-    headlineDefault: 'Unforgettable Egyptian Experiences',
-    subtextKey: 'hero_slide4_subtext',
-    subtextDefault:
-      'From sunrise hot air balloons over Luxor to Red Sea diving and starry desert safaris.',
-    image:
-      'https://images.unsplash.com/photo-1539768942893-daf53e448371?auto=format&fit=crop&w=1600&q=80&fm=webp',
-  },
-];
+const ReviewsSection = lazy(() =>
+  import('@/components/ui/ReviewsSection').then((m) => ({ default: m.ReviewsSection }))
+);
 
 const EMPTY_HOME_DATA: HomePageData = {
   destinations: [],
@@ -78,37 +31,17 @@ const EMPTY_HOME_DATA: HomePageData = {
 };
 
 export default function HomePage() {
-  const { language, t } = useLanguage();
+  const { language, t, localizePath } = useLanguage();
   const navigate = useNavigate();
-  const [activeSlide, setActiveSlide] = useState(0);
-  const [mountedSlides, setMountedSlides] = useState<number[]>([0]);
-
-  useEffect(() => {
-    const nextIdx = (activeSlide + 1) % HERO_SLIDES.length;
-    const preloadTimer = window.setTimeout(() => {
-      setMountedSlides((prev) => (prev.includes(nextIdx) ? prev : [...prev, nextIdx]));
-    }, 4500);
-    return () => window.clearTimeout(preloadTimer);
-  }, [activeSlide]);
-
-  useEffect(() => {
-    setMountedSlides((prev) => (prev.includes(activeSlide) ? prev : [...prev, activeSlide]));
-  }, [activeSlide]);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 6500);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  const currentSlide = HERO_SLIDES[activeSlide];
 
   usePageMeta({
-    title: t('hero_badge', 'Curated Egyptian Luxury'),
+    title: t(
+      'home_seo_title',
+      'Egypt Private Tours, Luxury Nile Cruises & Travel Packages | Vibes of Egypt'
+    ),
     description: t(
-      'hero_subtitle',
-      'Experience the timeless majesty of Egypt with bespoke private tours, luxury Nile Dahabiya charters, and curated cultural expeditions.'
+      'home_seo_desc',
+      'Explore Egypt with licensed Egyptologists on bespoke private Cairo, Luxor & Aswan tours, 5-star Nile cruises, boutique Dahabiyas, and tailor-made packages.'
     ),
   });
 
@@ -151,87 +84,22 @@ export default function HomePage() {
     }
     const qs = params.toString();
     if (qs) {
-      navigate(`/search?${qs}`);
+      navigate(localizePath(`/search?${qs}`));
       return;
     }
-    navigate('/search');
+    navigate(localizePath('/search'));
   };
 
   return (
     <div className={styles.homeContainer}>
-      {/* Full-Screen Cinematic 4-Slide Hero Section */}
-      <section className={styles.heroSection}>
-        <div className={styles.heroSlidesTrack} aria-hidden="true">
-          {HERO_SLIDES.map((slide, idx) =>
-            mountedSlides.includes(idx) ? (
-              <img
-                key={slide.id}
-                {...buildResponsiveImageProps(slide.image, 'hero')}
-                alt=""
-                className={`${styles.heroSlideBg} ${idx === activeSlide ? styles.heroSlideBgActive : ''
-                  }`}
-                loading={idx === 0 ? 'eager' : 'lazy'}
-                fetchPriority={idx === 0 ? 'high' : 'low'}
-                decoding={idx === 0 ? 'sync' : 'async'}
-              />
-            ) : null
-          )}
-        </div>
-        <div className={styles.heroOverlay} />
-
-        <Container size="standard" className={styles.heroContent}>
-          <div key={currentSlide.id} className={styles.heroCopyBlock}>
-            <div className={styles.heroBadge}>
-              <span className={styles.goldDot} />
-              <span>{t(currentSlide.labelKey, currentSlide.labelDefault)}</span>
-            </div>
-            <h1 className={styles.heroTitle}>
-              {t(currentSlide.headlineKey, currentSlide.headlineDefault)}
-            </h1>
-            <p className={styles.heroSubtitle}>
-              {t(currentSlide.subtextKey, currentSlide.subtextDefault)}
-            </p>
-          </div>
-
-          <div className={styles.heroCtaGroup}>
-            <Button to="/filter" variant="primary" size="lg">
-              {t('btn_filter_trips', 'Filter Trips')}
-            </Button>
-            <Button to="/packages" variant="secondary" size="lg">
-              {t('btn_explore_packages', 'Explore Packages')}
-            </Button>
-            <Button to="/tours" variant="secondary" size="lg">
-              {t('btn_explore_tours', 'Explore Tours')}
-            </Button>
-          </div>
-
-          {/* Subtle Modern Slide Progress Indicators */}
-          <div className={styles.heroSlideIndicators} role="tablist" aria-label="Hero showcase slides">
-            {HERO_SLIDES.map((slide, idx) => (
-              <button
-                key={slide.id}
-                type="button"
-                role="tab"
-                aria-selected={idx === activeSlide}
-                onClick={() => setActiveSlide(idx)}
-                className={`${styles.slideIndicatorBtn} ${idx === activeSlide ? styles.slideIndicatorActive : ''
-                  }`}
-              >
-                <span className={styles.slideIndicatorLabel}>
-                  {t(slide.labelKey, slide.labelDefault)}
-                </span>
-                <span className={styles.slideIndicatorTrack}>
-                  <span key={`${slide.id}-${activeSlide}`} className={styles.slideIndicatorBar} />
-                </span>
-              </button>
-            ))}
-          </div>
-
+      {/* Isolated Full-Screen Cinematic 4-Slide Hero Section */}
+      <HeroCarousel>
           {/* Quick Search Bar */}
           <form onSubmit={handleQuickSearch} className={styles.searchBar}>
             <div className={styles.searchField}>
-              <label>{t('search_city', 'Destination')}</label>
+              <label htmlFor="home-search-city">{t('search_city', 'Destination')}</label>
               <select
+                id="home-search-city"
                 value={searchCity}
                 onChange={e => setSearchCity(e.target.value)}
               >
@@ -245,8 +113,9 @@ export default function HomePage() {
             </div>
             <div className={styles.searchDivider}></div>
             <div className={styles.searchField}>
-              <label>{t('search_category', 'Experience Type')}</label>
+              <label htmlFor="home-search-category">{t('search_category', 'Experience Type')}</label>
               <select
+                id="home-search-category"
                 value={searchCategory}
                 onChange={e => setSearchCategory(e.target.value)}
               >
@@ -258,8 +127,9 @@ export default function HomePage() {
             </div>
             <div className={styles.searchDivider}></div>
             <div className={styles.searchField}>
-              <label>{t('search_duration', 'Duration')}</label>
+              <label htmlFor="home-search-duration">{t('search_duration', 'Duration')}</label>
               <select
+                id="home-search-duration"
                 value={searchDuration}
                 onChange={e => setSearchDuration(e.target.value)}
               >
@@ -274,8 +144,7 @@ export default function HomePage() {
               {t('search_btn', 'Find Experiences')}
             </button>
           </form>
-        </Container>
-      </section>
+      </HeroCarousel>
 
       {/* Featured Destinations Section */}
       <section className={styles.section}>
@@ -293,7 +162,7 @@ export default function HomePage() {
                 />
                 <span className={styles.sectionGoldLine} aria-hidden="true" />
               </div>
-              <Link to="/destinations" className={styles.viewAllLink}>
+              <Link to={localizePath('/destinations')} className={styles.viewAllLink}>
                 <span>{t('sec_destinations_view_all', 'View All Destinations')}</span>
                 <span className={styles.viewAllArrow} aria-hidden="true">→</span>
               </Link>
@@ -328,7 +197,7 @@ export default function HomePage() {
                 />
                 <span className={styles.sectionGoldLine} aria-hidden="true" />
               </div>
-              <Link to="/tours" className={styles.viewAllLink}>
+              <Link to={localizePath('/tours')} className={styles.viewAllLink}>
                 <span>{t('sec_tours_view_all', 'View All Tours')}</span>
                 <span className={styles.viewAllArrow} aria-hidden="true">→</span>
               </Link>
@@ -363,7 +232,7 @@ export default function HomePage() {
                 />
                 <span className={styles.sectionGoldLine} aria-hidden="true" />
               </div>
-              <Link to="/packages" className={styles.viewAllLink}>
+              <Link to={localizePath('/packages')} className={styles.viewAllLink}>
                 <span>{t('sec_packages_view_all', 'View All Packages')}</span>
                 <span className={styles.viewAllArrow} aria-hidden="true">→</span>
               </Link>
@@ -398,7 +267,7 @@ export default function HomePage() {
                 />
                 <span className={styles.sectionGoldLine} aria-hidden="true" />
               </div>
-              <Link to="/nile-cruises" className={styles.viewAllLink}>
+              <Link to={localizePath('/nile-cruises')} className={styles.viewAllLink}>
                 <span>{t('sec_cruises_view_all', 'View All Cruises')}</span>
                 <span className={styles.viewAllArrow} aria-hidden="true">→</span>
               </Link>
@@ -417,19 +286,21 @@ export default function HomePage() {
         </Container>
       </section>
 
-      {/* Top Traveler Reviews */}
+      {/* Top Traveler Reviews (lazy-loaded below the fold) */}
       {topReviews && topReviews.length > 0 && (
         <section className={styles.section}>
           <Container size="standard">
             <Reveal>
-              <ReviewsSection
-                reviews={topReviews}
-                title={t('sec_reviews_title', 'Top Traveler Reviews')}
-                subtitle={t(
-                  'sec_reviews_subtitle',
-                  'Authentic reflections from guests who explored Egypt with our private Egyptologists.'
-                )}
-              />
+              <Suspense fallback={null}>
+                <ReviewsSection
+                  reviews={topReviews}
+                  title={t('sec_reviews_title', 'Top Traveler Reviews')}
+                  subtitle={t(
+                    'sec_reviews_subtitle',
+                    'Authentic reflections from guests who explored Egypt with our private Egyptologists.'
+                  )}
+                />
+              </Suspense>
             </Reveal>
           </Container>
         </section>

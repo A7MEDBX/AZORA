@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useLanguage } from '@/context/LanguageContext';
+import { stripLocalePrefix } from '@/config/seo';
 import {
   MAIN_NAV_ITEMS,
   DESTINATIONS_MEGA_MENU,
@@ -17,8 +18,9 @@ export interface NavigationProps {
 type DropdownKey = 'destinations' | 'tours' | 'nile-experiences' | null;
 
 export const Navigation: React.FC<NavigationProps> = ({ className = '' }) => {
-  const { t } = useLanguage();
-  const { pathname } = useLocation();
+  const { t, localizePath } = useLanguage();
+  const { pathname: rawPathname } = useLocation();
+  const pathname = stripLocalePrefix(rawPathname);
 
   const [activeMenu, setActiveMenu] = useState<DropdownKey>(null);
   const navRef = useRef<HTMLElement>(null);
@@ -82,7 +84,7 @@ export const Navigation: React.FC<NavigationProps> = ({ className = '' }) => {
               onMouseLeave={handleMouseLeave}
             >
               <Link
-                to={item.href}
+                to={localizePath(item.href)}
                 className={`${styles.navLink} ${isActive ? styles.navLinkActive : ''}`}
                 onClick={() => setActiveMenu(null)}
                 aria-expanded={isMenuOpen}
@@ -110,7 +112,7 @@ export const Navigation: React.FC<NavigationProps> = ({ className = '' }) => {
               onMouseLeave={handleMouseLeave}
             >
               <Link
-                to={item.href}
+                to={localizePath(item.href)}
                 className={`${styles.navLink} ${isActive ? styles.navLinkActive : ''}`}
                 onClick={() => setActiveMenu(null)}
                 aria-expanded={isMenuOpen}
@@ -153,7 +155,7 @@ export const Navigation: React.FC<NavigationProps> = ({ className = '' }) => {
                   {NILE_EXPERIENCES_ITEMS.map((sub) => (
                     <Link
                       key={sub.href}
-                      to={sub.href}
+                      to={localizePath(sub.href)}
                       className={styles.compactDropdownItem}
                       onClick={() => setActiveMenu(null)}
                       role="menuitem"
@@ -177,7 +179,7 @@ export const Navigation: React.FC<NavigationProps> = ({ className = '' }) => {
         return (
           <Link
             key={item.id}
-            to={item.href}
+            to={localizePath(item.href)}
             className={`${styles.navLink} ${isActive ? styles.navLinkActive : ''}`}
           >
             {t(item.labelKey, item.defaultLabel)}

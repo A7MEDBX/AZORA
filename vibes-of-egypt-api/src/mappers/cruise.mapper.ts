@@ -23,7 +23,7 @@ export function mapCruise(row: CruiseRow): CruiseDto {
     images: Array.isArray(row.gallery) ? row.gallery : [],
     gallery: Array.isArray(row.gallery) ? row.gallery : [],
     ...(row.lead ? { lead: row.lead } : {}),
-    description: row.description,
+    description: row.description ?? '',
     highlights: Array.isArray(row.highlights) ? row.highlights : [],
     cabins: row.cabins ?? '',
     amenities: Array.isArray(row.amenities) ? row.amenities : [],

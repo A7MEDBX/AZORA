@@ -86,13 +86,19 @@ vi.mock('../src/services/admin/upload.admin.service', () => ({
 
 import app from '../src/app';
 import { env } from '../src/config/env';
+import { ADMIN_JWT_AUDIENCE, ADMIN_JWT_ISSUER } from '../src/services/admin/auth.admin.service';
 import { invalidateCatalogCache } from '../src/utils/catalogCache';
 
 function makeAdminToken(role: string = 'admin') {
   return jwt.sign(
     { sub: '00000000-0000-0000-0000-000000000001', email: 'admin@vibesofegypt.com', role },
     env.JWT_SECRET,
-    { algorithm: 'HS256', expiresIn: '1h' }
+    {
+      algorithm: 'HS256',
+      expiresIn: '1h',
+      issuer: ADMIN_JWT_ISSUER,
+      audience: ADMIN_JWT_AUDIENCE,
+    }
   );
 }
 

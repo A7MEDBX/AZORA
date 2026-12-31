@@ -14,7 +14,10 @@ export default function SearchPage() {
     description: t(
       'search_page_subtitle',
       'Search across all destinations, private tours, luxury Nile cruises, packages, and curatorial dispatches.'
-    )
+    ),
+    robots: 'noindex, follow',
+    canonicalPath: '/search',
+    includeHreflang: false,
   });
 
   return (
@@ -33,6 +36,7 @@ export default function SearchPage() {
 
       <section style={{ padding: '4rem 0 6rem', background: 'var(--color-bg-primary)' }}>
         <Container size="standard">
+          <h2 className="sr-only">{t('search_results_heading', 'Search Results')}</h2>
           <SearchFeature />
         </Container>
       </section>

@@ -26,9 +26,8 @@ export async function listActiveSpecialOffers(
   const cacheScope = slim ? lang : 'all';
   const selectCols = joinCols(OFFER_BASE_COLS, translationSelectFragment(lang, slim));
 
-  const activeRows = await cachedCatalogQuery(`offers:active:${cacheScope}`, async () => {
+  const cachedRows = await cachedCatalogQuery(`offers:active:${cacheScope}`, async () => {
     const supabase = getSupabaseClient();
-    const nowMs = Date.now();
 
     const { data, error } = await supabase
       .from('special_offers')
@@ -41,21 +40,26 @@ export async function listActiveSpecialOffers(
       throw new AppError(`Failed to fetch special offers: ${error.message}`, 500, 'DATABASE_ERROR');
     }
 
-    return ((data ?? []) as unknown as SpecialOfferRow[])
-      .map((row) => normalizeProjectedRow(row, lang, slim))
-      .filter((offer) => {
-        if (offer.starts_at && new Date(offer.starts_at).getTime() > nowMs) {
-          return false;
-        }
-        if (offer.ends_at && new Date(offer.ends_at).getTime() <= nowMs) {
-          return false;
-        }
-        return true;
-      });
+    return ((data ?? []) as unknown as SpecialOfferRow[]).map((row) =>
+      normalizeProjectedRow(row, lang, slim)
+    );
+  });
+
+  // Evaluate start/end time window against live Date.now() outside cache loader so expired
+  // offers stop applying immediately even within the SWR stale window.
+  const nowMs = Date.now();
+  const activeRows = cachedRows.filter((offer) => {
+    if (offer.starts_at && new Date(offer.starts_at).getTime() > nowMs) {
+      return false;
+    }
+    if (offer.ends_at && new Date(offer.ends_at).getTime() <= nowMs) {
+      return false;
+    }
+    return true;
   });
 
   if (lang !== DEFAULT_LANGUAGE) {
-    await ensureRowsTranslatedForLang('special_offers', activeRows, lang);
+    void ensureRowsTranslatedForLang('special_offers', activeRows, lang, { nonBlocking: true });
   }
 
   const mapped = activeRows.map(mapSpecialOffer);

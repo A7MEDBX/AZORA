@@ -44,26 +44,36 @@ export async function listExperiences(
       let destinationIdFilter: string | undefined;
 
       if (filters.destination && filters.destination.toLowerCase() !== 'all') {
-        const { data: dest, error: destError } = await supabase
-          .from('destinations')
-          .select('id')
-          .eq('slug', filters.destination.toLowerCase())
-          .eq('is_published', true)
-          .maybeSingle();
+        const normalizedSlug = filters.destination.toLowerCase();
+        const cachedDests =
+          peekCachedCatalogQuery<{ rows: Array<{ id: string; slug: string }> }>('destinations:list:en') ??
+          peekCachedCatalogQuery<{ rows: Array<{ id: string; slug: string }> }>('destinations:list:all');
+        const warmDest = cachedDests?.rows?.find((d) => d.slug.toLowerCase() === normalizedSlug);
 
-        if (destError) {
-          throw new AppError(
-            `Failed to resolve destination filter: ${destError.message}`,
-            500,
-            'DATABASE_ERROR'
-          );
+        if (warmDest) {
+          destinationIdFilter = warmDest.id;
+        } else {
+          const { data: dest, error: destError } = await supabase
+            .from('destinations')
+            .select('id')
+            .eq('slug', normalizedSlug)
+            .eq('is_published', true)
+            .maybeSingle();
+
+          if (destError) {
+            throw new AppError(
+              `Failed to resolve destination filter: ${destError.message}`,
+              500,
+              'DATABASE_ERROR'
+            );
+          }
+
+          if (!dest) {
+            return [];
+          }
+
+          destinationIdFilter = (dest as { id: string }).id;
         }
-
-        if (!dest) {
-          return [];
-        }
-
-        destinationIdFilter = (dest as { id: string }).id;
       }
 
       let query = supabase
@@ -99,7 +109,7 @@ export async function listExperiences(
   ]);
 
   if (lang !== DEFAULT_LANGUAGE) {
-    await ensureRowsTranslatedForLang('experiences', rows, lang);
+    void ensureRowsTranslatedForLang('experiences', rows, lang, { nonBlocking: true });
   }
 
   const mapped = rows.map((row) => applyActiveOffer(mapExperience(row), 'experience', offersMap));

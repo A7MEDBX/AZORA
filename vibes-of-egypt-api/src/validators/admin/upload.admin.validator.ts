@@ -20,7 +20,7 @@ export const CLOUDINARY_NAMESPACE = 'vibes-of-egypt';
 export const deleteUploadSchema = z
   .object({
     path: z
-      .string({ required_error: 'Image public_id / path is required' })
+      .string({ error: 'Image public_id / path is required' })
       .trim()
       .min(3, 'Invalid image public_id')
       .max(500, 'Image public_id is too long')

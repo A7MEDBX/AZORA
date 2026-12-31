@@ -20,7 +20,7 @@ export function mapExperience(row: ExperienceRow): ExperienceDto {
     image: row.image_url,
     gallery: Array.isArray(row.gallery) ? row.gallery : [],
     ...(row.badge ? { badge: row.badge } : {}),
-    description: row.description,
+    description: row.description ?? '',
     highlights: Array.isArray(row.highlights) ? row.highlights : [],
     practicalInfo: (row.practical_info ?? {}) as ExperiencePracticalInfoDto,
     ...(row.inquiry_cta ? { inquiryCta: row.inquiry_cta } : {}),

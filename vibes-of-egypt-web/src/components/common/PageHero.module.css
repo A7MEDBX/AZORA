@@ -116,7 +116,6 @@
   position: relative;
   z-index: 3;
   width: 100%;
-  animation: pageHeroReveal 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .alignCenter {

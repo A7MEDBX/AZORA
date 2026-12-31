@@ -1,9 +1,13 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Container, Breadcrumbs, ImageGallery, ReviewsSection } from '@/components/ui';
+import { Container, Breadcrumbs, ImageGallery } from '@/components/ui';
+import { ReviewsSection } from '@/components/ui/ReviewsSection';
 import { PageHero } from '@/components/common/PageHero';
+import { MobileStickyBookingBar } from '@/components/common/MobileStickyBookingBar';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { useJsonLd } from '@/hooks/useJsonLd';
 import { useLanguage } from '@/context/LanguageContext';
+import { buildCruiseGraph } from '@/utils/structuredData';
 import {
   getLocalizedList,
   getLocalizedTransField,
@@ -18,6 +22,12 @@ export const CruiseDetailTemplate: React.FC<CruiseDetailTemplateProps> = ({
   reviews = [],
 }) => {
   const { language, t } = useLanguage();
+  const verifiedReviewCount =
+    reviews.length > 0
+      ? reviews.length
+      : cruise.reviewsCount && cruise.reviewsCount > 0
+      ? cruise.reviewsCount
+      : 0;
   const displayTitle = getLocalizedValue(cruise, 'title', language);
   const displayLead = getLocalizedValue(cruise, 'lead', language);
   const displayDescription = getLocalizedValue(cruise, 'description', language);
@@ -45,10 +55,14 @@ export const CruiseDetailTemplate: React.FC<CruiseDetailTemplateProps> = ({
     cruise.shipInfo?.crewRatio ?? ''
   );
 
+  const metaDesc = displayLead || displayDescription;
   usePageMeta({
-    title: `${displayTitle} — ${t('nav_cruises', 'Nile Cruises')}`,
-    description: displayLead || displayDescription,
-    image: cruise.image
+    title:
+      displayTitle.length > 52
+        ? displayTitle
+        : `${displayTitle} — ${t('nav_cruises', 'Nile Cruises')}`,
+    description: metaDesc,
+    image: cruise.image,
   });
 
   const highlightsList = getLocalizedList(cruise, 'highlights', language);
@@ -57,6 +71,25 @@ export const CruiseDetailTemplate: React.FC<CruiseDetailTemplateProps> = ({
   const localizedPorts = getLocalizedTransList(cruise, 'itineraryPorts', language);
   const localizedActivities = getLocalizedTransList(cruise, 'itineraryActivities', language);
   const localizedDescs = getLocalizedTransList(cruise, 'itineraryDescs', language);
+
+  const cruiseSchema = useMemo(
+    () =>
+      buildCruiseGraph({
+        cruise,
+        title: displayTitle,
+        description: metaDesc,
+        cruiseType: displayCruiseType,
+        lang: language,
+        homeLabel: t('nav_home', 'Home'),
+        cruisesLabel: t('nav_cruises', 'Nile Cruises'),
+        itinerarySteps: itineraryList.map((stop, idx) => ({
+          name: localizedPorts[idx] || stop.port,
+          description: localizedActivities[idx] || localizedDescs[idx] || stop.activity || stop.desc,
+        })),
+      }),
+    [cruise, displayTitle, metaDesc, displayCruiseType, language, t, itineraryList, localizedPorts, localizedActivities, localizedDescs]
+  );
+  useJsonLd('detail-schema', cruiseSchema);
 
   const gallery = Array.from(
     new Set(
@@ -105,9 +138,14 @@ export const CruiseDetailTemplate: React.FC<CruiseDetailTemplateProps> = ({
                 </span>
               )}
               <span className={styles.durationBadge}>⛵ {displayDuration}</span>
-              <span className={styles.ratingBadge}>
-                ⭐ {cruise.rating} ({cruise.reviewsCount || 160} {t('detail_reviews_word', 'reviews')})
-              </span>
+              {cruise.rating ? (
+                <span className={styles.ratingBadge}>
+                  ⭐ {cruise.rating}
+                  {verifiedReviewCount > 0
+                    ? ` (${verifiedReviewCount} ${t('detail_reviews_word', 'reviews')})`
+                    : ''}
+                </span>
+              ) : null}
             </div>
           </>
         }
@@ -307,6 +345,14 @@ export const CruiseDetailTemplate: React.FC<CruiseDetailTemplateProps> = ({
           </div>
         </Container>
       </section>
+
+      <MobileStickyBookingBar
+        overline={t('starting_from', 'Starting from')}
+        price={cruise.price}
+        priceUnit={t('per_cabin', '/ cabin')}
+        ctaLabel={t('detail_request_cabin', 'Request Cabin')}
+        ctaTo={`/plan-your-trip?type=cruise&slug=${encodeURIComponent(cruise.slug || cruise.id)}`}
+      />
     </div>
   );
 };

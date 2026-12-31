@@ -42,7 +42,7 @@ export function mapDestination(row: DestinationRow, tourCount = 0): DestinationD
     tourCount,
     startingPrice: Number(row.starting_price),
     ...(row.short_description ? { shortDescription: row.short_description } : {}),
-    description: row.description,
+    description: row.description ?? '',
     highlights: Array.isArray(row.highlights) ? row.highlights : [],
     gallery: Array.isArray(row.gallery) ? row.gallery : [],
     bestTimeToVisit: row.best_time_to_visit ?? '',

@@ -17,7 +17,7 @@ export const CruiseCard: React.FC<CruiseCardProps> = ({
   className = '',
   actionText,
 }) => {
-  const { language, t } = useLanguage();
+  const { language, t, localizePath } = useLanguage();
   const displayTitle = getLocalizedValue(cruise, 'title', language);
   const vesselType =
     getLocalizedValue(cruise, 'vesselType', language) ||
@@ -123,7 +123,7 @@ export const CruiseCard: React.FC<CruiseCardProps> = ({
               <span className={styles.pricePer}> {t('per_cabin', '/ cabin')}</span>
             </div>
           </div>
-          <Link to={`/nile-cruises/${cruise.slug || cruise.id}`} className={styles.cardActionBtn}>
+          <Link to={localizePath(`/nile-cruises/${cruise.slug || cruise.id}`)} className={styles.cardActionBtn}>
             {buttonLabel}
           </Link>
         </div>

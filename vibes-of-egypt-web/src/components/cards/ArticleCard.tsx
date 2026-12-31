@@ -25,7 +25,7 @@ export interface ArticleCardProps {
 }
 
 export const ArticleCard: React.FC<ArticleCardProps> = ({ article, className = '' }) => {
-  const { language, t } = useLanguage();
+  const { language, t, localizePath } = useLanguage();
   const displayTitle = getLocalizedValue(article, 'title', language);
   const displayExcerpt = getLocalizedValue(article, 'excerpt', language);
   const displayCategory = getLocalizedValue(article, 'category', language);
@@ -59,7 +59,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article, className = '
         <p className={styles.articleExcerpt}>{displayExcerpt}</p>
 
         <Link
-          to={`/journal/${article.slug || article.id}`}
+          to={localizePath(`/journal/${article.slug || article.id}`)}
           className={styles.readMoreLink}
         >
           {t('card_read_article', 'Read Article →')}

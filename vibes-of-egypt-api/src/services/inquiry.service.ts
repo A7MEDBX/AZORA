@@ -1,6 +1,6 @@
 import { getSupabaseClient } from '../config/supabase';
 import { AppError } from '../types/api';
-import { invalidateCatalogCache } from '../utils/catalogCache';
+import { invalidateCatalogCacheByPrefix } from '../utils/catalogCache';
 import type { CreateInquiryInput } from '../validators/inquiry.validator';
 import {
   buildContactInquiryEmailPayload,
@@ -88,7 +88,7 @@ export async function createInquiry(
     );
   }
 
-  invalidateCatalogCache();
+  invalidateCatalogCacheByPrefix('admin:inquiries', 'admin:stats', 'admin:notifications');
 
   // Await email delivery (wrapped safely) so serverless runtimes like Vercel
   // do not freeze/kill the SMTP socket before Hostinger receives the message.

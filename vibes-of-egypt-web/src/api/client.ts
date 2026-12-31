@@ -235,6 +235,23 @@ export function invalidateApiCacheByPrefix(pathPrefix: string): void {
       inFlightGet.delete(key);
     }
   }
+  if (typeof window !== 'undefined' && window.sessionStorage) {
+    try {
+      const sessionPrefix = `${SESSION_CACHE_PREFIX}${fullPrefix}`;
+      const keysToRemove: string[] = [];
+      for (let i = 0; i < window.sessionStorage.length; i += 1) {
+        const key = window.sessionStorage.key(i);
+        if (key && key.startsWith(sessionPrefix)) {
+          keysToRemove.push(key);
+        }
+      }
+      for (const key of keysToRemove) {
+        window.sessionStorage.removeItem(key);
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  }
 }
 
 export async function apiGet<T>(

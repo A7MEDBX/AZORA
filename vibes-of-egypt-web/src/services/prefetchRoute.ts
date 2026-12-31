@@ -1,4 +1,6 @@
 import type { SupportedLanguage } from '@/config/languages';
+import { stripLocalePrefix } from '@/config/seo';
+import { buildResponsiveImageProps } from '@/utils/imageOptimize';
 import {
   fetchCruiseBySlug,
   fetchCruises,
@@ -17,17 +19,67 @@ import {
   fetchTours,
 } from '@/services/catalogService';
 
+const CLD_COVER_BASE =
+  'https://res.cloudinary.com/dvqqyden/image/upload/f_auto,q_auto:good,w_1440,h_810,c_fill,g_auto';
+
+const ROUTE_HERO_PRELOAD_MAP: Record<string, string> = {
+  '/': 'https://images.unsplash.com/photo-1503177119275-0aa32b3a9368?auto=format&fit=crop&w=1600&q=80&fm=webp',
+  '/destinations': `${CLD_COVER_BASE}/v1797242163/vibes-of-egypt/page-covers/destinations.jpg`,
+  '/tours': `${CLD_COVER_BASE}/v1797242167/vibes-of-egypt/page-covers/tours.jpg`,
+  '/packages': `${CLD_COVER_BASE}/v1797242184/vibes-of-egypt/page-covers/packages.jpg`,
+  '/nile-cruises': `${CLD_COVER_BASE}/v1797242187/vibes-of-egypt/page-covers/nile-cruises.jpg`,
+  '/experiences': `${CLD_COVER_BASE}/v1797242201/vibes-of-egypt/page-covers/experiences.jpg`,
+  '/special-offers': `${CLD_COVER_BASE}/v1797242225/vibes-of-egypt/page-covers/special-offers.jpg`,
+  '/journal': `${CLD_COVER_BASE}/v1797242230/vibes-of-egypt/page-covers/journal.jpg`,
+  '/plan-your-trip': `${CLD_COVER_BASE}/v1797242247/vibes-of-egypt/page-covers/plan-your-trip.jpg`,
+  '/about': `${CLD_COVER_BASE}/v1797242248/vibes-of-egypt/page-covers/about.jpg`,
+  '/contact': `${CLD_COVER_BASE}/v1797242262/vibes-of-egypt/page-covers/contact.jpg`,
+  '/filter': `${CLD_COVER_BASE}/v1797242282/vibes-of-egypt/page-covers/filter.jpg`,
+  '/search': `${CLD_COVER_BASE}/v1797242288/vibes-of-egypt/page-covers/search.jpg`,
+  '/travel-tips': `${CLD_COVER_BASE}/v1797242293/vibes-of-egypt/page-covers/travel-tips.jpg`,
+  '/faq': `${CLD_COVER_BASE}/v1797242295/vibes-of-egypt/page-covers/faq.jpg`,
+  '/privacy-policy': `${CLD_COVER_BASE}/v1797242308/vibes-of-egypt/page-covers/privacy-policy.jpg`,
+  '/terms-and-conditions': `${CLD_COVER_BASE}/v1797242329/vibes-of-egypt/page-covers/terms-and-conditions.jpg`,
+  '/cancellation-policy': `${CLD_COVER_BASE}/v1797242342/vibes-of-egypt/page-covers/cancellation-policy.jpg`,
+  '/reviews': `${CLD_COVER_BASE}/v1797242225/vibes-of-egypt/page-covers/special-offers.jpg`,
+};
+
+function preloadHeroImageForPath(path: string): void {
+  if (typeof document === 'undefined') return;
+  const rawHeroUrl = ROUTE_HERO_PRELOAD_MAP[path];
+  if (!rawHeroUrl) return;
+  if (document.querySelector('link[data-voe-hero-preload="true"]')) return;
+
+  const responsive = buildResponsiveImageProps(rawHeroUrl, 'hero');
+  if (!responsive.src) return;
+
+  const link = document.createElement('link');
+  link.rel = 'preload';
+  link.as = 'image';
+  link.href = responsive.src;
+  if (responsive.srcSet) {
+    link.setAttribute('imagesrcset', responsive.srcSet);
+  }
+  if (responsive.sizes) {
+    link.setAttribute('imagesizes', responsive.sizes);
+  }
+  link.setAttribute('fetchpriority', 'high');
+  link.setAttribute('data-voe-hero-preload', 'true');
+  document.head.appendChild(link);
+}
+
 function swallow(promise: Promise<unknown>): void {
   void promise.catch(() => undefined);
 }
 
 /**
- * Fires the active route's catalog API fetch(es) immediately at boot — in
- * parallel with React hydration, lazy route chunk loading, and locale JSON
- * loading — eliminating the ~350–560ms idle gap before API calls start.
+ * Fires the active route's LCP hero image preload & catalog API fetch(es)
+ * immediately at boot — in parallel with React hydration, lazy route chunk
+ * loading, and locale JSON loading — eliminating lazy-chunk LCP waterfalls.
  */
 export function prefetchCurrentRoute(pathname: string, lang: SupportedLanguage): void {
-  const path = pathname.replace(/\/+$/, '') || '/';
+  const path = stripLocalePrefix(pathname);
+  preloadHeroImageForPath(path);
 
   if (path === '/') {
     swallow(fetchHomePageData(lang));

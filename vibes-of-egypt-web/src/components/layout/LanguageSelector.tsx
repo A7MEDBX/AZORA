@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { Link, useInRouterContext, useLocation } from 'react-router-dom';
 import { useLanguage, LANGUAGES } from '@/context/LanguageContext';
 import type { SupportedLanguage } from '@/config/languages';
+import { localizePath } from '@/config/seo';
 import styles from './Navigation.module.css';
 
 const FlagIcon: React.FC<{ code: SupportedLanguage; className?: string }> = ({ code, className }) => {
@@ -72,12 +74,75 @@ export interface LanguageSelectorProps {
   className?: string;
 }
 
+const RouterLanguageMenu: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+  const { language, setLanguage } = useLanguage();
+  const location = useLocation();
+  const currentRelative = `${location.pathname}${location.search}${location.hash}`;
+
+  return (
+    <div className={styles.langMenu} role="listbox">
+      {LANGUAGES.map((lang) => {
+        const targetHref = localizePath(currentRelative, lang.code);
+        return (
+          <Link
+            key={lang.code}
+            to={targetHref}
+            hrefLang={lang.code}
+            lang={lang.code}
+            className={`${styles.langMenuItem} ${
+              language === lang.code ? styles.langMenuItemActive : ''
+            }`}
+            onClick={() => {
+              setLanguage(lang.code);
+              onClose();
+            }}
+            role="option"
+            aria-selected={language === lang.code}
+          >
+            <FlagIcon code={lang.code} className={styles.langFlag} />
+            <span>{lang.nativeName}</span>
+            <span className={styles.langNameEn}>({lang.name})</span>
+          </Link>
+        );
+      })}
+    </div>
+  );
+};
+
+const StandaloneLanguageMenu: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+  const { language, setLanguage } = useLanguage();
+  return (
+    <div className={styles.langMenu} role="listbox">
+      {LANGUAGES.map((lang) => (
+        <button
+          key={lang.code}
+          type="button"
+          className={`${styles.langMenuItem} ${
+            language === lang.code ? styles.langMenuItemActive : ''
+          }`}
+          onClick={() => {
+            setLanguage(lang.code);
+            onClose();
+          }}
+          role="option"
+          aria-selected={language === lang.code}
+        >
+          <FlagIcon code={lang.code} className={styles.langFlag} />
+          <span>{lang.nativeName}</span>
+          <span className={styles.langNameEn}>({lang.name})</span>
+        </button>
+      ))}
+    </div>
+  );
+};
+
 export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ className = '' }) => {
-  const { language, setLanguage, t } = useLanguage();
+  const { language, t } = useLanguage();
+  const inRouter = useInRouterContext();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const currentLang = LANGUAGES.find(l => l.code === language) || LANGUAGES[0];
+  const currentLang = LANGUAGES.find((l) => l.code === language) || LANGUAGES[0];
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -111,7 +176,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ className = 
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
         aria-haspopup="listbox"
-        aria-label={t('nav_select_language', 'Select Language')}
+        aria-label={`${currentLang.code.toUpperCase()} — ${t('nav_select_language', 'Select Language')}`}
       >
         <FlagIcon code={currentLang.code} className={styles.langFlag} />
         <span>{currentLang.code.toUpperCase()}</span>
@@ -119,6 +184,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ className = 
           className={`${styles.chevron} ${isOpen ? styles.chevronOpen : ''}`}
           viewBox="0 0 20 20"
           fill="currentColor"
+          aria-hidden="true"
         >
           <path
             fillRule="evenodd"
@@ -128,29 +194,12 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ className = 
         </svg>
       </button>
 
-      {isOpen && (
-        <div className={styles.langMenu} role="listbox">
-          {LANGUAGES.map(lang => (
-            <button
-              key={lang.code}
-              type="button"
-              className={`${styles.langMenuItem} ${
-                language === lang.code ? styles.langMenuItemActive : ''
-              }`}
-              onClick={() => {
-                setLanguage(lang.code);
-                setIsOpen(false);
-              }}
-              role="option"
-              aria-selected={language === lang.code}
-            >
-              <FlagIcon code={lang.code} className={styles.langFlag} />
-              <span>{lang.nativeName}</span>
-              <span className={styles.langNameEn}>({lang.name})</span>
-            </button>
-          ))}
-        </div>
-      )}
+      {isOpen &&
+        (inRouter ? (
+          <RouterLanguageMenu onClose={() => setIsOpen(false)} />
+        ) : (
+          <StandaloneLanguageMenu onClose={() => setIsOpen(false)} />
+        ))}
     </div>
   );
 };

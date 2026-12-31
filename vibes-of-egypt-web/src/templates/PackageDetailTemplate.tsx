@@ -1,15 +1,18 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Container,
   Breadcrumbs,
   ImageGallery,
   LinkedDestinationsSection,
-  ReviewsSection,
 } from '@/components/ui';
+import { ReviewsSection } from '@/components/ui/ReviewsSection';
 import { PageHero } from '@/components/common/PageHero';
+import { MobileStickyBookingBar } from '@/components/common/MobileStickyBookingBar';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { useJsonLd } from '@/hooks/useJsonLd';
 import { useLanguage } from '@/context/LanguageContext';
+import { buildPackageGraph } from '@/utils/structuredData';
 import { getLocalizedList, getLocalizedValue } from '@/utils/localize';
 import { buildResponsiveImageProps } from '@/utils/imageOptimize';
 import type { PackageDetailTemplateProps } from './types';
@@ -19,7 +22,13 @@ export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({
   packageData,
   reviews = [],
 }) => {
-  const { language, t } = useLanguage();
+  const { language, t, localizePath } = useLanguage();
+  const verifiedReviewCount =
+    reviews.length > 0
+      ? reviews.length
+      : packageData.reviewsCount && packageData.reviewsCount > 0
+      ? packageData.reviewsCount
+      : 0;
   const displayTitle = getLocalizedValue(packageData, 'title', language);
   const displayOverview = getLocalizedValue(packageData, 'overview', language);
   const displayDescription = getLocalizedValue(packageData, 'description', language);
@@ -32,14 +41,37 @@ export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({
   const displayRoute = getLocalizedValue(packageData, 'route', language);
   const displayHotels = getLocalizedValue(packageData, 'hotels', language);
 
+  const metaDesc = displayOverview || displayDescription;
   usePageMeta({
-    title: `${displayTitle} — ${t('nav_packages', 'Tour Packages')}`,
-    description: displayOverview || displayDescription,
-    image: packageData.image
+    title:
+      displayTitle.length > 52
+        ? displayTitle
+        : `${displayTitle} — ${t('nav_packages', 'Tour Packages')}`,
+    description: metaDesc,
+    image: packageData.image,
   });
 
   const highlightsList = getLocalizedList(packageData, 'highlights', language);
   const dailyItinerary = packageData.dailyItinerary || packageData.itinerary || [];
+
+  const packageSchema = useMemo(
+    () =>
+      buildPackageGraph({
+        pkg: packageData,
+        title: displayTitle,
+        description: metaDesc,
+        category: displayCategory,
+        lang: language,
+        homeLabel: t('nav_home', 'Home'),
+        packagesLabel: t('nav_packages', 'Tour Packages'),
+        itinerarySteps: dailyItinerary.map((day) => ({
+          name: getLocalizedValue(day, 'title', language) || day.title,
+          description: getLocalizedValue(day, 'desc', language) || day.desc,
+        })),
+      }),
+    [packageData, displayTitle, metaDesc, displayCategory, language, t, dailyItinerary]
+  );
+  useJsonLd('detail-schema', packageSchema);
   const inclusionsList = getLocalizedList(packageData, 'inclusions', language);
   const exclusionsList = getLocalizedList(packageData, 'exclusions', language);
   const gallery = Array.from(
@@ -89,10 +121,14 @@ export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({
                   {displayDiscount}
                 </span>
               )}
-              <span className={styles.ratingBadge}>
-                ⭐ {packageData.rating} ({packageData.reviewsCount || 420}{' '}
-                {t('detail_verified_reviews_word', 'verified reviews')})
-              </span>
+              {packageData.rating ? (
+                <span className={styles.ratingBadge}>
+                  ⭐ {packageData.rating}
+                  {verifiedReviewCount > 0
+                    ? ` (${verifiedReviewCount} ${t('detail_verified_reviews_word', 'verified reviews')})`
+                    : ''}
+                </span>
+              ) : null}
             </div>
           </>
         }
@@ -190,9 +226,9 @@ export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({
                               <div className={styles.dayMeta}>
                                 {step.destination && (
                                   <Link
-                                    to={`/destinations/${step.destination.slug}`}
+                                    to={localizePath(`/destinations/${step.destination.slug}`)}
                                     style={{
-                                      color: 'var(--color-egyptian-gold)',
+                                      color: 'var(--color-egyptian-gold-text)',
                                       fontWeight: 600,
                                       textDecoration: 'none',
                                     }}
@@ -275,8 +311,8 @@ export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({
                           marginLeft: '0.5rem',
                           padding: '0.15rem 0.55rem',
                           borderRadius: '9999px',
-                          background: 'rgba(220, 38, 38, 0.12)',
-                          color: '#b91c1c',
+                          background: 'rgba(220, 38, 38, 0.28)',
+                          color: '#fecaca',
                           fontSize: '0.72rem',
                           fontWeight: 800,
                           textTransform: 'uppercase',
@@ -290,7 +326,7 @@ export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({
                         <span
                           style={{
                             textDecoration: 'line-through',
-                            color: 'var(--color-gray-400)',
+                            color: 'var(--color-gray-300)',
                             fontSize: '1rem',
                             marginRight: '0.5rem',
                           }}
@@ -341,20 +377,34 @@ export const PackageDetailTemplate: React.FC<PackageDetailTemplateProps> = ({
                 </div>
 
                 <Link
-                  to={`/plan-your-trip?type=package&slug=${encodeURIComponent(packageData.slug || packageData.id)}`}
+                  to={localizePath(`/plan-your-trip?type=package&slug=${encodeURIComponent(packageData.slug || packageData.id)}`)}
                   className={styles.quoteBtn}
                 >
                   {t('detail_request_quotation', 'Request Bespoke Quotation')}
                 </Link>
 
                 <p className={styles.customNote}>
-                  ✦ {t('detail_customizable_note', '100% customizable. You can adjust duration, hotel tiers, and route pacing to your exact preferences.')}
+                  ✦ {t('detail_customizable_note', '100% customizable. You can adjust duration, hotel tiers, and route pacing to your exact preferences.')}{' '}
+                  <Link
+                    to={localizePath('/cancellation-policy')}
+                    style={{ color: 'var(--color-egyptian-gold-light)', textDecoration: 'underline', fontWeight: 600 }}
+                  >
+                    {t('footer_cancellation', 'Cancellation Policy')}
+                  </Link>
                 </p>
               </div>
             </aside>
           </div>
         </Container>
       </section>
+
+      <MobileStickyBookingBar
+        overline={t('starting_from', 'Starting from')}
+        price={packageData.price}
+        priceUnit={t('per_person_slash', '/ person')}
+        ctaLabel={t('detail_request_quotation', 'Request Quotation')}
+        ctaTo={`/plan-your-trip?type=package&slug=${encodeURIComponent(packageData.slug || packageData.id)}`}
+      />
     </div>
   );
 };

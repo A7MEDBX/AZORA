@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/context/LanguageContext';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
 import type { SearchResultItem } from '@/lib/catalog';
 import { searchCatalogApi } from '@/services/catalogService';
 import { buildResponsiveImageProps } from '@/utils/imageOptimize';
-import styles from './Navigation.module.css';
+import styles from './SearchOverlay.module.css';
 
 export interface SearchOverlayProps {
   isOpen: boolean;
@@ -21,12 +22,15 @@ const POPULAR_TERMS = [
 ];
 
 export const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose }) => {
-  const { language, t } = useLanguage();
+  const { language, t, localizePath } = useLanguage();
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResultItem[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useFocusTrap(containerRef, isOpen, onClose);
 
   const translateType = (type: SearchResultItem['type']) => {
     const map: Record<SearchResultItem['type'], string> = {
@@ -104,7 +108,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose })
     e.preventDefault();
     if (!normalizedQuery) return;
     onClose();
-    navigate(`/search?q=${encodeURIComponent(normalizedQuery)}`);
+    navigate(localizePath(`/search?q=${encodeURIComponent(normalizedQuery)}`));
   };
 
   return (
@@ -115,8 +119,9 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose })
       }}
       role="dialog"
       aria-modal="true"
+      aria-label={t('nav_search', 'Search')}
     >
-      <div className={styles.searchContainer}>
+      <div ref={containerRef} className={styles.searchContainer}>
         <form onSubmit={handleSubmit} className={styles.searchBox}>
           <span style={{ fontSize: '1.15rem', opacity: 0.75 }} aria-hidden="true">🔍</span>
           <input
@@ -207,7 +212,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose })
                 {results.map(item => (
                   <Link
                     key={`${item.type}-${item.id}`}
-                    to={item.url}
+                    to={localizePath(item.url)}
                     className={styles.searchResultItem}
                     onClick={onClose}
                     style={{ gap: '0.85rem' }}
@@ -243,7 +248,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose })
                   </Link>
                 ))}
                 <Link
-                  to={`/search?q=${encodeURIComponent(normalizedQuery)}`}
+                  to={localizePath(`/search?q=${encodeURIComponent(normalizedQuery)}`)}
                   onClick={onClose}
                   style={{
                     display: 'block',

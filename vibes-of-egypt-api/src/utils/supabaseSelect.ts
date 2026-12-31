@@ -27,6 +27,26 @@ export const OFFER_BASE_COLS =
 export const JOURNAL_BASE_COLS =
   'id, slug, title, excerpt, image_url, category, read_time, published_date, author_name, author_role, author_avatar_url, content, tags, is_featured, is_published, created_at, updated_at';
 
+// Lightweight search-card projections: omit detail-only blobs (gallery, itinerary,
+// full article content, practical_info, ship_info, inclusions/exclusions) and nested joins.
+export const DESTINATION_SEARCH_COLS =
+  'id, slug, name, arabic_name, tagline, category, image_url, hero_image_url, starting_price, short_description, best_time_to_visit, is_featured, is_published, sort_order, created_at, updated_at';
+
+export const TOUR_SEARCH_COLS =
+  'id, destination_id, slug, title, subheadline, category, city, duration, price, rating, reviews_count, badge, image_url, overview, is_featured, is_published, sort_order, created_at, updated_at';
+
+export const PACKAGE_SEARCH_COLS =
+  'id, slug, title, category, duration, duration_days, duration_nights, price, rating, reviews_count, badge, image_url, route, overview, is_featured, is_published, sort_order, created_at, updated_at';
+
+export const CRUISE_SEARCH_COLS =
+  'id, slug, title, cruise_type, vessel_type, route, capacity, duration, duration_nights, price, rating, reviews_count, badge, image_url, lead, is_featured, is_published, sort_order, created_at, updated_at';
+
+export const EXPERIENCE_SEARCH_COLS =
+  'id, destination_id, slug, title, location, category, duration, price, rating, reviews_count, badge, image_url, is_featured, is_published, sort_order, created_at, updated_at';
+
+export const JOURNAL_SEARCH_COLS =
+  'id, slug, title, excerpt, image_url, category, read_time, published_date, author_name, author_role, is_featured, is_published, sort_order, created_at, updated_at';
+
 /**
  * Returns the PostgREST JSONB projection fragment for `translations`:
  * - When `slim` is false: returns `'translations'` (all languages — backwards compatible).

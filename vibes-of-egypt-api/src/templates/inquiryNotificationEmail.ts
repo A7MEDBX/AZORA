@@ -174,13 +174,44 @@ function renderFieldIconCell(icon: InquiryFieldIcon): string {
   </td>`;
 }
 
+/**
+ * Template-level defense-in-depth validator for href attributes in notification emails.
+ * Only permits safe https:, mailto:, and tel: URIs without control characters.
+ */
+export function sanitizeEmailHref(rawHref: string | undefined): string | null {
+  if (!rawHref) return null;
+  const trimmed = rawHref.trim();
+  if (!trimmed || /[\r\n\t\x00-\x1f]/.test(trimmed)) return null;
+
+  if (trimmed.toLowerCase().startsWith('mailto:')) {
+    const addrPart = trimmed.slice('mailto:'.length);
+    return addrPart.includes('@') && !/[<>"\s]/.test(addrPart) ? trimmed : null;
+  }
+
+  if (trimmed.toLowerCase().startsWith('tel:')) {
+    const phonePart = trimmed.slice('tel:'.length);
+    return /^[+0-9()\-.*#]+$/.test(phonePart) ? trimmed : null;
+  }
+
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:' || parsed.username || parsed.password) {
+      return null;
+    }
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
 function renderFieldRow(field: InquiryEmailField, isLast: boolean): string {
   const borderBottom = isLast ? 'none' : `1px solid ${COLORS.rowDivider}`;
   const escapedLabel = escapeHtml(field.label.replace(/:$/, ''));
   const escapedValue = escapeHtml(field.value);
+  const safeHref = sanitizeEmailHref(field.href);
 
-  const valueHtml = field.href
-    ? `<a href="${escapeHtml(field.href)}" style="color:${COLORS.midnightBlack};text-decoration:none;font-weight:700;">${escapedValue}</a>`
+  const valueHtml = safeHref
+    ? `<a href="${escapeHtml(safeHref)}" style="color:${COLORS.midnightBlack};text-decoration:none;font-weight:700;">${escapedValue}</a>`
     : escapedValue;
 
   return `<tr>

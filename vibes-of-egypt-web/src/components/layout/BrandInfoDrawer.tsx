@@ -1,8 +1,9 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '@/context/LanguageContext';
-import { BrandLogo } from '@/components/ui';
-import styles from './Navigation.module.css';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
+import { BrandLogo } from '@/components/ui/BrandLogo';
+import styles from './BrandInfoDrawer.module.css';
 
 interface BrandInfoDrawerProps {
   isOpen: boolean;
@@ -103,23 +104,20 @@ const ALL_SOCIAL_LINKS = [
 ];
 
 export const BrandInfoDrawer: React.FC<BrandInfoDrawerProps> = ({ isOpen, onClose }) => {
-  const { t } = useLanguage();
+  const { t, localizePath } = useLanguage();
+  const panelRef = useRef<HTMLElement>(null);
+
+  useFocusTrap(panelRef, isOpen, onClose);
 
   useEffect(() => {
     if (!isOpen) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', handleKeyDown);
 
     return () => {
       document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -131,7 +129,7 @@ export const BrandInfoDrawer: React.FC<BrandInfoDrawerProps> = ({ isOpen, onClos
       aria-modal="true"
       aria-label="About Vibes of Egypt"
     >
-      <aside className={styles.brandDrawerPanel} onClick={(e) => e.stopPropagation()}>
+      <aside ref={panelRef} className={styles.brandDrawerPanel} onClick={(e) => e.stopPropagation()}>
         <div className={styles.brandDrawerHeader}>
           <BrandLogo tagline={t('hero_badge', 'Curated Egyptian Luxury')} />
           <button
@@ -158,19 +156,19 @@ export const BrandInfoDrawer: React.FC<BrandInfoDrawerProps> = ({ isOpen, onClos
           </p>
 
           <div className={styles.brandDrawerActionButtons}>
-            <Link to="/about" onClick={onClose} className={styles.brandDrawerPillBtn}>
+            <Link to={localizePath('/about')} onClick={onClose} className={styles.brandDrawerPillBtn}>
               {t('nav_about', 'About Us')}
             </Link>
-            <Link to="/reviews" onClick={onClose} className={styles.brandDrawerPillBtn}>
+            <Link to={localizePath('/reviews')} onClick={onClose} className={styles.brandDrawerPillBtn}>
               {t('nav_reviews', 'Guest Reviews')}
             </Link>
-            <Link to="/contact" onClick={onClose} className={styles.brandDrawerPillBtn}>
+            <Link to={localizePath('/contact')} onClick={onClose} className={styles.brandDrawerPillBtn}>
               {t('nav_contact', 'Contact Us')}
             </Link>
-            <Link to="/privacy-policy" onClick={onClose} className={styles.brandDrawerPillBtnAccent}>
+            <Link to={localizePath('/privacy-policy')} onClick={onClose} className={styles.brandDrawerPillBtnAccent}>
               {t('footer_privacy', 'Privacy Policy')}
             </Link>
-            <Link to="/cancellation-policy" onClick={onClose} className={styles.brandDrawerPillBtnAccent}>
+            <Link to={localizePath('/cancellation-policy')} onClick={onClose} className={styles.brandDrawerPillBtnAccent}>
               {t('footer_cancellation', 'Cancellation Policy')}
             </Link>
           </div>

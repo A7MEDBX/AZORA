@@ -92,7 +92,7 @@ export async function listPackages(
   ]);
 
   if (lang !== DEFAULT_LANGUAGE) {
-    await ensureRowsTranslatedForLang('packages', rows, lang);
+    void ensureRowsTranslatedForLang('packages', rows, lang, { nonBlocking: true });
   }
 
   const mapped = rows.map((row) => applyActiveOffer(mapPackage(row), 'package', offersMap));

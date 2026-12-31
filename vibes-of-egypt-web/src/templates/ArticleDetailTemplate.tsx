@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Container, Breadcrumbs } from '@/components/ui';
 import { PageHero } from '@/components/common/PageHero';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { useJsonLd } from '@/hooks/useJsonLd';
 import { useLanguage } from '@/context/LanguageContext';
+import { buildArticleGraph } from '@/utils/structuredData';
 import { formatLocalizedDate, getLocalizedList, getLocalizedValue } from '@/utils/localize';
 import { buildResponsiveImageProps } from '@/utils/imageOptimize';
 import type { ArticleDetailTemplateProps } from './types';
@@ -13,7 +15,7 @@ export const ArticleDetailTemplate: React.FC<ArticleDetailTemplateProps> = ({
   article,
   relatedArticles = []
 }) => {
-  const { language, t } = useLanguage();
+  const { language, t, localizePath } = useLanguage();
   const displayTitle = getLocalizedValue(article, 'title', language);
   const displayExcerpt = getLocalizedValue(article, 'excerpt', language);
   const displayContent = getLocalizedList(article, 'content', language);
@@ -25,11 +27,28 @@ export const ArticleDetailTemplate: React.FC<ArticleDetailTemplateProps> = ({
   const displayDate = formatLocalizedDate(article.publishedAt || article.date, language);
 
   usePageMeta({
-    title: `${displayTitle} — ${t('nav_journal', 'Travel Journal')}`,
+    title:
+      displayTitle.length > 52
+        ? displayTitle
+        : `${displayTitle} — ${t('nav_journal', 'Travel Journal')}`,
     description: displayExcerpt,
     image: article.image,
-    type: 'article'
+    type: 'article',
   });
+
+  const articleSchema = useMemo(
+    () =>
+      buildArticleGraph({
+        article,
+        title: displayTitle,
+        description: displayExcerpt,
+        lang: language,
+        homeLabel: t('nav_home', 'Home'),
+        journalLabel: t('nav_journal', 'Travel Journal'),
+      }),
+    [article, displayTitle, displayExcerpt, language, t]
+  );
+  useJsonLd('detail-schema', articleSchema);
 
   return (
     <div className={styles.pageWrap}>
@@ -98,9 +117,9 @@ export const ArticleDetailTemplate: React.FC<ArticleDetailTemplateProps> = ({
             {/* Right Column: Related Articles & Planning CTA */}
             <aside className={styles.sidebarCol}>
               <div className={styles.sidebarCard}>
-                <h3 className={styles.sidebarHeading}>
+                <h2 className={styles.sidebarHeading}>
                   {t('detail_related_dispatches', 'Related Dispatches')}
-                </h3>
+                </h2>
 
                 {relatedArticles.length > 0 && (
                   <div className={styles.relatedList}>
@@ -110,7 +129,7 @@ export const ArticleDetailTemplate: React.FC<ArticleDetailTemplateProps> = ({
                       return (
                         <Link
                           key={rel.id}
-                          to={`/journal/${rel.slug || rel.id}`}
+                          to={localizePath(`/journal/${rel.slug || rel.id}`)}
                           className={styles.relatedItem}
                         >
                           <img
@@ -121,7 +140,7 @@ export const ArticleDetailTemplate: React.FC<ArticleDetailTemplateProps> = ({
                             decoding="async"
                           />
                           <div>
-                            <h4 className={styles.relatedTitle}>{relTitle}</h4>
+                            <h3 className={styles.relatedTitle}>{relTitle}</h3>
                             <span className={styles.relatedDate}>{relDate}</span>
                           </div>
                         </Link>
@@ -130,7 +149,7 @@ export const ArticleDetailTemplate: React.FC<ArticleDetailTemplateProps> = ({
                   </div>
                 )}
 
-                <Link to="/plan-your-trip" className={styles.planBtn}>
+                <Link to={localizePath('/plan-your-trip')} className={styles.planBtn}>
                   {t('detail_craft_custom_itinerary', 'Craft Your Custom Itinerary')}
                 </Link>
               </div>

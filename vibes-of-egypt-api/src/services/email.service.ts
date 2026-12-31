@@ -1,4 +1,5 @@
 import nodemailer, { type Transporter } from 'nodemailer';
+import { env } from '../config/env';
 import {
   renderInquiryNotificationEmail,
   type InquiryEmailField,
@@ -93,6 +94,8 @@ function resolveSmtpConfig(): SmtpConfig | null {
   };
 }
 
+export const DEFAULT_SMTP_DEADLINE_MS = 7_000;
+
 function getSmtpTransporter(config: SmtpConfig): Transporter {
   const cacheKey = `${config.host}:${config.port}:${config.secure}:${config.user}`;
   if (cachedTransporter && cachedTransporter.cacheKey === cacheKey) {
@@ -103,9 +106,9 @@ function getSmtpTransporter(config: SmtpConfig): Transporter {
     host: config.host,
     port: config.port,
     secure: config.secure,
-    connectionTimeout: 8000,
-    greetingTimeout: 8000,
-    socketTimeout: 10000,
+    connectionTimeout: 5000,
+    greetingTimeout: 5000,
+    socketTimeout: 6000,
     auth: {
       user: config.user,
       pass: config.pass,
@@ -114,6 +117,26 @@ function getSmtpTransporter(config: SmtpConfig): Transporter {
 
   cachedTransporter = { cacheKey, transporter };
   return transporter;
+}
+
+function sendMailWithDeadline<T>(sendPromise: Promise<T>, timeoutMs: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(new Error(`SMTP delivery timed out after ${timeoutMs}ms`));
+    }, timeoutMs);
+    timer.unref?.();
+
+    sendPromise.then(
+      (result) => {
+        clearTimeout(timer);
+        resolve(result);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      }
+    );
+  });
 }
 
 export function buildContactInquiryEmailPayload(params: {
@@ -229,6 +252,107 @@ function formatDestinationLabel(raw: string): string {
   return trimmed;
 }
 
+const TRUSTED_TRIP_HOSTNAMES = new Set([
+  'vibesofegypt.com',
+  'www.vibesofegypt.com',
+  'vibes-of-egypt.vercel.app',
+]);
+
+const ALLOWED_TRIP_PATH_PREFIXES = [
+  '/tours/',
+  '/packages/',
+  '/nile-cruises/',
+  '/experiences/',
+  '/destinations/',
+  '/special-offers/',
+  '/filter',
+];
+
+const TARGET_TYPE_ROUTE_PREFIX: Record<string, string> = {
+  tour: '/tours',
+  package: '/packages',
+  cruise: '/nile-cruises',
+  experience: '/experiences',
+  destination: '/destinations',
+  offer: '/special-offers',
+};
+
+const SAFE_SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/i;
+
+function getAllowedTripHostnames(): Set<string> {
+  const hosts = new Set(TRUSTED_TRIP_HOSTNAMES);
+  const candidates = [env.PUBLIC_SITE_URL, ...env.CORS_ORIGINS];
+  for (const raw of candidates) {
+    try {
+      const parsed = new URL(raw);
+      if (parsed.protocol === 'https:' && parsed.hostname) {
+        hosts.add(parsed.hostname.toLowerCase());
+      }
+    } catch {
+      // Ignore malformed env origin entries
+    }
+  }
+  return hosts;
+}
+
+/**
+ * Explicit allowlist policy for URLs embedded into admin notification emails:
+ * - HTTPS only (blocks javascript:, data:, vbscript:, file:, and insecure http:)
+ * - Rejects embedded credentials (user:pass@host)
+ * - Restricts hostnames to trusted Vibes of Egypt origins only
+ * - Restricts paths to known public catalog routes and strips query/hash fragments
+ */
+export function validateTrustedTripUrl(rawCandidate: string | null | undefined): string | null {
+  if (!rawCandidate) return null;
+  const trimmed = rawCandidate.trim();
+  if (!trimmed || /[\r\n\t\s<>"]/.test(trimmed)) return null;
+
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return null;
+  }
+
+  if (parsed.protocol !== 'https:') {
+    return null;
+  }
+
+  if (parsed.username || parsed.password) {
+    return null;
+  }
+
+  const hostname = parsed.hostname.toLowerCase();
+  if (!getAllowedTripHostnames().has(hostname)) {
+    return null;
+  }
+
+  const normalizedPath = parsed.pathname.replace(/\/{2,}/g, '/');
+  if (normalizedPath.includes('..')) {
+    return null;
+  }
+
+  const isAllowedPath = ALLOWED_TRIP_PATH_PREFIXES.some(
+    (prefix) => normalizedPath === prefix || normalizedPath.startsWith(prefix)
+  );
+  if (!isAllowedPath) {
+    return null;
+  }
+
+  return `${parsed.origin}${normalizedPath}`;
+}
+
+function buildCanonicalTripUrl(
+  targetType: string | null | undefined,
+  targetSlug: string | null | undefined
+): string | null {
+  if (!targetType || !targetSlug) return null;
+  const prefix = TARGET_TYPE_ROUTE_PREFIX[targetType.trim().toLowerCase()];
+  const slug = targetSlug.trim();
+  if (!prefix || !SAFE_SLUG_REGEX.test(slug)) return null;
+  return validateTrustedTripUrl(`${env.PUBLIC_SITE_URL}${prefix}/${encodeURIComponent(slug)}`);
+}
+
 interface ParsedTripPlanNotes {
   preferredDates?: string;
   travelerType?: string;
@@ -268,10 +392,12 @@ function parseTripPlanNotes(rawNotes: string | null | undefined): ParsedTripPlan
     }
     if (/^URL:/i.test(part)) {
       const candidate = part.replace(/^URL:\s*/i, '').trim();
-      if (/^https?:\/\//i.test(candidate)) {
-        parsed.tripUrl = candidate;
-        continue;
+      const trustedUrl = validateTrustedTripUrl(candidate);
+      if (trustedUrl) {
+        parsed.tripUrl = trustedUrl;
       }
+      // Always consume untrusted URL: directives so injected phishing links never render as hrefs
+      continue;
     }
     if (/^Listed Price:/i.test(part)) {
       parsed.listedPrice = part.replace(/^Listed Price:\s*/i, '').trim();
@@ -315,6 +441,7 @@ export function buildTripPlanEmailPayload(params: {
   } = params;
 
   const targetType = input.targetType ?? input.target_type ?? null;
+  const targetSlug = input.targetSlug ?? input.target_slug ?? null;
   const targetTitle = input.targetTitle ?? input.target_title ?? null;
   const requestMode = input.requestMode ?? input.request_mode ?? 'custom';
 
@@ -324,6 +451,8 @@ export function buildTripPlanEmailPayload(params: {
       : 'Plan Your Journey';
 
   const parsedNotes = parseTripPlanNotes(additionalNotes);
+  const trustedJourneyUrl =
+    buildCanonicalTripUrl(targetType, targetSlug) ?? parsedNotes.tripUrl ?? null;
 
   // Card 1: Customer Information (Contact & Reference)
   const customerFields: InquiryEmailField[] = [
@@ -382,7 +511,7 @@ export function buildTripPlanEmailPayload(params: {
       label: 'Requested Journey',
       value: targetTitle,
       icon: 'tag',
-      ...(parsedNotes.tripUrl ? { href: parsedNotes.tripUrl } : {}),
+      ...(trustedJourneyUrl ? { href: trustedJourneyUrl } : {}),
     });
   }
 
@@ -481,7 +610,7 @@ export function buildTripPlanEmailPayload(params: {
  */
 export async function sendAdminInquiryNotification(
   payload: InquiryNotificationPayload,
-  options?: { allowInTest?: boolean }
+  options?: { allowInTest?: boolean; timeoutMs?: number }
 ): Promise<EmailDeliveryResult> {
   const rendered = renderInquiryNotificationEmail(payload);
   const recipient = resolveRecipientEmail();
@@ -520,14 +649,18 @@ export async function sendAdminInquiryNotification(
 
   try {
     const transporter = getSmtpTransporter(smtpConfig);
-    const info = await transporter.sendMail({
-      from: smtpConfig.from,
-      to: smtpConfig.to,
-      replyTo: rendered.replyTo,
-      subject: rendered.subject,
-      html: rendered.html,
-      text: rendered.text,
-    });
+    const deadlineMs = options?.timeoutMs ?? DEFAULT_SMTP_DEADLINE_MS;
+    const info = await sendMailWithDeadline(
+      transporter.sendMail({
+        from: smtpConfig.from,
+        to: smtpConfig.to,
+        replyTo: rendered.replyTo,
+        subject: rendered.subject,
+        html: rendered.html,
+        text: rendered.text,
+      }),
+      deadlineMs
+    );
 
     if (process.env.NODE_ENV !== 'test') {
       console.info(

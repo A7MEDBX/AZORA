@@ -73,7 +73,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
             <div className={styles.trustScoreRow}>
               <span className={styles.trustScore}>{avgRating}</span>
               <span className={styles.trustOutOf}>/ 5</span>
-              <div className={styles.trustStars} aria-label={`${avgRating} out of 5 average rating`}>
+              <div className={styles.trustStars} role="img" aria-label={`${avgRating} out of 5 average rating`}>
                 {[1, 2, 3, 4, 5].map((n) => (
                   <StarIcon key={n} filled />
                 ))}
@@ -126,7 +126,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
 
               <div className={styles.cardBody}>
                 <div className={styles.cardTop}>
-                  <div className={styles.stars} aria-label={`${stars} out of 5 stars`}>
+                  <div className={styles.stars} role="img" aria-label={`${stars} out of 5 stars`}>
                     {[1, 2, 3, 4, 5].map((n) => (
                       <StarIcon key={n} filled={n <= stars} />
                     ))}

@@ -3,12 +3,32 @@
    Extracted from approved brand guidelines and Stitch designs
    ============================================================ */
 
+/* Metric-matched local fallback fonts to minimize CLS during webfont swap */
+@font-face {
+  font-family: 'Playfair Display Fallback';
+  src: local('Georgia'), local('Times New Roman');
+  ascent-override: 96%;
+  descent-override: 23%;
+  line-gap-override: 0%;
+  size-adjust: 108%;
+}
+
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('Helvetica Neue'), local('Segoe UI');
+  ascent-override: 90%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+  size-adjust: 107%;
+}
+
 :root {
   /* ── Brand Colors ── */
   --color-midnight-black: #171714;
   --color-egyptian-gold: #C99A43;
   --color-egyptian-gold-light: #D4AD65;
   --color-egyptian-gold-dark: #B08835;
+  --color-egyptian-gold-text: #855D14;
   --color-desert-ivory: #F5F0E6;
   --color-desert-ivory-dark: #E8DFD0;
   --color-nile-teal: #176B68;
@@ -37,7 +57,7 @@
   --color-text-muted: var(--color-gray-400);
   --color-text-on-dark: var(--color-desert-ivory);
   --color-text-on-gold: var(--color-midnight-black);
-  --color-text-accent: var(--color-egyptian-gold);
+  --color-text-accent: var(--color-egyptian-gold-text);
   --color-bg-primary: var(--color-pure-white);
   --color-bg-secondary: var(--color-desert-ivory);
   --color-bg-dark: var(--color-midnight-black);
@@ -47,9 +67,9 @@
   --color-border-gold: var(--color-egyptian-gold);
 
   /* ── Typography ── */
-  --font-heading: 'Playfair Display', Georgia, 'Times New Roman', serif;
-  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-accent: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  --font-heading: 'Playfair Display', 'Playfair Display Fallback', Georgia, 'Times New Roman', serif;
+  --font-body: 'Inter', 'Inter Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-accent: 'Cormorant Garamond', 'Playfair Display', 'Playfair Display Fallback', Georgia, serif;
 
   /* ── Font Sizes ── */
   --text-xs: 0.75rem;       /* 12px */

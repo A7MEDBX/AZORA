@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { fetchPackages } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
@@ -8,6 +8,9 @@ import { PageHero } from '@/components/common/PageHero';
 import { PackageCard } from '@/components/cards';
 import { PAGE_COVERS } from '@/constants/pageCovers';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { useJsonLd } from '@/hooks/useJsonLd';
+import { buildCollectionPageGraph } from '@/utils/structuredData';
+import { getLocalizedValue } from '@/utils/localize';
 import styles from './Packages.module.css';
 
 export default function PackagesPage() {
@@ -27,7 +30,27 @@ export default function PackagesPage() {
   });
 
   const list = packages || [];
-  const { visibleItems, hasMore, sentinelRef } = useProgressiveList(list, 9, 9);
+  const { visibleItems, hasMore, sentinelRef } = useProgressiveList(list, 30, 30);
+
+  const collectionSchema = useMemo(
+    () =>
+      buildCollectionPageGraph({
+        path: '/packages',
+        name: t('page_packages_title', 'Comprehensive Tour Packages'),
+        description: t(
+          'page_packages_subtitle',
+          'End-to-end luxury itineraries combining Cairo, Nile Cruises, Abu Simbel, and Red Sea resorts with five-star accommodations and private Egyptologist guides.'
+        ),
+        items: list.map((pkg) => ({
+          name: getLocalizedValue(pkg, 'title', language),
+          path: `/packages/${pkg.slug || pkg.id}`,
+        })),
+        lang: language,
+        homeLabel: t('nav_home', 'Home'),
+      }),
+    [list, language, t]
+  );
+  useJsonLd('page-schema', collectionSchema);
 
   return (
     <div className={styles.pageWrap}>
@@ -45,6 +68,7 @@ export default function PackagesPage() {
 
       <section className={styles.catalogSection}>
         <Container size="standard">
+          <h2 className="sr-only">{t('page_packages_title', 'Comprehensive Tour Packages')}</h2>
           {isLoading && list.length === 0 ? (
             <CardGridSkeleton count={6} columns={3} />
           ) : list.length > 0 ? (

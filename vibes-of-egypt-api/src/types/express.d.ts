@@ -7,6 +7,8 @@ declare global {
   namespace Express {
     interface Request {
       adminUser?: AdminUser;
+      adminTokenJti?: string;
+      adminTokenExp?: number;
     }
   }
 }

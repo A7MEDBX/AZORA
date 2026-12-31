@@ -30,6 +30,40 @@ textarea {
   font-family: inherit;
 }
 
+.skip-link {
+  position: fixed;
+  top: -120px;
+  left: 1rem;
+  z-index: 9999;
+  padding: 0.65rem 1.15rem;
+  border-radius: 999px;
+  background: #0b1222;
+  color: #f8fafc;
+  border: 2px solid var(--gold);
+  font-size: 0.85rem;
+  font-weight: 700;
+  transition: top 0.16s ease;
+}
+
+.skip-link:focus {
+  top: 0.75rem;
+}
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+main:focus {
+  outline: none;
+}
+
+.admin-mobile-menu-btn,
+.admin-sidebar-close,
+.admin-sidebar-backdrop {
+  display: none;
+}
+
 /* ==========================================================================
    Layout Shell & Sidebar
    ========================================================================== */
@@ -1313,19 +1347,59 @@ textarea {
 }
 
 @media (max-width: 960px) {
-  .admin-sidebar {
-    position: static;
-    width: 100%;
-    height: auto;
+  .admin-mobile-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface-elevated);
+    color: var(--text-primary);
+    cursor: pointer;
+    flex-shrink: 0;
   }
-  .admin-shell {
-    flex-direction: column;
+  .admin-sidebar-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .admin-sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 7, 18, 0.72);
+    backdrop-filter: blur(2px);
+    z-index: 45;
+  }
+  .admin-sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(280px, 84vw);
+    transform: translateX(-105%);
+    transition: transform 0.22s ease;
+    z-index: 50;
+  }
+  .admin-sidebar.open {
+    transform: translateX(0);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
   }
   .admin-main {
     margin-left: 0;
   }
   .admin-header {
-    padding: 0 1.25rem;
+    padding: 0 1rem;
   }
   .admin-content {
     padding: 1.25rem;
@@ -1335,6 +1409,16 @@ textarea {
   }
   .form-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 

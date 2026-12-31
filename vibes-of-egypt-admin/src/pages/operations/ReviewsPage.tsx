@@ -1,9 +1,12 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Pencil, Plus, Star, Trash2, X, XCircle } from 'lucide-react';
 import { adminClient, AdminApiError } from '@/api/adminClient';
+import { TablePagination } from '@/components/TablePagination';
 import { useToast } from '@/context/ToastContext';
 import { useNotifications } from '@/context/NotificationsContext';
 import type { AdminReview, ReviewTargetType } from '@/types/admin';
+
+const PAGE_SIZE = 25;
 
 type ApprovedFilter = 'all' | 'false' | 'true';
 
@@ -29,6 +32,7 @@ export const ReviewsPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [approvedFilter, setApprovedFilter] = useState<ApprovedFilter>('all');
   const [targetTypeFilter, setTargetTypeFilter] = useState<'all' | ReviewTargetType>('all');
+  const [page, setPage] = useState(1);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<AdminReview | null>(null);
 
@@ -60,6 +64,7 @@ export const ReviewsPage: React.FC = () => {
         targetType: targetTypeFilter === 'all' ? undefined : targetTypeFilter,
       });
       setReviews(res.data);
+      setPage(1);
     } catch (err: unknown) {
       showError(err instanceof Error ? err.message : 'Failed to load reviews.');
     } finally {
@@ -91,6 +96,11 @@ export const ReviewsPage: React.FC = () => {
       active = false;
     };
   }, [targetType, editingReview]);
+
+  const visibleReviews = useMemo(() => {
+    const start = (page - 1) * PAGE_SIZE;
+    return reviews.slice(start, start + PAGE_SIZE);
+  }, [reviews, page]);
 
   const openCreateModal = () => {
     setEditingReview(null);
@@ -261,7 +271,7 @@ export const ReviewsPage: React.FC = () => {
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              {reviews.map((review) => (
+              {visibleReviews.map((review) => (
                 <div
                   key={review.id}
                   style={{
@@ -373,6 +383,14 @@ export const ReviewsPage: React.FC = () => {
             </div>
           )}
         </div>
+        {!isLoading && (
+          <TablePagination
+            page={page}
+            pageSize={PAGE_SIZE}
+            totalItems={reviews.length}
+            onPageChange={setPage}
+          />
+        )}
       </div>
 
       {/* Add / Edit Review Modal */}

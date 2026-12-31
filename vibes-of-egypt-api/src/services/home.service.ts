@@ -6,6 +6,7 @@ import type {
   ReviewDto,
   TourDto,
 } from '../types/catalog';
+import { cachedCatalogQuery } from '../utils/catalogCache';
 import { listCruises } from './cruise.service';
 import { listDestinations } from './destination.service';
 import type { CatalogReadOptions } from './offer.service';
@@ -25,19 +26,28 @@ export async function getHomePageData(
   lang: SupportedLanguage = DEFAULT_LANGUAGE,
   options?: CatalogReadOptions
 ): Promise<HomePageDataDto> {
-  const [destinations, tours, packages, cruises, reviews] = await Promise.all([
-    listDestinations(lang, options),
-    listTours({ lang }, options),
-    listPackages({ lang }, options),
-    listCruises({ lang }, options),
-    listApprovedReviews({ limit: 6 }),
-  ]);
+  const cacheScope = options?.slimTranslations ? lang : 'all';
 
-  return {
-    destinations: destinations.slice(0, 6),
-    tours: tours.slice(0, 4),
-    packages: packages.slice(0, 3),
-    cruises: cruises.slice(0, 3),
-    reviews: reviews.slice(0, 6),
-  };
+  return cachedCatalogQuery(
+    `home:payload:${cacheScope}`,
+    async () => {
+      const [destinations, tours, packages, cruises, reviews] = await Promise.all([
+        listDestinations(lang, options),
+        listTours({ lang }, options),
+        listPackages({ lang }, options),
+        listCruises({ lang }, options),
+        listApprovedReviews({ limit: 6 }),
+      ]);
+
+      return {
+        destinations: destinations.slice(0, 6),
+        tours: tours.slice(0, 4),
+        packages: packages.slice(0, 3),
+        cruises: cruises.slice(0, 3),
+        reviews: reviews.slice(0, 6),
+      };
+    },
+    120_000,
+    600_000
+  );
 }

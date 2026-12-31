@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { fetchExperiences } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
@@ -8,6 +8,9 @@ import { PageHero } from '@/components/common/PageHero';
 import { ExperienceCard } from '@/components/cards';
 import { PAGE_COVERS } from '@/constants/pageCovers';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { useJsonLd } from '@/hooks/useJsonLd';
+import { buildCollectionPageGraph } from '@/utils/structuredData';
+import { getLocalizedValue } from '@/utils/localize';
 import styles from './Experiences.module.css';
 
 export default function ExperiencesPage() {
@@ -27,7 +30,27 @@ export default function ExperiencesPage() {
   });
 
   const list = experiences || [];
-  const { visibleItems, hasMore, sentinelRef } = useProgressiveList(list, 9, 9);
+  const { visibleItems, hasMore, sentinelRef } = useProgressiveList(list, 30, 30);
+
+  const collectionSchema = useMemo(
+    () =>
+      buildCollectionPageGraph({
+        path: '/experiences',
+        name: t('page_experiences_title', 'Bespoke Egyptian Experiences'),
+        description: t(
+          'page_experiences_subtitle',
+          'Beyond traditional sight-seeing: float in hot air balloons over Luxor at dawn, dive pristine Red Sea coral walls, and savor royal Bedouin dinners under the Sinai stars.'
+        ),
+        items: list.map((exp) => ({
+          name: getLocalizedValue(exp, 'title', language),
+          path: `/experiences/${exp.slug || exp.id}`,
+        })),
+        lang: language,
+        homeLabel: t('nav_home', 'Home'),
+      }),
+    [list, language, t]
+  );
+  useJsonLd('page-schema', collectionSchema);
 
   return (
     <div className={styles.pageWrap}>
@@ -45,6 +68,7 @@ export default function ExperiencesPage() {
 
       <section className={styles.catalogSection}>
         <Container size="standard">
+          <h2 className="sr-only">{t('page_experiences_title', 'Bespoke Egyptian Experiences')}</h2>
           {isLoading && list.length === 0 ? (
             <CardGridSkeleton count={6} columns={3} />
           ) : list.length > 0 ? (

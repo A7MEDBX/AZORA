@@ -206,7 +206,7 @@
 .contactText {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: 0.45rem;
   font-size: 0.84rem;
   color: rgba(245, 240, 230, 0.86);
   line-height: 1.45;
@@ -215,6 +215,10 @@
 .contactText a {
   color: #f5f0e6;
   text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0.15rem 0;
   transition: color 0.18s ease;
 }
 

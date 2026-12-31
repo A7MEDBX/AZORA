@@ -17,7 +17,7 @@ export const PackageCard: React.FC<PackageCardProps> = ({
   className = '',
   actionText,
 }) => {
-  const { language, t } = useLanguage();
+  const { language, t, localizePath } = useLanguage();
   const displayTitle = getLocalizedValue(pkg, 'title', language);
   const displayCategory =
     getLocalizedValue(pkg, 'category', language) || t('card_package_default', 'Package');
@@ -120,7 +120,7 @@ export const PackageCard: React.FC<PackageCardProps> = ({
               <span className={styles.pricePer}> {t('per_person_slash', '/ person')}</span>
             </div>
           </div>
-          <Link to={`/packages/${pkg.slug || pkg.id}`} className={styles.cardActionBtn}>
+          <Link to={localizePath(`/packages/${pkg.slug || pkg.id}`)} className={styles.cardActionBtn}>
             {buttonLabel}
           </Link>
         </div>

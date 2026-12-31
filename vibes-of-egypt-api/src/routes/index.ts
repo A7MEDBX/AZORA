@@ -18,14 +18,25 @@ import tripPlansRoutes from './tripPlans.routes';
 
 const router = Router();
 
-// Allow browsers & shared CDNs to cache briefly and serve stale-while-revalidate for instant reloads
-function setPublicCatalogCacheHeaders(_req: Request, res: Response, next: NextFunction): void {
-  res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=1800');
-  res.vary('Accept-Encoding');
+// Allow browsers & shared CDNs to cache public GET/HEAD catalog reads only
+function setPublicCatalogCacheHeaders(req: Request, res: Response, next: NextFunction): void {
+  if (req.method === 'GET' || req.method === 'HEAD') {
+    res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=1800');
+    res.vary('Accept-Encoding');
+    res.vary('Accept-Language');
+    res.vary('Origin');
+  } else {
+    res.setHeader('Cache-Control', 'private, no-store');
+  }
   next();
 }
 
-router.use('/health', healthRoutes);
+function setNoStoreHeaders(_req: Request, res: Response, next: NextFunction): void {
+  res.setHeader('Cache-Control', 'private, no-store');
+  next();
+}
+
+router.use('/health', setNoStoreHeaders, healthRoutes);
 router.get('/home', setPublicCatalogCacheHeaders, asyncHandler(catalogController.getHomePage));
 router.use('/destinations', setPublicCatalogCacheHeaders, destinationsRoutes);
 router.use('/tours', setPublicCatalogCacheHeaders, toursRoutes);
@@ -37,8 +48,8 @@ router.use('/special-offers', setPublicCatalogCacheHeaders, offersRoutes);
 router.use('/pages', setPublicCatalogCacheHeaders, pagesRoutes);
 router.use('/reviews', setPublicCatalogCacheHeaders, reviewsRoutes);
 router.use('/search', setPublicCatalogCacheHeaders, searchRoutes);
-router.use('/inquiries', inquiriesRoutes);
-router.use('/trip-plans', tripPlansRoutes);
-router.use('/admin', adminRoutes);
+router.use('/inquiries', setNoStoreHeaders, inquiriesRoutes);
+router.use('/trip-plans', setNoStoreHeaders, tripPlansRoutes);
+router.use('/admin', setNoStoreHeaders, adminRoutes);
 
 export default router;

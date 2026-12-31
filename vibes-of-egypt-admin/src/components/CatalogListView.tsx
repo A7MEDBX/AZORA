@@ -1,8 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import type { AdminStatus } from '@/types/admin';
 import { optimizeAdminThumbUrl } from '@/utils/imageThumb';
+import { TablePagination } from './TablePagination';
+
+const PAGE_SIZE = 25;
 
 export interface CatalogListItem {
   id: string;
@@ -41,9 +44,24 @@ export const CatalogListView: React.FC<CatalogListViewProps> = ({
 }) => {
   const [statusFilter, setStatusFilter] = useState<'all' | AdminStatus>('all');
   const [searchTerm, setSearchTerm] = useState('');
+  const [page, setPage] = useState(1);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<CatalogListItem | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setPage(1);
+  }, [statusFilter, searchTerm]);
+
+  useEffect(() => {
+    if (!confirmDelete) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setConfirmDelete(null);
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [confirmDelete]);
 
   const filtered = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
@@ -58,10 +76,20 @@ export const CatalogListView: React.FC<CatalogListViewProps> = ({
     });
   }, [items, statusFilter, searchTerm]);
 
+  const visibleItems = useMemo(() => {
+    const start = (page - 1) * PAGE_SIZE;
+    return filtered.slice(start, start + PAGE_SIZE);
+  }, [filtered, page]);
+
   const handleToggle = async (item: CatalogListItem) => {
     setBusyId(item.id);
+    setActionError(null);
     try {
       await onToggleStatus(item);
+    } catch (err: unknown) {
+      setActionError(
+        err instanceof Error ? err.message : `Failed to update status for "${item.title}".`
+      );
     } finally {
       setBusyId(null);
     }
@@ -112,6 +140,7 @@ export const CatalogListView: React.FC<CatalogListViewProps> = ({
           <div style={{ position: 'relative', minWidth: 240 }}>
             <Search
               size={15}
+              aria-hidden="true"
               style={{
                 position: 'absolute',
                 left: 10,
@@ -121,15 +150,46 @@ export const CatalogListView: React.FC<CatalogListViewProps> = ({
               }}
             />
             <input
-              type="text"
+              type="search"
               className="input"
-              style={{ paddingLeft: '2rem' }}
+              style={{ paddingLeft: '2rem', paddingRight: searchTerm ? '2rem' : undefined }}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Filter by title or slug..."
+              aria-label="Filter items by title or slug"
             />
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => setSearchTerm('')}
+                aria-label="Clear search filter"
+                style={{
+                  position: 'absolute',
+                  right: 6,
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  background: 'transparent',
+                  border: 'none',
+                  color: 'var(--text-muted)',
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: 24,
+                  height: 24,
+                }}
+              >
+                <X size={14} />
+              </button>
+            )}
           </div>
         </div>
+
+        {actionError && (
+          <div role="alert" className="alert alert-danger" style={{ margin: '0 1.2rem 1rem' }}>
+            {actionError}
+          </div>
+        )}
 
         <div className="table-wrap">
           {isLoading ? (
@@ -166,7 +226,7 @@ export const CatalogListView: React.FC<CatalogListViewProps> = ({
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((item) => (
+                {visibleItems.map((item) => (
                   <tr key={item.id}>
                     <td>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
@@ -246,12 +306,30 @@ export const CatalogListView: React.FC<CatalogListViewProps> = ({
             </table>
           )}
         </div>
+        {!isLoading && (
+          <TablePagination
+            page={page}
+            pageSize={PAGE_SIZE}
+            totalItems={filtered.length}
+            onPageChange={setPage}
+          />
+        )}
       </div>
 
       {confirmDelete && (
-        <div className="modal-backdrop" role="dialog" aria-modal="true">
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="catalog-delete-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setConfirmDelete(null);
+          }}
+        >
           <div className="modal-card">
-            <h3 style={{ margin: '0 0 0.5rem', fontSize: '1.1rem' }}>Confirm Deletion</h3>
+            <h3 id="catalog-delete-title" style={{ margin: '0 0 0.5rem', fontSize: '1.1rem' }}>
+              Confirm Deletion
+            </h3>
             <p style={{ margin: '0 0 1rem', fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
               Are you sure you want to permanently delete <strong>{confirmDelete.title}</strong>?
               This action cannot be undone.

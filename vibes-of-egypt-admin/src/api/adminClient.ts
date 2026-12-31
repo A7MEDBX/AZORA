@@ -49,42 +49,29 @@ export function setStoredAdminToken(token: string): void {
 }
 
 const ADMIN_CACHE_TTL_MS = 60_000;
-const ADMIN_CACHE_STORAGE_PREFIX = 'voe_admin_cache:';
+const LEGACY_ADMIN_CACHE_STORAGE_PREFIX = 'voe_admin_cache:';
+const SENSITIVE_ADMIN_PATH_PREFIXES = ['/me', '/inquiries', '/trip-plans', '/notifications', '/reviews'];
 const adminGetCache = new Map<string, { data: unknown; timestamp: number }>();
 const adminInFlight = new Map<string, Promise<unknown>>();
+let unauthorizedHandler: (() => void) | null = null;
 
-function readSessionCache<T>(key: string): { data: T; timestamp: number } | null {
-  try {
-    const raw = window.sessionStorage.getItem(ADMIN_CACHE_STORAGE_PREFIX + key);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as { data?: T; timestamp?: number };
-    if (typeof parsed.timestamp !== 'number' || Date.now() - parsed.timestamp >= ADMIN_CACHE_TTL_MS) {
-      window.sessionStorage.removeItem(ADMIN_CACHE_STORAGE_PREFIX + key);
-      return null;
-    }
-    return { data: parsed.data as T, timestamp: parsed.timestamp };
-  } catch {
-    return null;
-  }
+function isSensitiveAdminPath(path: string): boolean {
+  const normalized = path.startsWith('/') ? path : `/${path}`;
+  return SENSITIVE_ADMIN_PATH_PREFIXES.some(
+    (prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`)
+  );
 }
 
-function writeSessionCache(key: string, data: unknown, timestamp: number): void {
-  try {
-    window.sessionStorage.setItem(
-      ADMIN_CACHE_STORAGE_PREFIX + key,
-      JSON.stringify({ data, timestamp })
-    );
-  } catch {
-    // Ignore quota or privacy-mode storage errors
-  }
-}
-
-function clearSessionCache(): void {
+/**
+ * Purges any legacy sessionStorage cache entries so customer PII or session data
+ * is never retained in Web Storage.
+ */
+function clearLegacySessionCache(): void {
   try {
     const keysToRemove: string[] = [];
     for (let i = 0; i < window.sessionStorage.length; i += 1) {
       const k = window.sessionStorage.key(i);
-      if (k && k.startsWith(ADMIN_CACHE_STORAGE_PREFIX)) {
+      if (k && k.startsWith(LEGACY_ADMIN_CACHE_STORAGE_PREFIX)) {
         keysToRemove.push(k);
       }
     }
@@ -96,15 +83,23 @@ function clearSessionCache(): void {
   }
 }
 
+export function setUnauthorizedHandler(handler: (() => void) | null): void {
+  unauthorizedHandler = handler;
+}
+
 export function invalidateAdminCache(): void {
   adminGetCache.clear();
   adminInFlight.clear();
-  clearSessionCache();
+  clearLegacySessionCache();
 }
 
 export function clearStoredAdminToken(): void {
   invalidateAdminCache();
-  window.localStorage.removeItem(ADMIN_TOKEN_STORAGE_KEY);
+  try {
+    window.localStorage.removeItem(ADMIN_TOKEN_STORAGE_KEY);
+  } catch {
+    // Ignore storage access errors
+  }
 }
 
 function buildAdminUrl(
@@ -218,7 +213,19 @@ async function request<T>(
     );
   }
 
-  return handleResponse<T>(response);
+  try {
+    return await handleResponse<T>(response);
+  } catch (err) {
+    if (
+      !options?.skipAuth &&
+      err instanceof AdminApiError &&
+      err.status === 401 &&
+      unauthorizedHandler
+    ) {
+      unauthorizedHandler();
+    }
+    throw err;
+  }
 }
 
 export const adminClient = {
@@ -229,22 +236,25 @@ export const adminClient = {
       skipAuth: true,
     });
   },
+  logout: async (): Promise<void> => {
+    if (!getStoredAdminToken()) return;
+    try {
+      await request<void>('POST', '/auth/logout');
+    } catch {
+      // Best-effort server-side revocation; caller always clears local credentials
+    }
+  },
   get: async <T>(
     path: string,
     params?: Record<string, string | number | boolean | undefined>,
     options?: { bypassCache?: boolean }
   ): Promise<T> => {
+    const bypass = Boolean(options?.bypassCache) || isSensitiveAdminPath(path);
     const cacheKey = buildAdminUrl(path, params);
-    if (!options?.bypassCache) {
+    if (!bypass) {
       const cached = adminGetCache.get(cacheKey);
       if (cached && Date.now() - cached.timestamp < ADMIN_CACHE_TTL_MS) {
         return cached.data as T;
-      }
-
-      const sessionCached = readSessionCache<T>(cacheKey);
-      if (sessionCached) {
-        adminGetCache.set(cacheKey, sessionCached);
-        return sessionCached.data;
       }
 
       const pending = adminInFlight.get(cacheKey);
@@ -254,21 +264,19 @@ export const adminClient = {
     }
 
     const promise = request<T>('GET', path, { params }).then((res) => {
-      const ts = Date.now();
-      adminGetCache.set(cacheKey, { data: res, timestamp: ts });
-      if (!options?.bypassCache) {
-        writeSessionCache(cacheKey, res, ts);
+      if (!bypass) {
+        adminGetCache.set(cacheKey, { data: res, timestamp: Date.now() });
       }
       return res;
     });
 
-    if (!options?.bypassCache) {
+    if (!bypass) {
       adminInFlight.set(cacheKey, promise);
     }
     try {
       return await promise;
     } finally {
-      if (!options?.bypassCache) {
+      if (!bypass) {
         adminInFlight.delete(cacheKey);
       }
     }

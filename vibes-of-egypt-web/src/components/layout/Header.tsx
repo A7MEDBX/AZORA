@@ -1,6 +1,8 @@
 import React, { Suspense, lazy, useState, useEffect } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
-import { Container, Button, BrandLogo } from '@/components/ui';
+import { Container } from '@/components/ui/Container';
+import { Button } from '@/components/ui/Button';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import { Navigation } from './Navigation';
 import { LanguageSelector } from './LanguageSelector';
 import styles from './Navigation.module.css';

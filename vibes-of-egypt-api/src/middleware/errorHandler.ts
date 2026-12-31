@@ -22,6 +22,8 @@ export function errorHandler(
   res: Response<ApiErrorResponse>,
   _next: NextFunction
 ): void {
+  const isProd = env.NODE_ENV === 'production' || process.env.NODE_ENV === 'production';
+
   if (err instanceof AppError) {
     const isServerError = err.statusCode >= 500;
     if (isServerError && env.NODE_ENV !== 'test') {
@@ -29,7 +31,7 @@ export function errorHandler(
     }
 
     const safeMessage =
-      isServerError && env.NODE_ENV === 'production'
+      isServerError && isProd
         ? 'An internal server error occurred'
         : err.message;
 
@@ -37,9 +39,7 @@ export function errorHandler(
       error: {
         code: err.code,
         message: safeMessage,
-        ...(err.details !== undefined && !(isServerError && env.NODE_ENV === 'production')
-          ? { details: err.details }
-          : {}),
+        ...(err.details !== undefined && !isProd ? { details: err.details } : {}),
       },
     });
     return;
@@ -58,11 +58,16 @@ export function errorHandler(
 
   if (isPostgresConstraintError(err)) {
     const mapped = mapDbError(err, 'Database operation failed');
+    const safeDbMessage =
+      isProd && mapped.code === 'CONSTRAINT_VIOLATION'
+        ? 'Request violates a data constraint.'
+        : mapped.message;
+
     res.status(mapped.statusCode).json({
       error: {
         code: mapped.code,
-        message: mapped.message,
-        ...(mapped.details !== undefined ? { details: mapped.details } : {}),
+        message: safeDbMessage,
+        ...(mapped.details !== undefined && !isProd ? { details: mapped.details } : {}),
       },
     });
     return;
@@ -85,12 +90,11 @@ export function errorHandler(
   res.status(500).json({
     error: {
       code: 'INTERNAL_SERVER_ERROR',
-      message:
-        env.NODE_ENV === 'production'
-          ? 'An unexpected error occurred'
-          : err instanceof Error
-            ? err.message
-            : 'An unexpected error occurred',
+      message: isProd
+        ? 'An unexpected error occurred'
+        : err instanceof Error
+          ? err.message
+          : 'An unexpected error occurred',
     },
   });
 }

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { Container, CardGridSkeleton } from '@/components/ui';
 import { PageHero } from '@/components/common/PageHero';
@@ -7,6 +7,9 @@ import { ArticleCard } from '@/components/cards';
 import { fetchJournalArticles } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { useJsonLd } from '@/hooks/useJsonLd';
+import { buildCollectionPageGraph } from '@/utils/structuredData';
+import { getLocalizedValue } from '@/utils/localize';
 import styles from './Journal.module.css';
 
 export default function JournalPage() {
@@ -25,6 +28,26 @@ export default function JournalPage() {
     )
   });
 
+  const collectionSchema = useMemo(
+    () =>
+      buildCollectionPageGraph({
+        path: '/journal',
+        name: t('page_journal_title', 'Travel Journal & Magazine'),
+        description: t(
+          'page_journal_subtitle',
+          'Essays, historical explorations, and insider guides authored by resident Egyptologists and bespoke travel curators.'
+        ),
+        items: (articles || []).map((art) => ({
+          name: getLocalizedValue(art, 'title', language),
+          path: `/journal/${art.slug || art.id}`,
+        })),
+        lang: language,
+        homeLabel: t('nav_home', 'Home'),
+      }),
+    [articles, language, t]
+  );
+  useJsonLd('page-schema', collectionSchema);
+
   return (
     <div className={styles.pageWrap}>
       <PageHero
@@ -42,6 +65,7 @@ export default function JournalPage() {
       {/* Articles Grid */}
       <section className={styles.catalogSection}>
         <Container size="standard">
+          <h2 className="sr-only">{t('page_journal_title', 'Travel Journal & Magazine')}</h2>
           {isLoading && (!articles || articles.length === 0) ? (
             <CardGridSkeleton count={6} columns={3} />
           ) : (

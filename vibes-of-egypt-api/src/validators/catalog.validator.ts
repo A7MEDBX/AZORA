@@ -6,6 +6,8 @@ const booleanQueryParam = z
   .optional();
 
 const langQueryParam = z.string().trim().min(2).max(16).optional();
+const pageQueryParam = z.coerce.number().int().min(1).optional();
+const limitQueryParam = z.coerce.number().int().min(1).max(100).optional();
 
 export const slugParamSchema = z.object({
   slug: z
@@ -16,23 +18,35 @@ export const slugParamSchema = z.object({
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Invalid slug format'),
 });
 
+export const destinationsQuerySchema = z.object({
+  lang: langQueryParam,
+  page: pageQueryParam,
+  limit: limitQueryParam,
+});
+
 export const toursQuerySchema = z.object({
   category: z.string().trim().min(1).max(80).optional(),
   destination: z.string().trim().min(1).max(150).optional(),
   featured: booleanQueryParam,
   lang: langQueryParam,
+  page: pageQueryParam,
+  limit: limitQueryParam,
 });
 
 export const packagesQuerySchema = z.object({
   category: z.string().trim().min(1).max(80).optional(),
   featured: booleanQueryParam,
   lang: langQueryParam,
+  page: pageQueryParam,
+  limit: limitQueryParam,
 });
 
 export const cruisesQuerySchema = z.object({
   type: z.string().trim().min(1).max(80).optional(),
   featured: booleanQueryParam,
   lang: langQueryParam,
+  page: pageQueryParam,
+  limit: limitQueryParam,
 });
 
 export const experiencesQuerySchema = z.object({
@@ -40,11 +54,15 @@ export const experiencesQuerySchema = z.object({
   destination: z.string().trim().min(1).max(150).optional(),
   featured: booleanQueryParam,
   lang: langQueryParam,
+  page: pageQueryParam,
+  limit: limitQueryParam,
 });
 
 export const journalQuerySchema = z.object({
   category: z.string().trim().min(1).max(80).optional(),
   lang: langQueryParam,
+  page: pageQueryParam,
+  limit: limitQueryParam,
 });
 
 export const reviewsQuerySchema = z.object({
@@ -57,6 +75,7 @@ export const reviewsQuerySchema = z.object({
 });
 
 export type SlugParams = z.infer<typeof slugParamSchema>;
+export type DestinationsQuery = z.infer<typeof destinationsQuerySchema>;
 export type ToursQuery = z.infer<typeof toursQuerySchema>;
 export type PackagesQuery = z.infer<typeof packagesQuerySchema>;
 export type CruisesQuery = z.infer<typeof cruisesQuerySchema>;

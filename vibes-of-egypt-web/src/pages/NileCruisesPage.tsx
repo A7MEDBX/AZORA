@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { fetchCruises } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
@@ -8,6 +8,9 @@ import { PageHero } from '@/components/common/PageHero';
 import { CruiseCard } from '@/components/cards';
 import { PAGE_COVERS } from '@/constants/pageCovers';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { useJsonLd } from '@/hooks/useJsonLd';
+import { buildCollectionPageGraph } from '@/utils/structuredData';
+import { getLocalizedValue } from '@/utils/localize';
 import styles from './Cruises.module.css';
 
 export default function NileCruisesPage() {
@@ -27,7 +30,27 @@ export default function NileCruisesPage() {
   });
 
   const list = cruises || [];
-  const { visibleItems, hasMore, sentinelRef } = useProgressiveList(list, 9, 9);
+  const { visibleItems, hasMore, sentinelRef } = useProgressiveList(list, 30, 30);
+
+  const collectionSchema = useMemo(
+    () =>
+      buildCollectionPageGraph({
+        path: '/nile-cruises',
+        name: t('page_cruises_title', 'Nile & Dahabiya Cruises'),
+        description: t(
+          'page_cruises_subtitle',
+          'Drift silently between Luxor and Aswan on handcrafted private Dahabiyas and five-star luxury cruisers, exploring ancient riverbank temples at sunrise and sunset.'
+        ),
+        items: list.map((c) => ({
+          name: getLocalizedValue(c, 'title', language),
+          path: `/nile-cruises/${c.slug || c.id}`,
+        })),
+        lang: language,
+        homeLabel: t('nav_home', 'Home'),
+      }),
+    [list, language, t]
+  );
+  useJsonLd('page-schema', collectionSchema);
 
   return (
     <div className={styles.pageWrap}>
@@ -45,6 +68,7 @@ export default function NileCruisesPage() {
 
       <section className={styles.catalogSection}>
         <Container size="standard">
+          <h2 className="sr-only">{t('page_cruises_title', 'Nile & Dahabiya Cruises')}</h2>
           {isLoading && list.length === 0 ? (
             <CardGridSkeleton count={6} columns={3} />
           ) : list.length > 0 ? (

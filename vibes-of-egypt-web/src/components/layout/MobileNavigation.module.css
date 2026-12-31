@@ -1,0 +1,194 @@
+/* Lazy-loaded Mobile Navigation Drawer styles */
+
+@keyframes slideLeft {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.mobileDrawerOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 15, 13, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 1000;
+  animation: fadeIn 0.2s ease;
+}
+
+.mobileDrawer {
+  position: fixed;
+  top: 0;
+  inset-inline-end: 0;
+  bottom: 0;
+  width: min(88vw, 22.5rem);
+  max-height: 100dvh;
+  background: rgba(23, 23, 20, 0.98);
+  border-inline-start: 1px solid rgba(201, 154, 67, 0.3);
+  box-shadow: -10px 0 30px rgba(0, 0, 0, 0.7);
+  z-index: 1001;
+  display: flex;
+  flex-direction: column;
+  padding: calc(1rem + env(safe-area-inset-top, 0px)) 1.25rem
+    calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  animation: slideLeft 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.drawerBrand {
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 0.5rem !important;
+}
+
+.drawerBrand img {
+  height: 2.35rem !important;
+  width: auto !important;
+}
+
+.drawerBrand span {
+  font-size: 0.82rem !important;
+  letter-spacing: 0.1em !important;
+}
+
+.drawerHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid rgba(201, 154, 67, 0.2);
+  margin-bottom: 1rem;
+}
+
+.drawerCloseBtn {
+  background: rgba(245, 240, 230, 0.06);
+  border: 1px solid rgba(201, 154, 67, 0.28);
+  border-radius: 50%;
+  width: 2.35rem;
+  height: 2.35rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-desert-ivory);
+  font-size: 1.1rem;
+  cursor: pointer;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.drawerContactBar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 0.75rem;
+  background: rgba(245, 240, 230, 0.04);
+  border: 1px solid rgba(201, 154, 67, 0.2);
+  margin-top: 0.25rem;
+}
+
+.drawerContactLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: rgba(245, 240, 230, 0.86);
+  text-decoration: none;
+}
+
+.drawerContactLink:hover {
+  color: var(--color-egyptian-gold);
+}
+
+.topBarIcon {
+  width: 14px;
+  height: 14px;
+  color: #c99a43;
+  flex-shrink: 0;
+}
+
+.drawerSearch {
+  margin-bottom: 1.25rem;
+}
+
+.drawerSearchInput {
+  width: 100%;
+  padding: 0.65rem 1rem;
+  border-radius: 9999px;
+  background: rgba(35, 34, 30, 0.9);
+  border: 1px solid rgba(201, 154, 67, 0.3);
+  color: var(--color-desert-ivory);
+  font-size: 0.85rem;
+}
+
+.drawerNavLinks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.drawerLink {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.7rem 0.5rem;
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--color-desert-ivory);
+  text-decoration: none;
+  background: none;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: start;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.drawerLink:hover {
+  color: var(--color-egyptian-gold);
+}
+
+.drawerSubmenu {
+  padding: 0.5rem 0.75rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  background: rgba(30, 29, 25, 0.7);
+  border-radius: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.drawerSubItem {
+  font-size: 0.85rem;
+  color: rgba(245, 240, 230, 0.8);
+  text-decoration: none;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.25rem;
+}
+
+.drawerSubItem:hover {
+  color: var(--color-egyptian-gold);
+}
+
+.drawerActions {
+  margin-top: auto;
+  padding-top: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}

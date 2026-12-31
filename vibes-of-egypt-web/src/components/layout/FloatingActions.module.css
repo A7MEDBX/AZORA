@@ -58,11 +58,14 @@
   z-index: 50;
   display: inline-flex;
   align-items: center;
-  gap: 12px;
 }
 
+/* Absolutely anchored beside .whatsappBtn so delayed reveal causes 0.000 CLS */
 .whatsappBubble {
-  position: relative;
+  position: absolute;
+  bottom: 2px;
+  inset-inline-end: calc(100% + 12px);
+  width: max-content;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -321,14 +324,12 @@
 
 @media (max-width: 640px) {
   .whatsappDock {
-    bottom: 18px;
+    bottom: calc(18px + var(--voe-sticky-bar-h, 0px));
     inset-inline-end: 16px;
-    gap: 8px;
   }
 
   .whatsappBubble {
-    padding: 0.5rem 0.55rem 0.5rem 0.78rem;
-    max-width: calc(100vw - 96px);
+    display: none;
   }
 
   .bubbleTitle {
@@ -352,7 +353,7 @@
   }
 
   .backToTopBtn {
-    bottom: 84px;
+    bottom: calc(84px + var(--voe-sticky-bar-h, 0px));
     inset-inline-end: 21px;
     width: 44px;
     height: 44px;

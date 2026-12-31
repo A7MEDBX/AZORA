@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '@/context/LanguageContext';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
 import { DESTINATIONS_MEGA_MENU, TOURS_MEGA_MENU } from '@/data/navigation';
-import { BrandLogo } from '@/components/ui';
-import styles from './Navigation.module.css';
+import { BrandLogo } from '@/components/ui/BrandLogo';
+import styles from './MobileNavigation.module.css';
 
 export interface MobileNavigationProps {
   isOpen: boolean;
@@ -16,9 +17,12 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
   onClose,
   onOpenSearch,
 }) => {
-  const { t } = useLanguage();
+  const { t, localizePath } = useLanguage();
   const [destOpen, setDestOpen] = useState(false);
   const [toursOpen, setToursOpen] = useState(false);
+  const drawerRef = useRef<HTMLDivElement>(null);
+
+  useFocusTrap(drawerRef, isOpen, onClose);
 
   useEffect(() => {
     if (isOpen) {
@@ -29,18 +33,10 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
       setToursOpen(false);
     }
 
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
     return () => {
       document.body.style.overflow = '';
-      window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -52,8 +48,9 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
       }}
       role="dialog"
       aria-modal="true"
+      aria-label={t('nav_mobile_menu', 'Mobile navigation')}
     >
-      <div className={styles.mobileDrawer}>
+      <div ref={drawerRef} className={styles.mobileDrawer}>
         <div className={styles.drawerHeader}>
           <BrandLogo
             size="sm"
@@ -89,7 +86,7 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
         </div>
 
         <nav className={styles.drawerNavLinks}>
-          <Link to="/" className={styles.drawerLink} onClick={onClose}>
+          <Link to={localizePath('/')} className={styles.drawerLink} onClick={onClose}>
             {t('nav_home', 'Home')}
           </Link>
 
@@ -108,11 +105,11 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
             </button>
             {destOpen && (
               <div className={styles.drawerSubmenu}>
-                <Link to="/destinations" className={styles.drawerSubItem} onClick={onClose}>
+                <Link to={localizePath('/destinations')} className={styles.drawerSubItem} onClick={onClose}>
                   ★ {t('nav_mobile_all_destinations', 'All 19 Destinations Atlas')}
                 </Link>
                 {DESTINATIONS_MEGA_MENU.columns.flatMap(c => c.items).slice(0, 6).map((item, idx) => (
-                  <Link key={idx} to={item.href} className={styles.drawerSubItem} onClick={onClose}>
+                  <Link key={idx} to={localizePath(item.href)} className={styles.drawerSubItem} onClick={onClose}>
                     {item.labelKey ? t(item.labelKey, item.label) : item.label}
                   </Link>
                 ))}
@@ -135,14 +132,14 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
             </button>
             {toursOpen && (
               <div className={styles.drawerSubmenu}>
-                <Link to="/tours" className={styles.drawerSubItem} onClick={onClose}>
+                <Link to={localizePath('/tours')} className={styles.drawerSubItem} onClick={onClose}>
                   ★ {t('nav_mobile_all_tours', 'All Private Day Tours')}
                 </Link>
-                <Link to="/packages" className={styles.drawerSubItem} onClick={onClose}>
+                <Link to={localizePath('/packages')} className={styles.drawerSubItem} onClick={onClose}>
                   ★ {t('nav_mobile_all_packages', 'Multi-Day Signature Packages')}
                 </Link>
                 {TOURS_MEGA_MENU.columns.flatMap(c => c.items).slice(0, 5).map((item, idx) => (
-                  <Link key={idx} to={item.href} className={styles.drawerSubItem} onClick={onClose}>
+                  <Link key={idx} to={localizePath(item.href)} className={styles.drawerSubItem} onClick={onClose}>
                     {item.labelKey ? t(item.labelKey, item.label) : item.label}
                   </Link>
                 ))}
@@ -150,35 +147,35 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
             )}
           </div>
 
-          <Link to="/packages" className={styles.drawerLink} onClick={onClose}>
+          <Link to={localizePath('/packages')} className={styles.drawerLink} onClick={onClose}>
             {t('nav_packages', 'Packages')}
           </Link>
 
-          <Link to="/nile-cruises" className={styles.drawerLink} onClick={onClose}>
+          <Link to={localizePath('/nile-cruises')} className={styles.drawerLink} onClick={onClose}>
             {t('nav_cruises', 'Nile Cruises')}
           </Link>
 
-          <Link to="/experiences" className={styles.drawerLink} onClick={onClose}>
+          <Link to={localizePath('/experiences')} className={styles.drawerLink} onClick={onClose}>
             {t('nav_experiences', 'Experiences')}
           </Link>
 
-          <Link to="/filter" className={styles.drawerLink} onClick={onClose}>
+          <Link to={localizePath('/filter')} className={styles.drawerLink} onClick={onClose}>
             {t('nav_filter', 'Filter')}
           </Link>
 
-          <Link to="/special-offers" className={styles.drawerLink} onClick={onClose}>
+          <Link to={localizePath('/special-offers')} className={styles.drawerLink} onClick={onClose}>
             {t('nav_offers', 'Special Offers')}
           </Link>
 
-          <Link to="/travel-tips" className={styles.drawerLink} onClick={onClose}>
+          <Link to={localizePath('/travel-tips')} className={styles.drawerLink} onClick={onClose}>
             {t('nav_travel_tips', 'Travel & Tips')}
           </Link>
 
-          <Link to="/about" className={styles.drawerLink} onClick={onClose}>
+          <Link to={localizePath('/about')} className={styles.drawerLink} onClick={onClose}>
             {t('nav_about', 'About Us')}
           </Link>
 
-          <Link to="/contact" className={styles.drawerLink} onClick={onClose}>
+          <Link to={localizePath('/contact')} className={styles.drawerLink} onClick={onClose}>
             {t('nav_contact_concierge', 'Contact Concierge')}
           </Link>
         </nav>
@@ -191,16 +188,16 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
               </svg>
               <span>+20 10 1000 4831</span>
             </a>
-            <a href="mailto:booking@egyptvibes.com" className={styles.drawerContactLink}>
+            <a href="mailto:info@vibesofegypt.com" className={styles.drawerContactLink}>
               <svg className={styles.topBarIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="2" y="4" width="20" height="16" rx="2" />
                 <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
               </svg>
-              <span>booking@egyptvibes.com</span>
+              <span>info@vibesofegypt.com</span>
             </a>
           </div>
           <Link
-            to="/plan-your-trip"
+            to={localizePath('/plan-your-trip')}
             className={styles.drawerLink}
             style={{
               textAlign: 'center',

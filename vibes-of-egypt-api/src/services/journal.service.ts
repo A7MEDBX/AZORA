@@ -56,7 +56,7 @@ export async function listJournalArticles(
   });
 
   if (lang !== DEFAULT_LANGUAGE) {
-    await ensureRowsTranslatedForLang('journal_articles', rows, lang);
+    await ensureRowsTranslatedForLang('journal_articles', rows, lang, { nonBlocking: true });
   }
 
   const mapped = rows.map(mapJournalArticle);
@@ -78,7 +78,7 @@ export async function getJournalArticleBySlug(
 
   if (warmMatch) {
     if (lang !== DEFAULT_LANGUAGE) {
-      await ensureRowsTranslatedForLang('journal_articles', [warmMatch], lang);
+      await ensureRowsTranslatedForLang('journal_articles', [warmMatch], lang, { nonBlocking: true });
     }
     const mapped = mapJournalArticle(warmMatch);
     return slim ? slimTranslationsForLang(mapped, lang) : mapped;
@@ -107,7 +107,7 @@ export async function getJournalArticleBySlug(
   });
 
   if (lang !== DEFAULT_LANGUAGE) {
-    await ensureRowsTranslatedForLang('journal_articles', [row], lang);
+    await ensureRowsTranslatedForLang('journal_articles', [row], lang, { nonBlocking: true });
   }
 
   const mapped = mapJournalArticle(row);

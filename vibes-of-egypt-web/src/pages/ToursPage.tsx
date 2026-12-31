@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { fetchTours } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
@@ -8,6 +8,9 @@ import { PageHero } from '@/components/common/PageHero';
 import { TourCard } from '@/components/cards';
 import { PAGE_COVERS } from '@/constants/pageCovers';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { useJsonLd } from '@/hooks/useJsonLd';
+import { buildCollectionPageGraph } from '@/utils/structuredData';
+import { getLocalizedValue } from '@/utils/localize';
 import styles from './Tours.module.css';
 
 export default function ToursPage() {
@@ -27,7 +30,27 @@ export default function ToursPage() {
   });
 
   const list = tours || [];
-  const { visibleItems, hasMore, sentinelRef } = useProgressiveList(list, 9, 9);
+  const { visibleItems, hasMore, sentinelRef } = useProgressiveList(list, 30, 30);
+
+  const collectionSchema = useMemo(
+    () =>
+      buildCollectionPageGraph({
+        path: '/tours',
+        name: t('page_tours_title', 'Curated Private Tours'),
+        description: t(
+          'page_tours_subtitle',
+          'Immerse yourself in monumental history with bespoke private journeys led by Egyptologist guides, featuring climate-controlled transport and skip-the-line VIP privileges.'
+        ),
+        items: list.map((tour) => ({
+          name: getLocalizedValue(tour, 'title', language),
+          path: `/tours/${tour.slug || tour.id}`,
+        })),
+        lang: language,
+        homeLabel: t('nav_home', 'Home'),
+      }),
+    [list, language, t]
+  );
+  useJsonLd('page-schema', collectionSchema);
 
   return (
     <div className={styles.pageWrap}>
@@ -45,6 +68,7 @@ export default function ToursPage() {
 
       <section className={styles.catalogSection}>
         <Container size="standard">
+          <h2 className="sr-only">{t('page_tours_title', 'Curated Private Tours')}</h2>
           {isLoading && list.length === 0 ? (
             <CardGridSkeleton count={6} columns={3} />
           ) : list.length > 0 ? (

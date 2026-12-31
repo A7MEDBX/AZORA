@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowUpRight,
@@ -76,62 +76,81 @@ export const DashboardPage: React.FC = () => {
     { label: 'New Journal Article', to: '/journal/new' },
   ];
 
-  // Derived purely from existing stats state for visual charts
-  const catalogChartData = stats
-    ? [
-        {
-          name: 'Destinations',
-          Published: stats.catalog.destinations.published,
-          Draft: Math.max(0, stats.catalog.destinations.total - stats.catalog.destinations.published),
-          total: stats.catalog.destinations.total,
-        },
-        {
-          name: 'Tours',
-          Published: stats.catalog.tours.published,
-          Draft: Math.max(0, stats.catalog.tours.total - stats.catalog.tours.published),
-          total: stats.catalog.tours.total,
-        },
-        {
-          name: 'Packages',
-          Published: stats.catalog.packages.published,
-          Draft: Math.max(0, stats.catalog.packages.total - stats.catalog.packages.published),
-          total: stats.catalog.packages.total,
-        },
-        {
-          name: 'Cruises',
-          Published: stats.catalog.cruises.published,
-          Draft: Math.max(0, stats.catalog.cruises.total - stats.catalog.cruises.published),
-          total: stats.catalog.cruises.total,
-        },
-        {
-          name: 'Experiences',
-          Published: stats.catalog.experiences.published,
-          Draft: Math.max(0, stats.catalog.experiences.total - stats.catalog.experiences.published),
-          total: stats.catalog.experiences.total,
-        },
-        {
-          name: 'Journal',
-          Published: stats.catalog.journalArticles.published,
-          Draft: Math.max(
-            0,
-            stats.catalog.journalArticles.total - stats.catalog.journalArticles.published
-          ),
-          total: stats.catalog.journalArticles.total,
-        },
-      ]
-    : [];
+  // Derived purely from existing stats state for visual charts (memoized to prevent Recharts redraws)
+  const catalogChartData = useMemo(
+    () =>
+      stats
+        ? [
+            {
+              name: 'Destinations',
+              Published: stats.catalog.destinations.published,
+              Draft: Math.max(
+                0,
+                stats.catalog.destinations.total - stats.catalog.destinations.published
+              ),
+              total: stats.catalog.destinations.total,
+            },
+            {
+              name: 'Tours',
+              Published: stats.catalog.tours.published,
+              Draft: Math.max(0, stats.catalog.tours.total - stats.catalog.tours.published),
+              total: stats.catalog.tours.total,
+            },
+            {
+              name: 'Packages',
+              Published: stats.catalog.packages.published,
+              Draft: Math.max(0, stats.catalog.packages.total - stats.catalog.packages.published),
+              total: stats.catalog.packages.total,
+            },
+            {
+              name: 'Cruises',
+              Published: stats.catalog.cruises.published,
+              Draft: Math.max(0, stats.catalog.cruises.total - stats.catalog.cruises.published),
+              total: stats.catalog.cruises.total,
+            },
+            {
+              name: 'Experiences',
+              Published: stats.catalog.experiences.published,
+              Draft: Math.max(
+                0,
+                stats.catalog.experiences.total - stats.catalog.experiences.published
+              ),
+              total: stats.catalog.experiences.total,
+            },
+            {
+              name: 'Journal',
+              Published: stats.catalog.journalArticles.published,
+              Draft: Math.max(
+                0,
+                stats.catalog.journalArticles.total - stats.catalog.journalArticles.published
+              ),
+              total: stats.catalog.journalArticles.total,
+            },
+          ]
+        : [],
+    [stats]
+  );
 
-  const totalCatalogItems = catalogChartData.reduce((sum, item) => sum + item.total, 0);
-  const totalPublishedItems = catalogChartData.reduce((sum, item) => sum + item.Published, 0);
+  const { totalCatalogItems, totalPublishedItems } = useMemo(
+    () => ({
+      totalCatalogItems: catalogChartData.reduce((sum, item) => sum + item.total, 0),
+      totalPublishedItems: catalogChartData.reduce((sum, item) => sum + item.Published, 0),
+    }),
+    [catalogChartData]
+  );
 
-  const operationsPulseData = stats
-    ? [
-        { name: 'Active Offers', Count: stats.activeSpecialOffers },
-        { name: 'New Inquiries', Count: stats.newInquiries },
-        { name: 'Trip Plans', Count: stats.newTripPlans },
-        { name: 'Pending Reviews', Count: stats.pendingReviews },
-      ]
-    : [];
+  const operationsPulseData = useMemo(
+    () =>
+      stats
+        ? [
+            { name: 'Active Offers', Count: stats.activeSpecialOffers },
+            { name: 'New Inquiries', Count: stats.newInquiries },
+            { name: 'Trip Plans', Count: stats.newTripPlans },
+            { name: 'Pending Reviews', Count: stats.pendingReviews },
+          ]
+        : [],
+    [stats]
+  );
 
   return (
     <div>

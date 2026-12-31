@@ -1,13 +1,23 @@
 import dotenv from 'dotenv';
 import { z } from 'zod';
 
+const DEFAULT_DEV_JWT_SECRET = 'voe-dev-jwt-secret-change-in-production-min-32-chars';
+const LOCAL_ORIGIN_REGEX =
+  /^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3})(:\d+)?$/i;
+
 const isTestRuntime = process.env.NODE_ENV === 'test' || Boolean(process.env.VITEST);
-dotenv.config({ override: !isTestRuntime });
+const isProductionRuntime =
+  process.env.NODE_ENV === 'production' || process.env.VERCEL_ENV === 'production';
+
+// Never let a local .env file override platform-injected production environment variables
+dotenv.config({ override: !isTestRuntime && !isProductionRuntime });
 
 const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(4000),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  VERCEL_ENV: z.string().trim().optional(),
   CORS_ORIGIN: z.string().min(1).default('http://localhost:3000'),
+  PUBLIC_SITE_URL: z.string().url().default('https://vibesofegypt.com'),
   TRUST_PROXY: z.string().trim().optional().default('false'),
   FORM_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(1000).default(5),
   FORM_RATE_LIMIT_WINDOW_MINUTES: z.coerce.number().int().min(1).max(1440).default(15),
@@ -21,8 +31,8 @@ const envSchema = z.object({
   JWT_SECRET: z
     .string()
     .min(32, 'JWT_SECRET must be at least 32 characters')
-    .default('voe-dev-jwt-secret-change-in-production-min-32-chars'),
-  JWT_EXPIRES_IN: z.string().min(2).default('7d'),
+    .default(DEFAULT_DEV_JWT_SECRET),
+  JWT_EXPIRES_IN: z.string().min(2).default('8h'),
   ADMIN_EMAIL: z.string().email().optional().or(z.literal('')),
   ADMIN_PASSWORD: z.string().optional().or(z.literal('')),
   CLOUDINARY_CLOUD_NAME: z.string().trim().optional().or(z.literal('')),
@@ -44,30 +54,6 @@ const envSchema = z.object({
   SMTP_TO: z.string().trim().optional().or(z.literal('')),
 });
 
-const parsed = envSchema.safeParse(process.env);
-
-if (!parsed.success) {
-  console.error('Invalid environment variables:', parsed.error.flatten().fieldErrors);
-  process.exit(1);
-}
-
-if (
-  parsed.data.NODE_ENV === 'production' &&
-  parsed.data.JWT_SECRET === 'voe-dev-jwt-secret-change-in-production-min-32-chars'
-) {
-  console.error('FATAL: Set a strong custom JWT_SECRET in production.');
-  process.exit(1);
-}
-
-const corsOrigins = parsed.data.CORS_ORIGIN.split(',')
-  .map((origin) => origin.trim().replace(/\/+$/, ''))
-  .filter(Boolean);
-
-if (parsed.data.NODE_ENV === 'production' && corsOrigins.includes('*')) {
-  console.error('FATAL: CORS_ORIGIN cannot include wildcard "*" in production.');
-  process.exit(1);
-}
-
 function parseTrustProxy(raw: string): boolean | number | string {
   const normalized = raw.toLowerCase();
   if (normalized === 'false' || normalized === '0' || normalized === '') return false;
@@ -76,11 +62,81 @@ function parseTrustProxy(raw: string): boolean | number | string {
   return raw;
 }
 
-export const env = {
-  ...parsed.data,
-  CORS_ORIGINS: corsOrigins,
-  TRUST_PROXY_SETTING: parseTrustProxy(parsed.data.TRUST_PROXY),
-  REVIEWS_AUTO_APPROVE_ENABLED: parsed.data.REVIEWS_AUTO_APPROVE.toLowerCase() !== 'false',
-};
+function isWeakPlaceholderSecret(secret: string): boolean {
+  const lower = secret.toLowerCase();
+  return (
+    secret === DEFAULT_DEV_JWT_SECRET ||
+    lower.includes('replace-with-') ||
+    lower.includes('change-in-production') ||
+    lower.includes('changeme')
+  );
+}
 
+export function parseAndValidateEnv(rawEnv: Record<string, string | undefined>) {
+  // Treat Vercel production deployments as production even if NODE_ENV was omitted
+  const effectiveNodeEnv =
+    rawEnv.NODE_ENV ?? (rawEnv.VERCEL_ENV === 'production' ? 'production' : undefined);
+
+  const parsed = envSchema.safeParse({
+    ...rawEnv,
+    ...(effectiveNodeEnv !== undefined ? { NODE_ENV: effectiveNodeEnv } : {}),
+  });
+
+  if (!parsed.success) {
+    throw new Error(
+      `Invalid environment variables: ${JSON.stringify(parsed.error.flatten().fieldErrors)}`
+    );
+  }
+
+  const isProd = parsed.data.NODE_ENV === 'production';
+  const corsOrigins = parsed.data.CORS_ORIGIN.split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
+  if (isProd) {
+    if (isWeakPlaceholderSecret(parsed.data.JWT_SECRET)) {
+      throw new Error('FATAL: Set a strong custom JWT_SECRET in production.');
+    }
+
+    if (!rawEnv.CORS_ORIGIN || !rawEnv.CORS_ORIGIN.trim() || corsOrigins.length === 0) {
+      throw new Error('FATAL: Explicit CORS_ORIGIN allowlist is required in production.');
+    }
+
+    if (corsOrigins.includes('*')) {
+      throw new Error('FATAL: CORS_ORIGIN cannot include wildcard "*" in production.');
+    }
+
+    for (const origin of corsOrigins) {
+      if (!/^https:\/\//i.test(origin) || LOCAL_ORIGIN_REGEX.test(origin)) {
+        throw new Error(
+          `FATAL: Production CORS_ORIGIN must only contain HTTPS non-local origins (invalid: "${origin}").`
+        );
+      }
+    }
+
+    if (!parsed.data.SUPABASE_URL || !parsed.data.SUPABASE_SERVICE_ROLE_KEY) {
+      throw new Error(
+        'FATAL: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required in production.'
+      );
+    }
+  }
+
+  return {
+    ...parsed.data,
+    PUBLIC_SITE_URL: parsed.data.PUBLIC_SITE_URL.replace(/\/+$/, ''),
+    CORS_ORIGINS: corsOrigins,
+    TRUST_PROXY_SETTING: parseTrustProxy(parsed.data.TRUST_PROXY),
+    REVIEWS_AUTO_APPROVE_ENABLED: parsed.data.REVIEWS_AUTO_APPROVE.toLowerCase() !== 'false',
+  };
+}
+
+let resolvedEnv: ReturnType<typeof parseAndValidateEnv>;
+try {
+  resolvedEnv = parseAndValidateEnv(process.env);
+} catch (err) {
+  console.error(err instanceof Error ? err.message : String(err));
+  process.exit(1);
+}
+
+export const env = resolvedEnv;
 export type Env = typeof env;

@@ -5,6 +5,8 @@ import { Container } from '@/components/ui';
 import { PAGE_COVERS } from '@/constants/pageCovers';
 import { useLanguage } from '@/context/LanguageContext';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { useJsonLd } from '@/hooks/useJsonLd';
+import { buildReviewsPageGraph } from '@/utils/structuredData';
 import {
   computeLocalReviewsSummary,
   fetchReviewsWithSummary,
@@ -80,6 +82,18 @@ export default function ReviewsPage() {
     totalCount: 0,
     ratingBreakdown: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 },
   });
+
+  const reviewsSchema = useMemo(
+    () =>
+      buildReviewsPageGraph({
+        summary,
+        lang: language,
+        homeLabel: t('nav_home', 'Home'),
+        reviewsLabel: t('reviews_page_hero_title', 'Traveler Stories & Reviews'),
+      }),
+    [summary, language, t]
+  );
+  useJsonLd('page-schema', reviewsSchema);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -383,6 +397,7 @@ export default function ReviewsPage() {
           <div className={styles.contentGrid}>
             {/* Left Column: Filter Toolbar + Reviews Feed */}
             <div className={styles.feedCol}>
+              <h2 className="sr-only">{t('reviews_page_hero_title', 'Traveler Stories & Reviews')}</h2>
               <div className={styles.toolbar}>
                 <div
                   className={styles.filterPills}
@@ -480,7 +495,7 @@ export default function ReviewsPage() {
                             {rev.avatar ? (
                               <img
                                 {...buildResponsiveImageProps(rev.avatar, 'thumbnail')}
-                                alt={rev.author}
+                                alt={`${rev.author} — Vibes of Egypt traveler`}
                                 className={styles.avatarImg}
                                 loading="lazy"
                                 decoding="async"

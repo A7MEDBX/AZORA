@@ -4,9 +4,12 @@ import { mapReview } from '../mappers/review.mapper';
 import { AppError } from '../types/api';
 import type { ReviewDto, ReviewsSummaryDto } from '../types/catalog';
 import type { ReviewRow } from '../types/database';
-import { cachedCatalogQuery, invalidateCatalogCache } from '../utils/catalogCache';
+import { cachedCatalogQuery, invalidateCatalogCacheByPrefix } from '../utils/catalogCache';
 import type { ReviewsQuery } from '../validators/catalog.validator';
 import type { CreatePublicReviewInput } from '../validators/review.validator';
+
+export const PUBLIC_REVIEW_COLUMNS =
+  'id, author_name, author_location, author_avatar_url, rating, review_date, title, comment, entity_type, entity_slug, entity_title, is_approved, is_featured, created_at';
 
 export function computeReviewsSummary(reviews: ReviewDto[]): ReviewsSummaryDto {
   const breakdown: ReviewsSummaryDto['ratingBreakdown'] = {
@@ -51,7 +54,7 @@ export async function listApprovedReviewsWithMeta(
 
     const { data, error } = await supabase
       .from('reviews')
-      .select('*')
+      .select(PUBLIC_REVIEW_COLUMNS)
       .eq('is_approved', true)
       .order('created_at', { ascending: false });
 
@@ -144,7 +147,7 @@ export async function createPublicReview(
   const { data, error } = await supabase
     .from('reviews')
     .insert(insertPayload)
-    .select('*')
+    .select(PUBLIC_REVIEW_COLUMNS)
     .single();
 
   if (error || !data) {
@@ -155,7 +158,13 @@ export async function createPublicReview(
     );
   }
 
-  invalidateCatalogCache();
+  invalidateCatalogCacheByPrefix(
+    'reviews:',
+    'home:',
+    'admin:reviews',
+    'admin:stats',
+    'admin:notifications'
+  );
 
   const row = data as ReviewRow;
   return {

@@ -9,9 +9,11 @@ import * as offerService from '../services/offer.service';
 import * as packageService from '../services/package.service';
 import * as reviewService from '../services/review.service';
 import * as tourService from '../services/tour.service';
+import { applyOptionalPagination } from '../utils/pagination';
 import type { CreatePublicReviewInput } from '../validators/review.validator';
 import type {
   CruisesQuery,
+  DestinationsQuery,
   ExperiencesQuery,
   JournalQuery,
   PackagesQuery,
@@ -45,9 +47,10 @@ export async function getHomePage(req: Request, res: Response): Promise<void> {
 }
 
 export async function getDestinations(req: Request, res: Response): Promise<void> {
+  const query = getValidatedQuery<DestinationsQuery>(res);
   const lang = getLang(req);
   const data = await destinationService.listDestinations(lang, getReadOptions(req));
-  res.status(200).json({ data, total: data.length });
+  res.status(200).json(applyOptionalPagination(data, query));
 }
 
 export async function getDestinationBySlug(req: Request, res: Response): Promise<void> {
@@ -61,7 +64,7 @@ export async function getTours(req: Request, res: Response): Promise<void> {
   const query = getValidatedQuery<ToursQuery>(res);
   const lang = getLang(req);
   const data = await tourService.listTours({ ...query, lang }, getReadOptions(req));
-  res.status(200).json({ data, total: data.length });
+  res.status(200).json(applyOptionalPagination(data, query));
 }
 
 export async function getTourBySlug(req: Request, res: Response): Promise<void> {
@@ -75,7 +78,7 @@ export async function getPackages(req: Request, res: Response): Promise<void> {
   const query = getValidatedQuery<PackagesQuery>(res);
   const lang = getLang(req);
   const data = await packageService.listPackages({ ...query, lang }, getReadOptions(req));
-  res.status(200).json({ data, total: data.length });
+  res.status(200).json(applyOptionalPagination(data, query));
 }
 
 export async function getPackageBySlug(req: Request, res: Response): Promise<void> {
@@ -89,7 +92,7 @@ export async function getCruises(req: Request, res: Response): Promise<void> {
   const query = getValidatedQuery<CruisesQuery>(res);
   const lang = getLang(req);
   const data = await cruiseService.listCruises({ ...query, lang }, getReadOptions(req));
-  res.status(200).json({ data, total: data.length });
+  res.status(200).json(applyOptionalPagination(data, query));
 }
 
 export async function getCruiseBySlug(req: Request, res: Response): Promise<void> {
@@ -103,7 +106,7 @@ export async function getExperiences(req: Request, res: Response): Promise<void>
   const query = getValidatedQuery<ExperiencesQuery>(res);
   const lang = getLang(req);
   const data = await experienceService.listExperiences({ ...query, lang }, getReadOptions(req));
-  res.status(200).json({ data, total: data.length });
+  res.status(200).json(applyOptionalPagination(data, query));
 }
 
 export async function getExperienceBySlug(req: Request, res: Response): Promise<void> {
@@ -117,7 +120,7 @@ export async function getJournalArticles(req: Request, res: Response): Promise<v
   const query = getValidatedQuery<JournalQuery>(res);
   const lang = getLang(req);
   const data = await journalService.listJournalArticles({ ...query, lang }, getReadOptions(req));
-  res.status(200).json({ data, total: data.length });
+  res.status(200).json(applyOptionalPagination(data, query));
 }
 
 export async function getJournalArticleBySlug(req: Request, res: Response): Promise<void> {

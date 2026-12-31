@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import styles from './UI.module.css';
+import React, { useId, useState } from 'react';
+import styles from './UIExtras.module.css';
 
 export interface AccordionItemData {
   id?: string | number;
@@ -20,17 +20,18 @@ export const Accordion: React.FC<AccordionProps> = ({
   allowMultiple = false,
   className = '',
 }) => {
+  const baseId = useId();
   const [openIndices, setOpenIndices] = useState<number[]>(
     defaultOpenIndex !== null && defaultOpenIndex !== undefined ? [defaultOpenIndex] : []
   );
 
   const toggleItem = (idx: number) => {
     if (allowMultiple) {
-      setOpenIndices(prev =>
-        prev.includes(idx) ? prev.filter(i => i !== idx) : [...prev, idx]
+      setOpenIndices((prev) =>
+        prev.includes(idx) ? prev.filter((i) => i !== idx) : [...prev, idx]
       );
     } else {
-      setOpenIndices(prev => (prev.includes(idx) ? [] : [idx]));
+      setOpenIndices((prev) => (prev.includes(idx) ? [] : [idx]));
     }
   };
 
@@ -38,22 +39,33 @@ export const Accordion: React.FC<AccordionProps> = ({
     <div className={`${styles.accordionList} ${className}`}>
       {items.map((item, idx) => {
         const isOpen = openIndices.includes(idx);
+        const triggerId = `${baseId}-trigger-${idx}`;
+        const panelId = `${baseId}-panel-${idx}`;
         return (
           <div
             key={item.id ?? idx}
             className={`${styles.accordionItem} ${isOpen ? styles.accordionItemOpen : ''}`}
           >
             <button
+              id={triggerId}
               type="button"
               className={styles.accordionTrigger}
               onClick={() => toggleItem(idx)}
               aria-expanded={isOpen}
+              aria-controls={panelId}
             >
               <span>{item.question}</span>
-              <span className={styles.accordionIcon}>{isOpen ? '−' : '+'}</span>
+              <span className={styles.accordionIcon} aria-hidden="true">
+                {isOpen ? '−' : '+'}
+              </span>
             </button>
             {isOpen && (
-              <div className={styles.accordionContent}>
+              <div
+                id={panelId}
+                role="region"
+                aria-labelledby={triggerId}
+                className={styles.accordionContent}
+              >
                 {typeof item.answer === 'string' ? <p>{item.answer}</p> : item.answer}
               </div>
             )}

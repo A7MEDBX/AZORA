@@ -166,7 +166,7 @@
   font-size: 0.68rem;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: var(--color-egyptian-gold);
+  color: var(--color-egyptian-gold-text);
   font-weight: 700;
   flex-shrink: 0;
 }
@@ -289,7 +289,7 @@
 
 .originalPrice {
   text-decoration: line-through;
-  color: var(--color-gray-400);
+  color: var(--color-gray-600);
   font-size: 0.85rem;
   margin-right: 0.45rem;
 }

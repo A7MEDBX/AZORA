@@ -1,8 +1,10 @@
 import React from 'react';
-import styles from './UI.module.css';
+import styles from './UIExtras.module.css';
 
 export interface FormFieldProps {
   label?: string;
+  htmlFor?: string;
+  errorId?: string;
   required?: boolean;
   error?: string;
   helperText?: string;
@@ -12,6 +14,8 @@ export interface FormFieldProps {
 
 export const FormField: React.FC<FormFieldProps> = ({
   label,
+  htmlFor,
+  errorId,
   required,
   error,
   helperText,
@@ -21,13 +25,21 @@ export const FormField: React.FC<FormFieldProps> = ({
   return (
     <div className={`${styles.formField} ${className}`}>
       {label && (
-        <label className={styles.fieldLabel}>
+        <label htmlFor={htmlFor} className={styles.fieldLabel}>
           {label}
-          {required && <span className={styles.requiredStar}>*</span>}
+          {required && (
+            <span className={styles.requiredStar} aria-hidden="true">
+              *
+            </span>
+          )}
         </label>
       )}
       {children}
-      {error && <span className={styles.errorMessage}>{error}</span>}
+      {error && (
+        <span id={errorId} role="alert" className={styles.errorMessage}>
+          {error}
+        </span>
+      )}
       {!error && helperText && <span className={styles.helperText}>{helperText}</span>}
     </div>
   );

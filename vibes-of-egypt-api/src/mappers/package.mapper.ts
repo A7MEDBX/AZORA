@@ -69,7 +69,7 @@ export function mapPackage(
     destinations: destinationNames,
     ...(destinationDetails.length > 0 ? { destinationDetails } : {}),
     ...(row.overview ? { overview: row.overview } : {}),
-    description: row.description,
+    description: row.description ?? '',
     highlights: Array.isArray(row.highlights) ? row.highlights : [],
     dailyItinerary: itineraryDays,
     itinerary: itineraryDays,

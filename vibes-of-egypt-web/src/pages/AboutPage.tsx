@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '@/context/LanguageContext';
 import { Container, ImageGallery } from '@/components/ui';
@@ -17,6 +17,8 @@ import {
 import { fetchSitePage } from '@/services/sitePageService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { useJsonLd } from '@/hooks/useJsonLd';
+import { buildBreadcrumbListSchema } from '@/utils/structuredData';
 import { buildResponsiveImageProps } from '@/utils/imageOptimize';
 import styles from './About.module.css';
 
@@ -94,7 +96,7 @@ function renderCommitmentIcon(id: AboutCommitment['id']) {
 }
 
 export default function AboutPage() {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const fallbackLocale: AboutLocale = language === 'ar' ? 'ar' : 'en';
   const isRtl = language === 'ar';
 
@@ -124,6 +126,23 @@ export default function AboutPage() {
     title: copy.meta.title,
     description: copy.meta.description,
   });
+
+  const aboutBreadcrumbs = useMemo(
+    () => ({
+      '@context': 'https://schema.org',
+      '@graph': [
+        buildBreadcrumbListSchema(
+          [
+            { name: t('nav_home', 'Home'), path: '/' },
+            { name: t('nav_about', 'About Us'), path: '/about' },
+          ],
+          language
+        ),
+      ],
+    }),
+    [language, t]
+  );
+  useJsonLd('page-schema', aboutBreadcrumbs);
 
   const visibleRegions =
     selectedRegion === 'all'
@@ -203,6 +222,8 @@ export default function AboutPage() {
               <div className={styles.editorialImageWrap}>
                 <img
                   {...buildResponsiveImageProps(media.storyFeature, 'card')}
+                  width={640}
+                  height={480}
                   alt={copy.story.imageAlt}
                   className={styles.editorialImage}
                   loading="lazy"
@@ -381,6 +402,8 @@ export default function AboutPage() {
                 <div className={styles.regionMediaWrap}>
                   <img
                     {...buildResponsiveImageProps(media.regionImages[region.id], 'card')}
+                    width={640}
+                    height={400}
                     alt={region.title}
                     className={styles.regionMediaImg}
                     loading="lazy"
@@ -441,6 +464,8 @@ export default function AboutPage() {
               <div className={styles.editorialImageWrap}>
                 <img
                   {...buildResponsiveImageProps(media.responsibleFeature, 'card')}
+                  width={640}
+                  height={480}
                   alt={copy.responsible.imageAlt}
                   className={styles.editorialImage}
                   loading="lazy"

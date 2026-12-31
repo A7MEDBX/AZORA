@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '@/context/LanguageContext';
 import { Container, SectionHeading } from '@/components/ui';
@@ -8,6 +8,8 @@ import { ArticleCard } from '@/components/cards';
 import { fetchJournalArticles } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { useJsonLd } from '@/hooks/useJsonLd';
+import { buildBreadcrumbListSchema } from '@/utils/structuredData';
 import styles from './TravelTips.module.css';
 
 const TIP_KEYS = [
@@ -34,6 +36,23 @@ export default function TravelTipsPage() {
       'Everything you need to know before your journey—from seasonal timing and visa essentials to cultural etiquette and Egyptologist guides.'
     ),
   });
+
+  const breadcrumbSchema = useMemo(
+    () => ({
+      '@context': 'https://schema.org',
+      '@graph': [
+        buildBreadcrumbListSchema(
+          [
+            { name: t('nav_home', 'Home'), path: '/' },
+            { name: t('tips_hero_title', 'Egypt Travel & Tips'), path: '/travel-tips' },
+          ],
+          language
+        ),
+      ],
+    }),
+    [language, t]
+  );
+  useJsonLd('page-schema', breadcrumbSchema);
 
   return (
     <div className={styles.pageWrap}>

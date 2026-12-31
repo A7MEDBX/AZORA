@@ -46,7 +46,7 @@ function validateOfferConstraints(
     data.discountedPrice > data.originalPrice
   ) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: 'custom',
       path: ['discountedPrice'],
       message: 'discountedPrice cannot exceed originalPrice',
     });
@@ -55,7 +55,7 @@ function validateOfferConstraints(
   if (data.startsAt && data.endsAt) {
     if (Date.parse(data.endsAt) <= Date.parse(data.startsAt)) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         path: ['endsAt'],
         message: 'endsAt must be strictly after startsAt',
       });
@@ -74,7 +74,7 @@ export const updateOfferSchema = baseOfferFields
     const hasId = data.targetId !== undefined;
     if (hasType !== hasId) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         path: hasType ? ['targetId'] : ['targetType'],
         message: 'targetType and targetId must be provided together when updating the offer target',
       });

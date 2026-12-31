@@ -76,7 +76,7 @@ export async function listDestinations(
   );
 
   if (lang !== DEFAULT_LANGUAGE) {
-    await ensureRowsTranslatedForLang('destinations', rows, lang);
+    void ensureRowsTranslatedForLang('destinations', rows, lang, { nonBlocking: true });
   }
 
   const tourCountByDest = new Map(tourCountEntries);

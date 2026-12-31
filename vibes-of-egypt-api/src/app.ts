@@ -17,9 +17,17 @@ app.disable('x-powered-by');
 // Prevents attackers from spoofing X-Forwarded-For to bypass IP rate limits on direct connections
 app.set('trust proxy', env.TRUST_PROXY_SETTING);
 
-// Security headers
+// Security headers tailored for a pure JSON REST API
 app.use(
   helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'none'"],
+        frameAncestors: ["'none'"],
+      },
+    },
+    frameguard: { action: 'deny' },
+    referrerPolicy: { policy: 'no-referrer' },
     crossOriginResourcePolicy: { policy: 'cross-origin' },
   })
 );
@@ -27,26 +35,42 @@ app.use(
 const LOCAL_DEV_ORIGIN_REGEX =
   /^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3})(:\d+)?$/i;
 
+export function isCorsOriginAllowed(
+  origin: string | undefined,
+  options: { nodeEnv?: string; allowedOrigins?: string[] } = {}
+): boolean {
+  // Allow non-browser / same-origin requests with no Origin header
+  if (!origin) {
+    return true;
+  }
+
+  const nodeEnv = options.nodeEnv ?? env.NODE_ENV;
+  const allowedOrigins = options.allowedOrigins ?? env.CORS_ORIGINS;
+  const normalizedOrigin = origin.replace(/\/+$/, '');
+
+  if (nodeEnv !== 'production' && allowedOrigins.includes('*')) {
+    return true;
+  }
+
+  if (allowedOrigins.includes(normalizedOrigin)) {
+    return true;
+  }
+
+  // In non-production dev/test only, allow local loopback & LAN dev origins
+  if (nodeEnv !== 'production' && LOCAL_DEV_ORIGIN_REGEX.test(normalizedOrigin)) {
+    return true;
+  }
+
+  return false;
+}
+
 // CORS configuration (strictly controlled via CORS_ORIGIN env variable)
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow non-browser / same-origin requests with no Origin header
-      if (!origin) {
-        callback(null, true);
-        return;
-      }
-      const normalizedOrigin = origin.replace(/\/+$/, '');
-      if (env.CORS_ORIGINS.includes('*') || env.CORS_ORIGINS.includes(normalizedOrigin)) {
-        callback(null, true);
-        return;
-      }
-      // In non-production dev/test, allow local loopback & LAN dev origins (e.g. 127.0.0.1:3000)
-      if (env.NODE_ENV !== 'production' && LOCAL_DEV_ORIGIN_REGEX.test(origin)) {
-        callback(null, true);
-        return;
-      }
-      callback(null, false);
+      const activeNodeEnv =
+        process.env.NODE_ENV === 'production' ? 'production' : env.NODE_ENV;
+      callback(null, isCorsOriginAllowed(origin, { nodeEnv: activeNodeEnv }));
     },
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],

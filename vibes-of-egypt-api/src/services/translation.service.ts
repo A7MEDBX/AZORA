@@ -7,7 +7,18 @@ import {
 } from '../config/languages';
 import { getSupabaseClient } from '../config/supabase';
 import type { TranslationsMap } from '../types/database';
-import { invalidateCatalogCache } from '../utils/catalogCache';
+import { invalidateCatalogCacheByPrefix } from '../utils/catalogCache';
+
+const TABLE_CACHE_PREFIXES: Record<TranslatableTable, string[]> = {
+  destinations: ['destinations:', 'home:', 'search:', 'tours:', 'experiences:', 'packages:'],
+  tours: ['tours:', 'home:', 'search:'],
+  packages: ['packages:', 'home:', 'search:'],
+  package_itinerary_days: ['packages:', 'home:', 'search:'],
+  cruises: ['cruises:', 'home:', 'search:'],
+  experiences: ['experiences:', 'home:', 'search:'],
+  special_offers: ['offers:', 'home:', 'search:', 'tours:', 'packages:', 'cruises:', 'experiences:', 'destinations:'],
+  journal_articles: ['journal:', 'home:', 'search:'],
+};
 
 export type TranslatableTable =
   | 'destinations'
@@ -1073,7 +1084,7 @@ export async function ensureRowTranslated(
       if (options?.persist !== false && rowId) {
         const persisted = await persistTranslationsToDb(table, rowId, translations);
         if (options?.invalidateCache !== false) {
-          invalidateCatalogCache();
+          invalidateCatalogCacheByPrefix(...TABLE_CACHE_PREFIXES[table]);
         }
         return persisted;
       }
@@ -1108,7 +1119,11 @@ export async function ensureRowTranslated(
 /**
  * Read-time on-demand translation helper for public catalog endpoints.
  * Translates any rows missing `translations[lang]` with bounded concurrency,
- * persists back to Supabase, and updates the returned row objects in place.
+ * persists back to Supabase, and updates only the requested `translations[lang]`
+ * entry on the returned row objects in place (preserving slim single-language payloads).
+ *
+ * When `options.nonBlocking` is true, translation runs in the background so public
+ * HTTP requests never stall waiting on external translation providers.
  * Never throws — degrades gracefully on any error.
  */
 export async function ensureRowsTranslatedForLang<
@@ -1116,7 +1131,8 @@ export async function ensureRowsTranslatedForLang<
 >(
   table: TranslatableTable,
   rows: T[],
-  lang: SupportedLanguage
+  lang: SupportedLanguage,
+  options?: { nonBlocking?: boolean }
 ): Promise<T[]> {
   if (!lang || lang === DEFAULT_LANGUAGE || !isSupportedLanguage(lang) || rows.length === 0) {
     return rows;
@@ -1133,45 +1149,57 @@ export async function ensureRowsTranslatedForLang<
     return rows;
   }
 
-  try {
-    const concurrency = 3;
-    let anyUpdated = false;
+  const runTranslation = async (): Promise<void> => {
+    try {
+      const concurrency = 3;
+      let anyUpdated = false;
 
-    for (let i = 0; i < missingRows.length; i += concurrency) {
-      const slice = missingRows.slice(i, i + concurrency);
-      await Promise.all(
-        slice.map(async (row) => {
-          const updatedMap = await ensureRowTranslated(
-            table,
-            row as unknown as Record<string, unknown>,
-            [lang],
-            { persist: true, invalidateCache: false }
-          );
-          if (updatedMap[lang] && Object.keys(updatedMap[lang]).length > 0) {
-            row.translations = updatedMap;
-            anyUpdated = true;
-          }
+      for (let i = 0; i < missingRows.length; i += concurrency) {
+        const slice = missingRows.slice(i, i + concurrency);
+        await Promise.all(
+          slice.map(async (row) => {
+            const updatedMap = await ensureRowTranslated(
+              table,
+              row as unknown as Record<string, unknown>,
+              [lang],
+              { persist: true, invalidateCache: false }
+            );
+            if (updatedMap[lang] && Object.keys(updatedMap[lang]).length > 0) {
+              // Preserve slim single-language rows instead of attaching all 7 languages in memory
+              row.translations = {
+                ...(row.translations ?? {}),
+                [lang]: updatedMap[lang],
+              };
+              anyUpdated = true;
+            }
+          })
+        );
+      }
+
+      // In background non-blocking mode, invalidate aggregated caches once persisted
+      // so subsequent home/search calls pick up the fresh translations cleanly.
+      if (anyUpdated && options?.nonBlocking) {
+        invalidateCatalogCacheByPrefix('home:', 'search:');
+      }
+    } catch (err) {
+      console.warn(
+        JSON.stringify({
+          event: 'i18n_read_time_translation_failed',
+          table,
+          lang,
+          rowCount: missingRows.length,
+          error: err instanceof Error ? err.message : String(err),
         })
       );
     }
+  };
 
-    // Note: Do NOT call invalidateCatalogCache() here because ensureRowsTranslatedForLang runs
-    // inside cachedCatalogQuery(); incrementing cacheGeneration mid-loader would prevent the
-    // freshly translated response from being stored in cache. Read-time translation only populates
-    // missing translations[lang] keys for the active lang cache entry.
-    void anyUpdated;
-  } catch (err) {
-    console.warn(
-      JSON.stringify({
-        event: 'i18n_read_time_translation_failed',
-        table,
-        lang,
-        rowCount: missingRows.length,
-        error: err instanceof Error ? err.message : String(err),
-      })
-    );
+  if (options?.nonBlocking) {
+    void runTranslation();
+    return rows;
   }
 
+  await runTranslation();
   return rows;
 }
 
@@ -1211,7 +1239,7 @@ export function scheduleRecordTranslation(
               { persist: true, invalidateCache: false }
             );
           }
-          invalidateCatalogCache();
+          invalidateCatalogCacheByPrefix(...TABLE_CACHE_PREFIXES.packages);
         }
       }
     } catch (err) {

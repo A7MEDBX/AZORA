@@ -1,10 +1,13 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Container, Breadcrumbs, ImageGallery } from '@/components/ui';
 import { PageHero } from '@/components/common/PageHero';
+import { MobileStickyBookingBar } from '@/components/common/MobileStickyBookingBar';
 import { PackageCard, ExperienceCard } from '@/components/cards';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { useJsonLd } from '@/hooks/useJsonLd';
 import { useLanguage } from '@/context/LanguageContext';
+import { buildDestinationSchema } from '@/utils/structuredData';
 import {
   getLocalizedList,
   getLocalizedTransField,
@@ -19,7 +22,7 @@ export const DestinationDetailTemplate: React.FC<DestinationDetailTemplateProps>
   destination,
   relatedTours = []
 }) => {
-  const { language, t } = useLanguage();
+  const { language, t, localizePath } = useLanguage();
   const displayName = getLocalizedValue(destination, 'name', language);
   const displayTagline = getLocalizedValue(destination, 'tagline', language);
   const displayShortDesc = getLocalizedValue(destination, 'shortDescription', language);
@@ -57,17 +60,36 @@ export const DestinationDetailTemplate: React.FC<DestinationDetailTemplateProps>
     destination.practicalInfo?.localTips ?? []
   );
 
-  usePageMeta({
-    title: `${displayName} — ${t('nav_destinations', 'Destinations')}`,
-    description: displayShortDesc || displayDescription,
-    image: destination.heroImage || destination.image
-  });
-
   const highlights = getLocalizedList(destination, 'highlights', language);
   const gallery =
     Array.isArray(destination.gallery) && destination.gallery.length > 0
       ? destination.gallery
       : [destination.image];
+
+  const metaDesc = displayShortDesc || displayDescription;
+  usePageMeta({
+    title:
+      displayName.length > 48
+        ? displayName
+        : `${displayName} — ${t('nav_destinations', 'Destinations')}`,
+    description: metaDesc,
+    image: destination.heroImage || destination.image,
+  });
+
+  const destinationSchema = useMemo(
+    () =>
+      buildDestinationSchema({
+        destination,
+        name: displayName,
+        description: metaDesc,
+        highlights,
+        lang: language,
+        homeLabel: t('nav_home', 'Home'),
+        destinationsLabel: t('nav_destinations', 'Destinations'),
+      }),
+    [destination, displayName, metaDesc, highlights, language, t]
+  );
+  useJsonLd('detail-schema', destinationSchema);
 
   return (
     <div className={styles.pageWrap}>
@@ -173,7 +195,7 @@ export const DestinationDetailTemplate: React.FC<DestinationDetailTemplateProps>
                                   <span
                                     style={{
                                       textDecoration: 'line-through',
-                                      color: 'var(--color-gray-400)',
+                                      color: 'var(--color-gray-600)',
                                       fontSize: '0.88rem',
                                       marginRight: '0.4rem',
                                     }}
@@ -200,7 +222,7 @@ export const DestinationDetailTemplate: React.FC<DestinationDetailTemplateProps>
                                   </span>
                                 )}
                               </div>
-                              <Link to={`/tours/${tour.slug || tour.id}`} className={styles.bookBtn}>
+                              <Link to={localizePath(`/tours/${tour.slug || tour.id}`)} className={styles.bookBtn}>
                                 {t('detail_explore_tour', 'Explore Tour')}
                               </Link>
                             </div>
@@ -314,7 +336,7 @@ export const DestinationDetailTemplate: React.FC<DestinationDetailTemplateProps>
                 </div>
 
                 <Link
-                  to={`/plan-your-trip?type=destination&slug=${encodeURIComponent(destination.slug)}`}
+                  to={localizePath(`/plan-your-trip?type=destination&slug=${encodeURIComponent(destination.slug)}`)}
                   className={styles.customPlanBtn}
                 >
                   {t('detail_plan_bespoke_journey', 'Plan Bespoke Journey')} — {displayName}
@@ -324,6 +346,15 @@ export const DestinationDetailTemplate: React.FC<DestinationDetailTemplateProps>
           </div>
         </Container>
       </section>
+
+      <MobileStickyBookingBar
+        overline={displayName}
+        price={destination.startingPrice}
+        priceUnit={t('per_tour', '/ tour')}
+        fallbackText={t('detail_custom_itinerary_short', 'Tailor-Made')}
+        ctaLabel={t('btn_plan_trip', 'Plan Journey')}
+        ctaTo={`/plan-your-trip?type=destination&slug=${encodeURIComponent(destination.slug)}`}
+      />
     </div>
   );
 };

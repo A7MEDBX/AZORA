@@ -41,7 +41,7 @@ const TRIP_PLAN_TARGET_TYPES = [
 export const createTripPlanSchema = z
   .object({
     fullName: z
-      .string({ required_error: 'Full name is required' })
+      .string({ error: 'Full name is required' })
       .transform(sanitizeSingleLine)
       .pipe(
         z
@@ -50,7 +50,7 @@ export const createTripPlanSchema = z
           .max(120, 'Full name must be at most 120 characters')
       ),
     email: z
-      .string({ required_error: 'Email is required' })
+      .string({ error: 'Email is required' })
       .transform(sanitizeSingleLine)
       .pipe(
         z
@@ -103,7 +103,7 @@ export const createTripPlanSchema = z
     if (data.travelStartDate && data.travelEndDate) {
       if (data.travelEndDate < data.travelStartDate) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: 'custom',
           path: ['travelEndDate'],
           message: 'travelEndDate must be on or after travelStartDate',
         });

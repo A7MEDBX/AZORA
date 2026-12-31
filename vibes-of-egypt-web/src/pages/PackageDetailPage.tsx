@@ -1,10 +1,11 @@
 import React from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useLanguage } from '@/context/LanguageContext';
 import { fetchPackageBySlug, fetchReviews } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { PackageDetailTemplate } from '@/templates';
 import { PageHero } from '@/components/common/PageHero';
+import { DetailNotFound } from '@/components/common/DetailNotFound';
 
 export default function PackageDetailPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -22,27 +23,15 @@ export default function PackageDetailPage() {
 
   if (!pkg && !isLoading) {
     return (
-      <div style={{ padding: '8rem 2rem', textAlign: 'center' }}>
-        <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '2rem', marginBottom: '1rem' }}>
-          {t('notfound_package_title', 'Package Expedition Not Found')}
-        </h2>
-        <p style={{ color: 'var(--color-gray-600)', marginBottom: '1.5rem' }}>
-          {t('notfound_package_desc', 'This multi-day package itinerary could not be located.')}
-        </p>
-        <Link
-          to="/packages"
-          style={{
-            display: 'inline-block',
-            background: 'var(--color-egyptian-gold)',
-            color: 'var(--color-midnight-black)',
-            fontWeight: 700,
-            padding: '0.75rem 1.75rem',
-            borderRadius: '9999px'
-          }}
-        >
-          {t('notfound_package_cta', '← Return to All Packages')}
-        </Link>
-      </div>
+      <DetailNotFound
+        title={t('notfound_package_title', 'Package Expedition Not Found')}
+        description={t(
+          'notfound_package_desc',
+          'This multi-day package itinerary could not be located.'
+        )}
+        ctaLabel={t('notfound_package_cta', '← Return to All Packages')}
+        ctaTo="/packages"
+      />
     );
   }
 

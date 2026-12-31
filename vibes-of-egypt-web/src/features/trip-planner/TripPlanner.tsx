@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { ApiClientError } from '@/api/client';
 import {
@@ -82,7 +82,10 @@ function parseQueryTarget(params: URLSearchParams): { type: SelectedTripType; sl
 
 export const TripPlanner: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { language, t } = useLanguage();
+  const { language, t, localizePath } = useLanguage();
+  const plannerCardRef = useRef<HTMLDivElement>(null);
+  const submittingRef = useRef(false);
+  const todayIso = useMemo(() => new Date().toISOString().slice(0, 10), []);
   const { data: destinations } = useAsyncData(
     () => fetchDestinations(language),
     [language],
@@ -515,7 +518,9 @@ export const TripPlanner: React.FC = () => {
   const handleNext = () => {
     if (validateStep()) {
       setCurrentStep((prev) => prev + 1);
-      window.scrollTo({ top: 180, behavior: 'smooth' });
+      if (plannerCardRef.current && typeof plannerCardRef.current.scrollIntoView === 'function') {
+        plannerCardRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
   };
 
@@ -527,8 +532,10 @@ export const TripPlanner: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submittingRef.current) return;
     if (!validateStep()) return;
 
+    submittingRef.current = true;
     setIsSubmitting(true);
     setErrorMsg('');
 
@@ -644,6 +651,7 @@ export const TripPlanner: React.FC = () => {
         );
       }
     } finally {
+      submittingRef.current = false;
       setIsSubmitting(false);
     }
   };
@@ -785,7 +793,7 @@ export const TripPlanner: React.FC = () => {
           </div>
 
           <div className={styles.successActions}>
-            <Link to="/filter" className={styles.backBtn}>
+            <Link to={localizePath('/filter')} className={styles.backBtn}>
               {t('planner_success_explore_more', 'Explore More Journeys')}
             </Link>
             <button
@@ -809,7 +817,7 @@ export const TripPlanner: React.FC = () => {
   // Main Dual-Mode Planner Shell
   // ============================================================================
   return (
-    <div className={styles.plannerCard}>
+    <div ref={plannerCardRef} className={styles.plannerCard}>
       {/* Mode Header */}
       <div className={styles.modeHeader}>
         <span className={styles.modePill}>
@@ -825,7 +833,7 @@ export const TripPlanner: React.FC = () => {
             {t('planner_switch_to_custom', 'Switch to Custom Trip Planner')}
           </button>
         ) : (
-          <Link to="/filter" className={styles.modeSwitchBtn}>
+          <Link to={localizePath('/filter')} className={styles.modeSwitchBtn}>
             {t('planner_browse_ready', 'Or Browse Ready-Made Journeys →')}
           </Link>
         )}
@@ -875,8 +883,6 @@ export const TripPlanner: React.FC = () => {
           </span>
         </div>
       </div>
-
-      {errorMsg && <div className={styles.errorMessage}>{errorMsg}</div>}
 
       <form onSubmit={handleSubmit} noValidate>
         {isSpecificMode ? (
@@ -952,7 +958,7 @@ export const TripPlanner: React.FC = () => {
                         )}
 
                         <div className={styles.selectedJourneyActions}>
-                          <Link to="/filter" className={styles.subtleActionLink}>
+                          <Link to={localizePath('/filter')} className={styles.subtleActionLink}>
                             {t('planner_change_trip', 'Change Trip')}
                           </Link>
                           <button
@@ -991,6 +997,7 @@ export const TripPlanner: React.FC = () => {
                     <input
                       id="m1-date"
                       type="date"
+                      min={todayIso}
                       value={data.travelDates}
                       onChange={(e) =>
                         setData((prev) => ({ ...prev, travelDates: e.target.value }))
@@ -1085,6 +1092,9 @@ export const TripPlanner: React.FC = () => {
                     <input
                       id="m1-name"
                       type="text"
+                      autoComplete="name"
+                      aria-invalid={Boolean(fieldErrors.fullName)}
+                      aria-describedby={fieldErrors.fullName ? 'm1-name-error' : undefined}
                       value={data.fullName}
                       onChange={(e) => {
                         setData((prev) => ({ ...prev, fullName: e.target.value }));
@@ -1095,7 +1105,9 @@ export const TripPlanner: React.FC = () => {
                       required
                     />
                     {fieldErrors.fullName && (
-                      <span className={styles.fieldError}>{fieldErrors.fullName}</span>
+                      <span id="m1-name-error" role="alert" className={styles.fieldError}>
+                        {fieldErrors.fullName}
+                      </span>
                     )}
                   </div>
 
@@ -1104,6 +1116,9 @@ export const TripPlanner: React.FC = () => {
                     <input
                       id="m1-email"
                       type="email"
+                      autoComplete="email"
+                      aria-invalid={Boolean(fieldErrors.email)}
+                      aria-describedby={fieldErrors.email ? 'm1-email-error' : undefined}
                       value={data.email}
                       onChange={(e) => {
                         setData((prev) => ({ ...prev, email: e.target.value }));
@@ -1114,7 +1129,9 @@ export const TripPlanner: React.FC = () => {
                       required
                     />
                     {fieldErrors.email && (
-                      <span className={styles.fieldError}>{fieldErrors.email}</span>
+                      <span id="m1-email-error" role="alert" className={styles.fieldError}>
+                        {fieldErrors.email}
+                      </span>
                     )}
                   </div>
 
@@ -1125,6 +1142,9 @@ export const TripPlanner: React.FC = () => {
                     <input
                       id="m1-phone"
                       type="tel"
+                      autoComplete="tel"
+                      aria-invalid={Boolean(fieldErrors.phone)}
+                      aria-describedby={fieldErrors.phone ? 'm1-phone-error' : undefined}
                       value={data.phone}
                       onChange={(e) => {
                         setData((prev) => ({ ...prev, phone: e.target.value }));
@@ -1135,7 +1155,9 @@ export const TripPlanner: React.FC = () => {
                       required
                     />
                     {fieldErrors.phone && (
-                      <span className={styles.fieldError}>{fieldErrors.phone}</span>
+                      <span id="m1-phone-error" role="alert" className={styles.fieldError}>
+                        {fieldErrors.phone}
+                      </span>
                     )}
                   </div>
 
@@ -1146,6 +1168,7 @@ export const TripPlanner: React.FC = () => {
                     <input
                       id="m1-country"
                       type="text"
+                      autoComplete="country-name"
                       value={data.country}
                       onChange={(e) => setData((prev) => ({ ...prev, country: e.target.value }))}
                       placeholder={t('planner_nationality', 'Nationality / Country')}
@@ -1312,6 +1335,7 @@ export const TripPlanner: React.FC = () => {
                       <button
                         key={d.slug}
                         type="button"
+                        aria-pressed={active}
                         onClick={() => toggleDestination(d.slug)}
                         className={`${styles.destChip} ${active ? styles.destChipActive : ''}`}
                       >
@@ -1337,25 +1361,29 @@ export const TripPlanner: React.FC = () => {
                 </p>
                 <div className={styles.optionsGrid}>
                   {durationCards.map((opt) => (
-                    <div
+                    <button
                       key={opt.value}
+                      type="button"
+                      aria-pressed={data.duration === opt.value}
                       onClick={() => setData((prev) => ({ ...prev, duration: opt.value }))}
                       className={`${styles.optionCard} ${
                         data.duration === opt.value ? styles.optionCardActive : ''
                       }`}
                     >
-                      <div className={styles.optionIcon}>⏳</div>
-                      <h4 className={styles.optionTitle}>{opt.title}</h4>
-                      <p className={styles.optionDesc}>{opt.desc}</p>
-                    </div>
+                      <span className={styles.optionIcon} aria-hidden="true">⏳</span>
+                      <span className={styles.optionTitle}>{opt.title}</span>
+                      <span className={styles.optionDesc}>{opt.desc}</span>
+                    </button>
                   ))}
                 </div>
 
                 <div className={styles.fieldsGrid}>
                   <div className={styles.formGroup}>
-                    <label>{t('planner_preferred_dates_month', 'Preferred Travel Dates / Month')}</label>
+                    <label htmlFor="m2-date">{t('planner_preferred_dates_month', 'Preferred Travel Dates / Month')}</label>
                     <input
+                      id="m2-date"
                       type="date"
+                      min={todayIso}
                       value={data.travelDates}
                       onChange={(e) =>
                         setData((prev) => ({ ...prev, travelDates: e.target.value }))
@@ -1364,8 +1392,9 @@ export const TripPlanner: React.FC = () => {
                     />
                   </div>
                   <div className={styles.formGroup}>
-                    <label>{t('planner_date_flexibility', 'Date Flexibility')}</label>
+                    <label htmlFor="m2-flex">{t('planner_date_flexibility', 'Date Flexibility')}</label>
                     <select
+                      id="m2-flex"
                       value={data.flexibleDates ? 'yes' : 'no'}
                       onChange={(e) =>
                         setData((prev) => ({ ...prev, flexibleDates: e.target.value === 'yes' }))
@@ -1393,23 +1422,26 @@ export const TripPlanner: React.FC = () => {
                 </p>
                 <div className={styles.optionsGrid}>
                   {travelerTypeCards.map((item) => (
-                    <div
+                    <button
                       key={item.value}
+                      type="button"
+                      aria-pressed={data.travelerType === item.value}
                       onClick={() => setData((prev) => ({ ...prev, travelerType: item.value }))}
                       className={`${styles.optionCard} ${
                         data.travelerType === item.value ? styles.optionCardActive : ''
                       }`}
                     >
-                      <div className={styles.optionIcon}>{item.icon}</div>
-                      <h4 className={styles.optionTitle}>{item.title}</h4>
-                      <p className={styles.optionDesc}>{item.desc}</p>
-                    </div>
+                      <span className={styles.optionIcon} aria-hidden="true">{item.icon}</span>
+                      <span className={styles.optionTitle}>{item.title}</span>
+                      <span className={styles.optionDesc}>{item.desc}</span>
+                    </button>
                   ))}
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label>{t('planner_num_guests', 'Number of Guests')}</label>
+                  <label htmlFor="m2-guests">{t('planner_num_guests', 'Number of Guests')}</label>
                   <select
+                    id="m2-guests"
                     value={data.partySize}
                     onChange={(e) => setData((prev) => ({ ...prev, partySize: e.target.value }))}
                     className={styles.select}
@@ -1445,6 +1477,7 @@ export const TripPlanner: React.FC = () => {
                       <button
                         key={interest.value}
                         type="button"
+                        aria-pressed={active}
                         onClick={() => toggleInterest(interest.value)}
                         className={`${styles.destChip} ${active ? styles.destChipActive : ''}`}
                       >
@@ -1470,28 +1503,31 @@ export const TripPlanner: React.FC = () => {
                 </p>
                 <div className={styles.optionsGrid}>
                   {styleOptions.map((style) => (
-                    <div
+                    <button
                       key={style.value}
+                      type="button"
+                      aria-pressed={data.travelStyle === style.value}
                       onClick={() => setData((prev) => ({ ...prev, travelStyle: style.value }))}
                       className={`${styles.optionCard} ${
                         data.travelStyle === style.value ? styles.optionCardActive : ''
                       }`}
                     >
-                      <div className={styles.optionIcon}>👑</div>
-                      <h4 className={styles.optionTitle}>{style.title}</h4>
-                      <p className={styles.optionDesc}>{style.desc}</p>
-                    </div>
+                      <span className={styles.optionIcon} aria-hidden="true">👑</span>
+                      <span className={styles.optionTitle}>{style.title}</span>
+                      <span className={styles.optionDesc}>{style.desc}</span>
+                    </button>
                   ))}
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label>
+                  <label htmlFor="m2-budget">
                     {t(
                       'planner_budget_label',
                       'Estimated Target Budget (Per Person, Excluding International Airfare)'
                     )}
                   </label>
                   <select
+                    id="m2-budget"
                     value={data.budgetPerPerson}
                     onChange={(e) =>
                       setData((prev) => ({ ...prev, budgetPerPerson: e.target.value }))
@@ -1528,54 +1564,83 @@ export const TripPlanner: React.FC = () => {
                 </p>
                 <div className={styles.fieldsGrid}>
                   <div className={styles.formGroup}>
-                    <label>{t('planner_full_name', 'Full Name *')}</label>
+                    <label htmlFor="m2-name">{t('planner_full_name', 'Full Name *')}</label>
                     <input
+                      id="m2-name"
                       type="text"
+                      autoComplete="name"
+                      aria-invalid={Boolean(fieldErrors.fullName)}
+                      aria-describedby={fieldErrors.fullName ? 'm2-name-error' : undefined}
                       value={data.fullName}
-                      onChange={(e) => setData((prev) => ({ ...prev, fullName: e.target.value }))}
+                      onChange={(e) => {
+                        setData((prev) => ({ ...prev, fullName: e.target.value }));
+                        setFieldErrors((prev) => ({ ...prev, fullName: '' }));
+                      }}
                       placeholder="Charles Sterling"
                       className={styles.input}
                       required
                     />
                     {fieldErrors.fullName && (
-                      <span className={styles.fieldError}>{fieldErrors.fullName}</span>
+                      <span id="m2-name-error" role="alert" className={styles.fieldError}>
+                        {fieldErrors.fullName}
+                      </span>
                     )}
                   </div>
 
                   <div className={styles.formGroup}>
-                    <label>{t('planner_email', 'Email Address *')}</label>
+                    <label htmlFor="m2-email">{t('planner_email', 'Email Address *')}</label>
                     <input
+                      id="m2-email"
                       type="email"
+                      autoComplete="email"
+                      aria-invalid={Boolean(fieldErrors.email)}
+                      aria-describedby={fieldErrors.email ? 'm2-email-error' : undefined}
                       value={data.email}
-                      onChange={(e) => setData((prev) => ({ ...prev, email: e.target.value }))}
+                      onChange={(e) => {
+                        setData((prev) => ({ ...prev, email: e.target.value }));
+                        setFieldErrors((prev) => ({ ...prev, email: '' }));
+                      }}
                       placeholder="sterling@example.com"
                       className={styles.input}
                       required
                     />
                     {fieldErrors.email && (
-                      <span className={styles.fieldError}>{fieldErrors.email}</span>
+                      <span id="m2-email-error" role="alert" className={styles.fieldError}>
+                        {fieldErrors.email}
+                      </span>
                     )}
                   </div>
 
                   <div className={styles.formGroup}>
-                    <label>{t('planner_phone', 'Phone / WhatsApp (with Country Code) *')}</label>
+                    <label htmlFor="m2-phone">{t('planner_phone', 'Phone / WhatsApp (with Country Code) *')}</label>
                     <input
+                      id="m2-phone"
                       type="tel"
+                      autoComplete="tel"
+                      aria-invalid={Boolean(fieldErrors.phone)}
+                      aria-describedby={fieldErrors.phone ? 'm2-phone-error' : undefined}
                       value={data.phone}
-                      onChange={(e) => setData((prev) => ({ ...prev, phone: e.target.value }))}
+                      onChange={(e) => {
+                        setData((prev) => ({ ...prev, phone: e.target.value }));
+                        setFieldErrors((prev) => ({ ...prev, phone: '' }));
+                      }}
                       placeholder="+49 170 1234567"
                       className={styles.input}
                       required
                     />
                     {fieldErrors.phone && (
-                      <span className={styles.fieldError}>{fieldErrors.phone}</span>
+                      <span id="m2-phone-error" role="alert" className={styles.fieldError}>
+                        {fieldErrors.phone}
+                      </span>
                     )}
                   </div>
 
                   <div className={styles.formGroup}>
-                    <label>{t('planner_country_residence', 'Country of Residence')}</label>
+                    <label htmlFor="m2-country">{t('planner_country_residence', 'Country of Residence')}</label>
                     <input
+                      id="m2-country"
                       type="text"
+                      autoComplete="country-name"
                       value={data.country}
                       onChange={(e) => setData((prev) => ({ ...prev, country: e.target.value }))}
                       placeholder={t('planner_country_residence', 'Country of Residence')}
@@ -1585,10 +1650,11 @@ export const TripPlanner: React.FC = () => {
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label>
+                  <label htmlFor="m2-notes">
                     {t('planner_m2_notes_label', 'Special Curiosities, Milestones or Accessibility Notes')}
                   </label>
                   <textarea
+                    id="m2-notes"
                     rows={3}
                     value={data.specialRequests}
                     onChange={(e) =>
@@ -1689,7 +1755,32 @@ export const TripPlanner: React.FC = () => {
         )}
 
         {/* Inline Error right above action buttons so it is always visible */}
-        {errorMsg && <div className={styles.errorMessage}>{errorMsg}</div>}
+        {errorMsg && (
+          <div role="alert" className={styles.errorMessage}>
+            {errorMsg}
+          </div>
+        )}
+
+        {currentStep === totalSteps && (
+          <p
+            style={{
+              fontSize: '0.82rem',
+              color: '#59544b',
+              margin: '0.5rem 0 0',
+              lineHeight: 1.5,
+            }}
+          >
+            🔒 No payment is charged today. Our concierge will send a personalized itinerary and
+            transparent quote subject to our{' '}
+            <Link
+              to={localizePath('/cancellation-policy')}
+              style={{ color: 'var(--color-egyptian-gold-text)', textDecoration: 'underline', fontWeight: 600 }}
+            >
+              {t('footer_cancellation', 'Cancellation Policy')}
+            </Link>
+            .
+          </p>
+        )}
 
         {/* Navigation Buttons */}
         <div className={styles.btnRow}>

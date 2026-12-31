@@ -63,7 +63,7 @@ export async function listCruises(
   ]);
 
   if (lang !== DEFAULT_LANGUAGE) {
-    await ensureRowsTranslatedForLang('cruises', rows, lang);
+    await ensureRowsTranslatedForLang('cruises', rows, lang, { nonBlocking: true });
   }
 
   const mapped = rows.map((row) => applyActiveOffer(mapCruise(row), 'cruise', offersMap));
@@ -86,7 +86,7 @@ export async function getCruiseBySlug(
   if (warmMatch) {
     const offersMap = await getActiveOffersMap(lang, options);
     if (lang !== DEFAULT_LANGUAGE) {
-      await ensureRowsTranslatedForLang('cruises', [warmMatch], lang);
+      await ensureRowsTranslatedForLang('cruises', [warmMatch], lang, { nonBlocking: true });
     }
     const mapped = applyActiveOffer(mapCruise(warmMatch), 'cruise', offersMap);
     return slim ? slimTranslationsForLang(mapped, lang) : mapped;
@@ -118,7 +118,7 @@ export async function getCruiseBySlug(
   ]);
 
   if (lang !== DEFAULT_LANGUAGE) {
-    await ensureRowsTranslatedForLang('cruises', [row], lang);
+    await ensureRowsTranslatedForLang('cruises', [row], lang, { nonBlocking: true });
   }
 
   const mapped = applyActiveOffer(mapCruise(row), 'cruise', offersMap);

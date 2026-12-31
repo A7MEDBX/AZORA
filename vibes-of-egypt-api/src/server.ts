@@ -41,11 +41,31 @@ const server = app.listen(env.PORT, () => {
   void warmPublicCatalogCache();
 });
 
+// Keep-alive timeouts aligned above common 60s load-balancer/reverse-proxy idle timeouts
+server.keepAliveTimeout = 65_000;
+server.headersTimeout = 66_000;
+
+const SHUTDOWN_TIMEOUT_MS = 10_000;
+let isShuttingDown = false;
+
 function shutdown(signal: string): void {
+  if (isShuttingDown) return;
+  isShuttingDown = true;
+
   console.log(`[vibes-of-egypt-api] Received ${signal}, shutting down gracefully...`);
+
+  const forceExitTimer = setTimeout(() => {
+    console.error(
+      `[vibes-of-egypt-api] Graceful shutdown timed out after ${SHUTDOWN_TIMEOUT_MS}ms; forcing exit.`
+    );
+    process.exit(1);
+  }, SHUTDOWN_TIMEOUT_MS);
+  forceExitTimer.unref();
+
   server.close((err) => {
+    clearTimeout(forceExitTimer);
     if (err) {
-      console.error('[vibes-of-egypt-api] Error during shutdown:', err);
+      console.error('[vibes-of-egypt-api] Error during shutdown:', err.message);
       process.exit(1);
     }
     process.exit(0);
@@ -54,3 +74,13 @@ function shutdown(signal: string): void {
 
 process.on('SIGINT', () => shutdown('SIGINT'));
 process.on('SIGTERM', () => shutdown('SIGTERM'));
+
+process.on('unhandledRejection', (reason) => {
+  const message = reason instanceof Error ? reason.message : String(reason);
+  console.error('[vibes-of-egypt-api] Unhandled promise rejection:', message);
+});
+
+process.on('uncaughtException', (err) => {
+  console.error('[vibes-of-egypt-api] Uncaught exception:', err.message);
+  shutdown('uncaughtException');
+});

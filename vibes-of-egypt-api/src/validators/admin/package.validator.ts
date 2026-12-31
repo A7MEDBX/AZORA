@@ -18,8 +18,25 @@ export const packageItineraryDayInputSchema = z.object({
   translations: translationsSchema,
 });
 
-export const createPackageSchema = z
-  .object({
+function validateUniqueItineraryDays(
+  data: { packageItineraryDays?: Array<{ dayNumber: number }> },
+  ctx: z.RefinementCtx
+): void {
+  if (!data.packageItineraryDays) return;
+  const seen = new Set<number>();
+  data.packageItineraryDays.forEach((day, idx) => {
+    if (seen.has(day.dayNumber)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['packageItineraryDays', idx, 'dayNumber'],
+        message: `Duplicate itinerary dayNumber ${day.dayNumber} is not allowed`,
+      });
+    }
+    seen.add(day.dayNumber);
+  });
+}
+
+const packageBaseObject = z.object({
     slug: slugSchema,
     title: z.string().trim().min(2).max(200),
     category: z.string().trim().max(100).optional().nullable(),
@@ -47,10 +64,16 @@ export const createPackageSchema = z
     displayOrder: z.coerce.number().int().min(0).default(0),
     packageDestinations: z.array(packageDestinationLinkSchema).optional(),
     packageItineraryDays: z.array(packageItineraryDayInputSchema).optional(),
-  })
-  .strict();
+  });
 
-export const updatePackageSchema = createPackageSchema.partial().strict();
+export const createPackageSchema = packageBaseObject
+  .strict()
+  .superRefine(validateUniqueItineraryDays);
+
+export const updatePackageSchema = packageBaseObject
+  .partial()
+  .strict()
+  .superRefine(validateUniqueItineraryDays);
 
 export type CreatePackageInput = z.infer<typeof createPackageSchema>;
 export type UpdatePackageInput = z.infer<typeof updatePackageSchema>;

@@ -30,7 +30,7 @@ const POPULAR_SEARCHES = [
 ];
 
 export const SearchFeature: React.FC = () => {
-  const { language, t } = useLanguage();
+  const { language, t, localizePath } = useLanguage();
   const [searchParams, setSearchParams] = useSearchParams();
   const queryParam = searchParams.get('q') || '';
   const rawCategory = searchParams.get('category') as SearchCategory | null;
@@ -41,6 +41,8 @@ export const SearchFeature: React.FC = () => {
   const [inputVal, setInputVal] = useState(queryParam);
   const [selectedCategory, setSelectedCategory] = useState<SearchCategory>(initialCategory);
   const [isLoading, setIsLoading] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
+  const [retryTick, setRetryTick] = useState(0);
 
   useEffect(() => {
     setInputVal(queryParam);
@@ -53,11 +55,13 @@ export const SearchFeature: React.FC = () => {
     let cancelled = false;
     if (!queryParam.trim()) {
       setAllResults([]);
+      setSearchError(null);
       setIsLoading(false);
       return;
     }
 
     setIsLoading(true);
+    setSearchError(null);
     searchCatalogApi(queryParam, 'all', language)
       .then((results) => {
         if (!cancelled) {
@@ -68,6 +72,12 @@ export const SearchFeature: React.FC = () => {
       .catch(() => {
         if (!cancelled) {
           setAllResults([]);
+          setSearchError(
+            t(
+              'search_error_network',
+              'We could not complete your search right now. Please check your connection and try again.'
+            )
+          );
           setIsLoading(false);
         }
       });
@@ -75,7 +85,7 @@ export const SearchFeature: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [queryParam, language]);
+  }, [queryParam, language, retryTick, t]);
 
   const filteredResults = useMemo(() => {
     if (selectedCategory === 'All') return allResults;
@@ -280,18 +290,39 @@ export const SearchFeature: React.FC = () => {
         </div>
       )}
 
-      {/* Results Grid / Loading / EmptyState */}
+      {/* Results Grid / Loading / Error / EmptyState */}
       {isLoading ? (
-        <div style={{ textAlign: 'center', padding: '4rem 1rem', color: 'var(--color-gray-600)' }}>
+        <div role="status" aria-live="polite" style={{ textAlign: 'center', padding: '4rem 1rem', color: 'var(--color-gray-600)' }}>
           {t(
             'search_searching_all',
             'Searching across tours, packages, Nile cruises, destinations, and guides...'
           )}
         </div>
+      ) : searchError ? (
+        <div
+          role="alert"
+          style={{
+            textAlign: 'center',
+            padding: '2.5rem 1.5rem',
+            background: '#fef2f2',
+            border: '1px solid #fecaca',
+            borderRadius: '1rem',
+            color: '#991b1b',
+          }}
+        >
+          <p style={{ marginBottom: '1rem', fontWeight: 600 }}>{searchError}</p>
+          <button
+            type="button"
+            onClick={() => setRetryTick((n) => n + 1)}
+            className={styles.searchBtn}
+          >
+            {t('reviews_page_retry', 'Try Again')}
+          </button>
+        </div>
       ) : filteredResults.length > 0 ? (
         <div className={styles.resultsGrid}>
           {filteredResults.map(item => (
-            <Link key={`${item.type}-${item.id}`} to={item.url} className={styles.resultCard}>
+            <Link key={`${item.type}-${item.id}`} to={localizePath(item.url)} className={styles.resultCard}>
               <img
                 {...buildResponsiveImageProps(item.image, 'thumbnail')}
                 alt={item.title}

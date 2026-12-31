@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchSpecialOffers } from '@/services/catalogService';
 import { useAsyncData } from '@/hooks/useAsyncData';
@@ -6,9 +6,11 @@ import { Container, EmptyState, CardGridSkeleton } from '@/components/ui';
 import { PageHero } from '@/components/common/PageHero';
 import { PAGE_COVERS } from '@/constants/pageCovers';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { useJsonLd } from '@/hooks/useJsonLd';
 import { useLanguage } from '@/context/LanguageContext';
 import { getLocalizedValue } from '@/utils/localize';
 import { buildResponsiveImageProps } from '@/utils/imageOptimize';
+import { buildCollectionPageGraph } from '@/utils/structuredData';
 import type { SpecialOffer } from '@/types';
 import styles from './SpecialOffers.module.css';
 
@@ -26,7 +28,7 @@ function getOfferTargetUrl(offer: SpecialOffer): string {
 }
 
 export default function SpecialOffersPage() {
-  const { language, t } = useLanguage();
+  const { language, t, localizePath } = useLanguage();
   usePageMeta({
     title: t('page_offers_title', 'Special Seasonal Offers'),
     description: t(
@@ -40,6 +42,26 @@ export default function SpecialOffersPage() {
     [language],
     []
   );
+
+  const collectionSchema = useMemo(
+    () =>
+      buildCollectionPageGraph({
+        path: '/special-offers',
+        name: t('page_offers_title', 'Special Seasonal Offers'),
+        description: t(
+          'page_offers_subtitle',
+          'Curated promotional opportunities for early bookings, seasonal Dahabiya charters, and complimentary domestic flights.'
+        ),
+        items: (offers || []).map((offer) => ({
+          name: getLocalizedValue(offer, 'title', language),
+          path: getOfferTargetUrl(offer),
+        })),
+        lang: language,
+        homeLabel: t('nav_home', 'Home'),
+      }),
+    [offers, language, t]
+  );
+  useJsonLd('page-schema', collectionSchema);
 
   return (
     <div className={styles.pageWrap}>
@@ -58,6 +80,7 @@ export default function SpecialOffersPage() {
       {/* Offers Grid */}
       <section className={styles.catalogSection}>
         <Container size="standard">
+          <h2 className="sr-only">{t('page_offers_title', 'Special Seasonal Offers')}</h2>
           {isLoading && offers.length === 0 ? (
             <CardGridSkeleton count={3} columns={3} />
           ) : offers.length > 0 ? (
@@ -95,14 +118,14 @@ export default function SpecialOffersPage() {
                         </div>
                         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                           <Link
-                            to={getOfferTargetUrl(offer)}
+                            to={localizePath(getOfferTargetUrl(offer))}
                             className={styles.btn}
                             style={{ background: 'transparent', border: '1px solid var(--color-gray-300)', color: 'var(--color-midnight-black)' }}
                           >
                             {t('btn_details', 'Details')}
                           </Link>
                           <Link
-                            to={`/plan-your-trip?type=${encodeURIComponent(offer.targetType)}&slug=${encodeURIComponent(offer.slug)}`}
+                            to={localizePath(`/plan-your-trip?type=${encodeURIComponent(offer.targetType)}&slug=${encodeURIComponent(offer.slug)}`)}
                             className={styles.btn}
                           >
                             {t('btn_claim_offer', 'Claim Offer')}

@@ -17,7 +17,7 @@ export const TourCard: React.FC<TourCardProps> = ({
   className = '',
   actionText,
 }) => {
-  const { language, t } = useLanguage();
+  const { language, t, localizePath } = useLanguage();
   const displayTitle = getLocalizedValue(tour, 'title', language);
   const displayCategory =
     getLocalizedValue(tour, 'category', language) || t('private_tour', 'Private Tour');
@@ -128,7 +128,7 @@ export const TourCard: React.FC<TourCardProps> = ({
               <span className={styles.pricePer}> {t('per_person_slash', '/ person')}</span>
             </div>
           </div>
-          <Link to={`/tours/${tour.slug || tour.id}`} className={styles.cardActionBtn}>
+          <Link to={localizePath(`/tours/${tour.slug || tour.id}`)} className={styles.cardActionBtn}>
             {buttonLabel}
           </Link>
         </div>

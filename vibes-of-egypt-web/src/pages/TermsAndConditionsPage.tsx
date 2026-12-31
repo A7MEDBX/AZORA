@@ -1,18 +1,37 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '@/context/LanguageContext';
 import { Container } from '@/components/ui';
 import { PageHero } from '@/components/common/PageHero';
 import { PAGE_COVERS } from '@/constants/pageCovers';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { useJsonLd } from '@/hooks/useJsonLd';
+import { buildBreadcrumbListSchema } from '@/utils/structuredData';
 
 export default function TermsAndConditionsPage() {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
 
   usePageMeta({
     title: t('terms_title', 'Terms & Conditions'),
     description: t('terms_subtitle')
   });
+
+  const breadcrumbs = useMemo(
+    () => ({
+      '@context': 'https://schema.org',
+      '@graph': [
+        buildBreadcrumbListSchema(
+          [
+            { name: t('nav_home', 'Home'), path: '/' },
+            { name: t('terms_title', 'Terms & Conditions'), path: '/terms-and-conditions' },
+          ],
+          language
+        ),
+      ],
+    }),
+    [language, t]
+  );
+  useJsonLd('page-schema', breadcrumbs);
 
   return (
     <div>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import styles from './UI.module.css';
+import { useLanguage } from '@/context/LanguageContext';
+import styles from './UIExtras.module.css';
 
 export interface CrumbItem {
   label: string;
@@ -14,6 +15,7 @@ export interface BreadcrumbsProps {
 }
 
 export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ items, className = '' }) => {
+  const { localizePath } = useLanguage();
   return (
     <nav aria-label="Breadcrumb" className={`${styles.breadcrumbs} ${className}`}>
       {items.map((item, index) => {
@@ -22,7 +24,7 @@ export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ items, className = '' 
         return (
           <React.Fragment key={index}>
             {linkTarget && !isLast ? (
-              <Link to={linkTarget} className={styles.crumbLink}>
+              <Link to={localizePath(linkTarget)} className={styles.crumbLink}>
                 {item.label}
               </Link>
             ) : (

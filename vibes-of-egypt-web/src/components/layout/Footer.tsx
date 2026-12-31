@@ -1,12 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '@/context/LanguageContext';
-import { Container, BrandLogo } from '@/components/ui';
+import { Container } from '@/components/ui/Container';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import { VisaLogo, MastercardLogo, PayPalLogo } from '@/components/ui/PaymentLogos';
 import styles from './Footer.module.css';
 
 export const Footer: React.FC = () => {
-  const { t } = useLanguage();
+  const { t, localizePath } = useLanguage();
   const currentYear = new Date().getFullYear();
 
   return (
@@ -132,37 +133,37 @@ export const Footer: React.FC = () => {
 
           {/* Column 2: Explore */}
           <div className={styles.col}>
-            <h4 className={styles.colHeading}>{t('footer_explore', 'Explore')}</h4>
+            <p className={styles.colHeading}>{t('footer_explore', 'Explore')}</p>
             <ul className={styles.linkList}>
-              <li><Link to="/destinations">{t('nav_destinations', 'Destinations')}</Link></li>
-              <li><Link to="/tours">{t('nav_private_tours', 'Private Tours')}</Link></li>
-              <li><Link to="/packages">{t('nav_packages', 'Tour Packages')}</Link></li>
-              <li><Link to="/nile-cruises">{t('nav_cruises', 'Nile Cruises')}</Link></li>
-              <li><Link to="/experiences">{t('nav_experiences', 'Experiences')}</Link></li>
-              <li><Link to="/special-offers">{t('nav_offers', 'Special Offers')}</Link></li>
-              <li><Link to="/filter">Smart Filter</Link></li>
+              <li><Link to={localizePath('/destinations')}>{t('nav_destinations', 'Destinations')}</Link></li>
+              <li><Link to={localizePath('/tours')}>{t('nav_private_tours', 'Private Tours')}</Link></li>
+              <li><Link to={localizePath('/packages')}>{t('nav_packages', 'Tour Packages')}</Link></li>
+              <li><Link to={localizePath('/nile-cruises')}>{t('nav_cruises', 'Nile Cruises')}</Link></li>
+              <li><Link to={localizePath('/experiences')}>{t('nav_experiences', 'Experiences')}</Link></li>
+              <li><Link to={localizePath('/special-offers')}>{t('nav_offers', 'Special Offers')}</Link></li>
+              <li><Link to={localizePath('/filter')}>Smart Filter</Link></li>
             </ul>
           </div>
 
           {/* Column 3: Company & Support */}
           <div className={styles.col}>
-            <h4 className={styles.colHeading}>{t('footer_company', 'Company & Support')}</h4>
+            <p className={styles.colHeading}>{t('footer_company', 'Company & Support')}</p>
             <ul className={styles.linkList}>
-              <li><Link to="/about">{t('nav_about', 'About Us')}</Link></li>
-              <li><Link to="/reviews">{t('nav_reviews', 'Guest Reviews')}</Link></li>
-              <li><Link to="/journal">{t('nav_journal', 'Travel Journal')}</Link></li>
-              <li><Link to="/travel-tips">{t('nav_travel_tips', 'Travel Tips')}</Link></li>
-              <li><Link to="/plan-your-trip">{t('btn_plan_trip', 'Plan Your Journey')}</Link></li>
-              <li><Link to="/faq">{t('nav_faq', 'FAQ')}</Link></li>
-              <li><Link to="/contact">{t('nav_contact', 'Contact Us')}</Link></li>
-              <li><Link to="/privacy-policy">{t('footer_privacy', 'Privacy Policy')}</Link></li>
-              <li><Link to="/cancellation-policy">{t('footer_cancellation', 'Cancellation Policy')}</Link></li>
+              <li><Link to={localizePath('/about')}>{t('nav_about', 'About Us')}</Link></li>
+              <li><Link to={localizePath('/reviews')}>{t('nav_reviews', 'Guest Reviews')}</Link></li>
+              <li><Link to={localizePath('/journal')}>{t('nav_journal', 'Travel Journal')}</Link></li>
+              <li><Link to={localizePath('/travel-tips')}>{t('nav_travel_tips', 'Travel Tips')}</Link></li>
+              <li><Link to={localizePath('/plan-your-trip')}>{t('btn_plan_trip', 'Plan Your Journey')}</Link></li>
+              <li><Link to={localizePath('/faq')}>{t('nav_faq', 'FAQ')}</Link></li>
+              <li><Link to={localizePath('/contact')}>{t('nav_contact', 'Contact Us')}</Link></li>
+              <li><Link to={localizePath('/privacy-policy')}>{t('footer_privacy', 'Privacy Policy')}</Link></li>
+              <li><Link to={localizePath('/cancellation-policy')}>{t('footer_cancellation', 'Cancellation Policy')}</Link></li>
             </ul>
           </div>
 
           {/* Column 4: Contact & Location */}
           <div className={styles.col}>
-            <h4 className={styles.colHeading}>{t('footer_contact', 'Contact & Location')}</h4>
+            <p className={styles.colHeading}>{t('footer_contact', 'Contact & Location')}</p>
             <ul className={styles.contactList}>
               <li className={styles.contactItem}>
                 <svg className={styles.contactIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -224,7 +225,7 @@ export const Footer: React.FC = () => {
             </span>
 
             <nav className={styles.legalLinks} aria-label="Legal">
-              <Link to="/terms-and-conditions">{t('footer_terms', 'Terms & Conditions')}</Link>
+              <Link to={localizePath('/terms-and-conditions')}>{t('footer_terms', 'Terms & Conditions')}</Link>
             </nav>
           </Container>
         </div>

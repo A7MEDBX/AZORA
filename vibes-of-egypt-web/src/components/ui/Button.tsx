@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useLanguage } from '@/context/LanguageContext';
 import styles from './UI.module.css';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -22,6 +23,7 @@ export const Button: React.FC<ButtonProps> = ({
   href,
   ...props
 }) => {
+  const { localizePath } = useLanguage();
   const variantClass = styles[variant] || styles.primary;
   const sizeClass = size === 'sm' ? styles.btnSm : size === 'lg' ? styles.btnLg : styles.btnMd;
   const fullWidthClass = fullWidth ? styles.btnFull : '';
@@ -38,7 +40,7 @@ export const Button: React.FC<ButtonProps> = ({
       );
     }
     return (
-      <Link to={destination} className={combinedClasses}>
+      <Link to={localizePath(destination)} className={combinedClasses}>
         {children}
       </Link>
     );

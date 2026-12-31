@@ -15,7 +15,7 @@ const optionalTrimmedString = (maxLength: number, label: string) =>
 export const createPublicReviewSchema = z
   .object({
     name: z
-      .string({ required_error: 'Name is required' })
+      .string({ error: 'Name is required' })
       .transform(sanitizePlainSingleLine)
       .pipe(
         z
@@ -24,7 +24,7 @@ export const createPublicReviewSchema = z
           .max(80, 'Name must be at most 80 characters')
       ),
     email: z
-      .string({ required_error: 'Email is required' })
+      .string({ error: 'Email is required' })
       .transform((val) => sanitizeSingleLine(val).toLowerCase())
       .pipe(
         z
@@ -33,13 +33,13 @@ export const createPublicReviewSchema = z
           .max(254, 'Email is too long')
       ),
     rating: z.coerce
-      .number({ required_error: 'Rating is required', invalid_type_error: 'Rating must be a number' })
+      .number({ error: 'Rating must be a number' })
       .int('Rating must be a whole number between 1 and 5')
       .min(1, 'Rating must be at least 1 star')
       .max(5, 'Rating must be at most 5 stars'),
     title: optionalTrimmedString(100, 'Title'),
     comment: z
-      .string({ required_error: 'Review message is required' })
+      .string({ error: 'Review message is required' })
       .transform(sanitizePlainMultiline)
       .pipe(
         z

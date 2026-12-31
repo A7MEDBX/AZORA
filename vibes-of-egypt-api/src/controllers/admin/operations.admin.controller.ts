@@ -1,11 +1,12 @@
 import type { Request, Response } from 'express';
-import { loginAdmin } from '../../services/admin/auth.admin.service';
+import { loginAdmin, revokeAdminToken } from '../../services/admin/auth.admin.service';
 import * as inquiryAdminService from '../../services/admin/inquiry.admin.service';
 import * as reviewAdminService from '../../services/admin/review.admin.service';
 import { getAdminNotifications, getAdminStats } from '../../services/admin/stats.admin.service';
 import * as tripPlanAdminService from '../../services/admin/tripPlan.admin.service';
 import * as uploadAdminService from '../../services/admin/upload.admin.service';
 import { AppError } from '../../types/api';
+import { applyOptionalPagination } from '../../utils/pagination';
 import type { AdminLoginInput } from '../../validators/admin/auth.admin.validator';
 import type { UuidParams } from '../../validators/admin/common.validator';
 import type {
@@ -47,6 +48,11 @@ export async function handleAdminLogin(req: Request, res: Response): Promise<voi
   res.status(200).json({ data: result });
 }
 
+export async function handleAdminLogout(req: Request, res: Response): Promise<void> {
+  revokeAdminToken(req.adminTokenJti, req.adminTokenExp);
+  res.status(204).send();
+}
+
 export async function getAdminMe(req: Request, res: Response): Promise<void> {
   res.status(200).json({ data: req.adminUser });
 }
@@ -63,8 +69,9 @@ export async function getNotifications(_req: Request, res: Response): Promise<vo
 
 // Inquiries
 export async function listInquiries(_req: Request, res: Response): Promise<void> {
-  const data = await inquiryAdminService.listAdminInquiries(getQuery<AdminInquiriesQuery>(res));
-  res.status(200).json({ data, total: data.length });
+  const query = getQuery<AdminInquiriesQuery>(res);
+  const data = await inquiryAdminService.listAdminInquiries(query);
+  res.status(200).json(applyOptionalPagination(data, query));
 }
 
 export async function getInquiry(req: Request, res: Response): Promise<void> {
@@ -87,8 +94,9 @@ export async function deleteInquiry(req: Request, res: Response): Promise<void> 
 
 // Trip Plans
 export async function listTripPlans(_req: Request, res: Response): Promise<void> {
-  const data = await tripPlanAdminService.listAdminTripPlans(getQuery<AdminTripPlansQuery>(res));
-  res.status(200).json({ data, total: data.length });
+  const query = getQuery<AdminTripPlansQuery>(res);
+  const data = await tripPlanAdminService.listAdminTripPlans(query);
+  res.status(200).json(applyOptionalPagination(data, query));
 }
 
 export async function getTripPlan(req: Request, res: Response): Promise<void> {
@@ -111,8 +119,9 @@ export async function deleteTripPlan(req: Request, res: Response): Promise<void>
 
 // Reviews Moderation
 export async function listReviews(_req: Request, res: Response): Promise<void> {
-  const data = await reviewAdminService.listAdminReviews(getQuery<AdminReviewsQuery>(res));
-  res.status(200).json({ data, total: data.length });
+  const query = getQuery<AdminReviewsQuery>(res);
+  const data = await reviewAdminService.listAdminReviews(query);
+  res.status(200).json(applyOptionalPagination(data, query));
 }
 
 export async function createReview(req: Request, res: Response): Promise<void> {

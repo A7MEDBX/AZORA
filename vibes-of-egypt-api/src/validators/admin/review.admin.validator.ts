@@ -9,6 +9,8 @@ const booleanQueryParam = z
 export const adminReviewsQuerySchema = z.object({
   approved: booleanQueryParam,
   targetType: z.enum(['tour', 'package', 'cruise', 'experience', 'general']).optional(),
+  page: z.coerce.number().int().min(1).optional(),
+  limit: z.coerce.number().int().min(1).max(100).optional(),
 });
 
 export const createAdminReviewSchema = z
@@ -30,7 +32,7 @@ export const createAdminReviewSchema = z
     const hasId = data.targetId !== undefined;
     if (hasType !== hasId) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         path: hasType ? ['targetId'] : ['targetType'],
         message: 'Both targetType and targetId must be provided together',
       });

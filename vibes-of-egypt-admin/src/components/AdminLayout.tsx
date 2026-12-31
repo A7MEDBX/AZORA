@@ -9,16 +9,19 @@ import {
   LayoutDashboard,
   LogOut,
   MapPin,
+  Menu,
   MessageSquare,
   Route as RouteIcon,
   Ship,
   Sparkles,
   Star,
   Tag,
+  X,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import {
   formatRelativeTime,
+  NotificationsProvider,
   useNotifications,
   type AdminNotificationItem,
 } from '@/context/NotificationsContext';
@@ -29,7 +32,19 @@ export const AdminLayout: React.FC = () => {
   const navigate = useNavigate();
 
   const [bellOpen, setBellOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const bellWrapRef = useRef<HTMLDivElement>(null);
+
+  const closeMobileNav = () => setMobileNavOpen(false);
+
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileNavOpen(false);
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [mobileNavOpen]);
 
   const handleSignOut = async () => {
     await signOut();
@@ -66,18 +81,44 @@ export const AdminLayout: React.FC = () => {
 
   return (
     <div className="admin-shell">
-      <aside className="admin-sidebar">
+      <a href="#admin-main" className="skip-link">
+        Skip to main content
+      </a>
+
+      {mobileNavOpen && (
+        <div
+          className="admin-sidebar-backdrop"
+          onClick={closeMobileNav}
+          aria-hidden="true"
+        />
+      )}
+
+      <aside
+        id="admin-sidebar"
+        className={`admin-sidebar${mobileNavOpen ? ' open' : ''}`}
+        aria-label="Admin sidebar navigation"
+      >
         <div className="sidebar-brand">
           <div className="sidebar-brand-mark" aria-hidden="true">
             VE
           </div>
-          <div>
+          <div style={{ flex: 1, minWidth: 0 }}>
             <div className="sidebar-brand-title">VIBES OF EGYPT</div>
             <div className="sidebar-brand-badge">Executive Portal</div>
           </div>
+          <button
+            type="button"
+            className="admin-sidebar-close"
+            onClick={closeMobileNav}
+            aria-label="Close navigation menu"
+          >
+            <X size={18} />
+          </button>
         </div>
 
-        <nav className="sidebar-nav">
+        <nav className="sidebar-nav" onClick={(e) => {
+          if ((e.target as HTMLElement).closest('a')) closeMobileNav();
+        }}>
           <div className="sidebar-group-label">Overview</div>
           <NavLink
             to="/"
@@ -182,6 +223,16 @@ export const AdminLayout: React.FC = () => {
       <div className="admin-main">
         <header className="admin-header">
           <div className="admin-header-left">
+            <button
+              type="button"
+              className="admin-mobile-menu-btn"
+              onClick={() => setMobileNavOpen((prev) => !prev)}
+              aria-label="Open navigation menu"
+              aria-expanded={mobileNavOpen}
+              aria-controls="admin-sidebar"
+            >
+              <Menu size={20} />
+            </button>
             <div className="admin-header-title">Vibes of Egypt Content Management</div>
             <span className="admin-header-pill">
               <span className="admin-header-dot" />
@@ -289,10 +340,16 @@ export const AdminLayout: React.FC = () => {
           </div>
         </header>
 
-        <main className="admin-content">
+        <main id="admin-main" tabIndex={-1} className="admin-content">
           <Outlet />
         </main>
       </div>
     </div>
   );
 };
+
+export const AuthenticatedAdminLayout: React.FC = () => (
+  <NotificationsProvider>
+    <AdminLayout />
+  </NotificationsProvider>
+);

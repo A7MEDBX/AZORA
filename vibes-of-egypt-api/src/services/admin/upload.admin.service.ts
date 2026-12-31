@@ -8,6 +8,8 @@ import {
   type UploadFolder,
 } from '../../validators/admin/upload.admin.validator';
 
+export const CLOUDINARY_TIMEOUT_MS = 20_000;
+
 export interface UploadedImageDto {
   url: string;
   path: string;
@@ -17,14 +19,41 @@ export interface UploadedImageDto {
   bytes?: number;
 }
 
+function withStorageTimeout<T>(
+  operation: Promise<T>,
+  timeoutMs: number,
+  label: string
+): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(new AppError(`${label} timed out after ${timeoutMs}ms`, 504, 'STORAGE_TIMEOUT'));
+    }, timeoutMs);
+    timer.unref?.();
+
+    operation.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      }
+    );
+  });
+}
+
 function streamBufferToCloudinary(
   buffer: Buffer,
   folder: string,
-  publicIdName: string
+  publicIdName: string,
+  timeoutMs = CLOUDINARY_TIMEOUT_MS
 ): Promise<UploadApiResponse> {
   const cloudinary = getCloudinary();
 
   return new Promise((resolve, reject) => {
+    let settled = false;
+
     const uploadStream = cloudinary.uploader.upload_stream(
       {
         folder,
@@ -39,6 +68,10 @@ function streamBufferToCloudinary(
         eager_async: true,
       },
       (err, result) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+
         if (err || !result) {
           reject(
             new AppError(
@@ -52,6 +85,39 @@ function streamBufferToCloudinary(
         resolve(result);
       }
     );
+
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      try {
+        uploadStream.destroy();
+      } catch {
+        // Ignore stream destruction errors after timeout
+      }
+      reject(
+        new AppError(
+          `Cloudinary upload timed out after ${timeoutMs}ms`,
+          504,
+          'STORAGE_TIMEOUT'
+        )
+      );
+    }, timeoutMs);
+    timer.unref?.();
+
+    if (typeof uploadStream.on === 'function') {
+      uploadStream.on('error', (streamErr: Error) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        reject(
+          new AppError(
+            `Cloudinary upload stream failed: ${streamErr?.message ?? 'Unknown stream error'}`,
+            500,
+            'STORAGE_UPLOAD_ERROR'
+          )
+        );
+      });
+    }
 
     uploadStream.end(buffer);
   });
@@ -104,12 +170,18 @@ async function removeMediaAssetRecord(publicId: string): Promise<void> {
 export async function uploadImageToStorage(
   file: Express.Multer.File,
   folder: UploadFolder,
-  uploadedBy?: string
+  uploadedBy?: string,
+  options?: { timeoutMs?: number }
 ): Promise<UploadedImageDto> {
   const targetFolder = `${CLOUDINARY_NAMESPACE}/${folder}`;
   const publicIdName = `${Date.now()}-${randomUUID()}`;
 
-  const result = await streamBufferToCloudinary(file.buffer, targetFolder, publicIdName);
+  const result = await streamBufferToCloudinary(
+    file.buffer,
+    targetFolder,
+    publicIdName,
+    options?.timeoutMs ?? CLOUDINARY_TIMEOUT_MS
+  );
 
   await recordMediaAsset({
     publicId: result.public_id,
@@ -132,18 +204,28 @@ export async function uploadImageToStorage(
   };
 }
 
-export async function deleteImageFromStorage(publicId: string): Promise<void> {
+export async function deleteImageFromStorage(
+  publicId: string,
+  options?: { timeoutMs?: number }
+): Promise<void> {
   const cloudinary = getCloudinary();
   const normalizedPublicId = publicId.startsWith(`${CLOUDINARY_NAMESPACE}/`)
     ? publicId
     : `${CLOUDINARY_NAMESPACE}/${publicId}`;
 
   try {
-    await cloudinary.uploader.destroy(normalizedPublicId, {
-      resource_type: 'image',
-      invalidate: true,
-    });
+    await withStorageTimeout(
+      cloudinary.uploader.destroy(normalizedPublicId, {
+        resource_type: 'image',
+        invalidate: true,
+      }),
+      options?.timeoutMs ?? CLOUDINARY_TIMEOUT_MS,
+      'Cloudinary delete'
+    );
   } catch (err: unknown) {
+    if (err instanceof AppError) {
+      throw err;
+    }
     const message = err instanceof Error ? err.message : 'Unknown Cloudinary error';
     throw new AppError(
       `Failed to delete image from Cloudinary: ${message}`,

@@ -78,7 +78,11 @@ export const PageHero: React.FC<PageHeroProps> = ({
 
       {/* Strict React key unmount ensures zero stale image carryover across routes */}
       {resolvedUrl && (
-        <div key={mediaKey} className={styles.mediaLayer} aria-hidden="true">
+        <div
+          key={mediaKey}
+          className={styles.mediaLayer}
+          aria-hidden={!imageAlt && !title ? 'true' : undefined}
+        >
           <img
             ref={imgRef}
             src={responsiveHero.src}

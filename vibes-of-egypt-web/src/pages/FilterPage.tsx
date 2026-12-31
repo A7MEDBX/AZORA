@@ -27,6 +27,8 @@ import { Container, EmptyState, HorizontalCardSkeleton } from '@/components/ui';
 import { PageHero } from '@/components/common/PageHero';
 import { PAGE_COVERS } from '@/constants/pageCovers';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { useJsonLd } from '@/hooks/useJsonLd';
+import { buildBreadcrumbListSchema } from '@/utils/structuredData';
 import styles from './Filter.module.css';
 
 type JourneyKind = 'Tour' | 'Package' | 'Cruise' | 'Experience';
@@ -105,13 +107,37 @@ export default function FilterPage() {
 
   const isLoading = loadingTours || loadingPackages || loadingCruises || loadingExperiences;
 
+  const hasFilterQuery = searchParams.toString().length > 0;
   usePageMeta({
     title: t('filter_title', 'Filter & Explore Egypt Journeys'),
     description: t(
       'filter_subtitle',
       'Refine private day tours, multi-day signature packages, luxury Nile cruises, and curated experiences by destination, duration, style, and budget.'
     ),
+    robots: hasFilterQuery ? 'noindex, follow' : 'index, follow',
+    canonicalPath: '/filter',
+    includeHreflang: !hasFilterQuery,
   });
+
+  const filterBreadcrumbs = useMemo(
+    () =>
+      hasFilterQuery
+        ? null
+        : {
+            '@context': 'https://schema.org',
+            '@graph': [
+              buildBreadcrumbListSchema(
+                [
+                  { name: t('nav_home', 'Home'), path: '/' },
+                  { name: t('filter_title', 'Filter & Explore Egypt Journeys'), path: '/filter' },
+                ],
+                language
+              ),
+            ],
+          },
+    [hasFilterQuery, language, t]
+  );
+  useJsonLd('page-schema', filterBreadcrumbs);
 
   const durationOptions: { value: DurationBucket; label: string }[] = [
     { value: 'all', label: t('filter_dur_all', 'All Durations') },

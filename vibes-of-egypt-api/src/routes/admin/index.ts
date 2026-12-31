@@ -1,5 +1,5 @@
 import { Router, type Request, type Response } from 'express';
-import type { ZodSchema } from 'zod';
+import type { ZodType } from 'zod';
 import * as adminController from '../../controllers/admin/catalog.admin.controller';
 import * as operationsController from '../../controllers/admin/operations.admin.controller';
 import { adminLoginRateLimiter } from '../../middleware/rateLimiter';
@@ -7,7 +7,7 @@ import { requireAdmin } from '../../middleware/requireAdmin';
 import { uploadSingleImage } from '../../middleware/upload';
 import { validate } from '../../middleware/validate';
 import { asyncHandler } from '../../utils/asyncHandler';
-import { invalidateCatalogCache } from '../../utils/catalogCache';
+import { invalidateCatalogCache, invalidateCatalogCacheByPrefix } from '../../utils/catalogCache';
 import { adminLoginSchema } from '../../validators/admin/auth.admin.validator';
 import {
   adminListQuerySchema,
@@ -56,8 +56,8 @@ interface CrudHandlers {
   create: (req: Request, res: Response) => Promise<void>;
   update: (req: Request, res: Response) => Promise<void>;
   remove: (req: Request, res: Response) => Promise<void>;
-  createSchema: ZodSchema;
-  updateSchema: ZodSchema;
+  createSchema: ZodType;
+  updateSchema: ZodType;
 }
 
 function buildCrudRouter(handlers: CrudHandlers): Router {
@@ -89,12 +89,33 @@ adminRouter.post(
 // Enforce backend Admin JWT (`role === 'admin'`) on every subsequent /api/admin/* route
 adminRouter.use(requireAdmin);
 
-// Invalidate public catalog cache immediately after any successful admin mutation
+// Revoke current admin session token on logout
+adminRouter.post('/auth/logout', asyncHandler(operationsController.handleAdminLogout));
+
+// Scoped cache invalidation after successful admin mutations so operational updates
+// (inquiries, trip plans, uploads) do not wipe warm public catalog caches.
 adminRouter.use((req, res, next) => {
   if (req.method !== 'GET' && req.method !== 'HEAD' && req.method !== 'OPTIONS') {
     res.on('finish', () => {
       if (res.statusCode < 400) {
-        invalidateCatalogCache();
+        const p = req.path;
+        if (p.startsWith('/inquiries')) {
+          invalidateCatalogCacheByPrefix('admin:inquiries', 'admin:stats', 'admin:notifications');
+        } else if (p.startsWith('/trip-plans')) {
+          invalidateCatalogCacheByPrefix('admin:trip-plans', 'admin:stats', 'admin:notifications');
+        } else if (p.startsWith('/reviews')) {
+          invalidateCatalogCacheByPrefix(
+            'reviews:',
+            'home:',
+            'admin:reviews',
+            'admin:stats',
+            'admin:notifications'
+          );
+        } else if (p.startsWith('/uploads') || p.startsWith('/auth')) {
+          // Uploads and auth logout do not alter catalog entries
+        } else {
+          invalidateCatalogCache();
+        }
       }
     });
   }

@@ -120,14 +120,14 @@ interface PresetConfig {
 const PRESET_CONFIGS: Record<ImagePreset, PresetConfig> = {
   hero: {
     defaultWidth: 1280,
-    widths: [768, 1280, 1440],
+    widths: [480, 768, 1280, 1440],
     sizes: '100vw',
     crop: 'limit',
     quality: 'auto:good',
   },
   card: {
     defaultWidth: 640,
-    widths: [400, 640, 800],
+    widths: [320, 400, 480, 640, 800],
     sizes: '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw',
     crop: 'limit',
     quality: 'auto:good',

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { buildResponsiveImageProps } from '@/utils/imageOptimize';
 import { Modal } from './Modal';
-import styles from './UI.module.css';
+import styles from './UIExtras.module.css';
 
 export type GalleryImageItem = string | { src: string; alt?: string; caption?: string };
 
@@ -63,6 +63,8 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({ images, className = 
           >
             <img
               {...buildResponsiveImageProps(img.src, 'gallery')}
+              width={640}
+              height={480}
               alt={img.alt || defaultAlt || 'Egypt antiquity photo'}
               className={styles.galleryImage}
               loading="lazy"

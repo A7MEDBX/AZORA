@@ -1,15 +1,18 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Container,
   Breadcrumbs,
   ImageGallery,
   LinkedDestinationsSection,
-  ReviewsSection,
 } from '@/components/ui';
+import { ReviewsSection } from '@/components/ui/ReviewsSection';
 import { PageHero } from '@/components/common/PageHero';
+import { MobileStickyBookingBar } from '@/components/common/MobileStickyBookingBar';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { useJsonLd } from '@/hooks/useJsonLd';
 import { useLanguage } from '@/context/LanguageContext';
+import { buildExperienceGraph } from '@/utils/structuredData';
 import {
   getLocalizedList,
   getLocalizedTransField,
@@ -24,6 +27,12 @@ export const ExperienceDetailTemplate: React.FC<ExperienceDetailTemplateProps> =
   reviews = [],
 }) => {
   const { language, t } = useLanguage();
+  const verifiedReviewCount =
+    reviews.length > 0
+      ? reviews.length
+      : experience.reviewsCount && experience.reviewsCount > 0
+      ? experience.reviewsCount
+      : 0;
   const displayTitle = getLocalizedValue(experience, 'title', language);
   const displayDescription = getLocalizedValue(experience, 'description', language);
   const displayCategory = getLocalizedValue(experience, 'category', language);
@@ -62,12 +71,31 @@ export const ExperienceDetailTemplate: React.FC<ExperienceDetailTemplateProps> =
   );
 
   usePageMeta({
-    title: `${displayTitle} — ${t('nav_experiences', 'Experiences')}`,
+    title:
+      displayTitle.length > 52
+        ? displayTitle
+        : `${displayTitle} — ${t('nav_experiences', 'Experiences')}`,
     description: displayDescription,
-    image: experience.image
+    image: experience.image,
   });
 
   const highlightsList = getLocalizedList(experience, 'highlights', language);
+
+  const experienceSchema = useMemo(
+    () =>
+      buildExperienceGraph({
+        experience,
+        title: displayTitle,
+        description: displayDescription,
+        category: displayCategory,
+        lang: language,
+        homeLabel: t('nav_home', 'Home'),
+        experiencesLabel: t('nav_experiences', 'Experiences'),
+        highlights: highlightsList,
+      }),
+    [experience, displayTitle, displayDescription, displayCategory, language, t, highlightsList]
+  );
+  useJsonLd('detail-schema', experienceSchema);
   const gallery = Array.from(
     new Set(
       [
@@ -114,10 +142,14 @@ export const ExperienceDetailTemplate: React.FC<ExperienceDetailTemplateProps> =
                   {displayDiscount}
                 </span>
               )}
-              <span className={styles.ratingBadge}>
-                ⭐ {experience.rating || 4.9} ({experience.reviewsCount || 240}{' '}
-                {t('detail_reviews_word', 'reviews')})
-              </span>
+              {experience.rating ? (
+                <span className={styles.ratingBadge}>
+                  ⭐ {experience.rating}
+                  {verifiedReviewCount > 0
+                    ? ` (${verifiedReviewCount} ${t('detail_reviews_word', 'reviews')})`
+                    : ''}
+                </span>
+              ) : null}
             </div>
           </>
         }
@@ -283,6 +315,14 @@ export const ExperienceDetailTemplate: React.FC<ExperienceDetailTemplateProps> =
           </div>
         </Container>
       </section>
+
+      <MobileStickyBookingBar
+        overline={t('from_price', 'From')}
+        price={experience.price}
+        priceUnit={t('per_person_slash', '/ person')}
+        ctaLabel={displayCta}
+        ctaTo={`/plan-your-trip?type=experience&slug=${encodeURIComponent(experience.slug || experience.id)}`}
+      />
     </div>
   );
 };

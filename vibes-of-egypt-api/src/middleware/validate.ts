@@ -1,10 +1,10 @@
 import type { NextFunction, Request, Response } from 'express';
-import type { AnyZodObject, ZodSchema } from 'zod';
+import type { ZodType } from 'zod';
 
 interface ValidationSchemas {
-  body?: ZodSchema;
-  query?: AnyZodObject | ZodSchema;
-  params?: AnyZodObject | ZodSchema;
+  body?: ZodType;
+  query?: ZodType;
+  params?: ZodType;
 }
 
 export interface ValidatedRequestData {
@@ -25,7 +25,7 @@ export function validate(schemas: ValidationSchemas) {
       if (schemas.params) {
         const parsedParams = schemas.params.parse(req.params);
         validated.params = parsedParams;
-        req.params = parsedParams;
+        req.params = parsedParams as Request['params'];
       }
 
       if (schemas.query) {

@@ -1,15 +1,18 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Container,
   Breadcrumbs,
   ImageGallery,
   LinkedDestinationsSection,
-  ReviewsSection,
 } from '@/components/ui';
+import { ReviewsSection } from '@/components/ui/ReviewsSection';
 import { PageHero } from '@/components/common/PageHero';
+import { MobileStickyBookingBar } from '@/components/common/MobileStickyBookingBar';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { useJsonLd } from '@/hooks/useJsonLd';
 import { useLanguage } from '@/context/LanguageContext';
+import { buildTourGraph } from '@/utils/structuredData';
 import {
   getLocalizedList,
   getLocalizedTransList,
@@ -22,7 +25,7 @@ export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({
   tour,
   reviews = [],
 }) => {
-  const { language, t } = useLanguage();
+  const { language, t, localizePath } = useLanguage();
   const displayTitle = getLocalizedValue(tour, 'title', language);
   const displayCategory = getLocalizedValue(tour, 'category', language);
   const displayBadge = getLocalizedValue(tour, 'badge', language);
@@ -34,13 +37,19 @@ export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({
     getLocalizedValue(tour, 'subheadline', language);
 
   usePageMeta({
-    title: `${displayTitle} — ${t('private_tour', 'Private Tour')}`,
+    title:
+      displayTitle.length > 52
+        ? displayTitle
+        : `${displayTitle} — ${t('private_tour', 'Private Tour')}`,
     description: desc,
-    image: tour.image
+    image: tour.image,
   });
 
   const [partySize, setPartySize] = useState('2');
   const [preferredDate, setPreferredDate] = useState('');
+  const todayIso = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const verifiedReviewCount =
+    reviews.length > 0 ? reviews.length : tour.reviewsCount && tour.reviewsCount > 0 ? tour.reviewsCount : 0;
 
   const cityName =
     (tour.destination ? getLocalizedValue(tour.destination, 'name', language) : '') ||
@@ -56,6 +65,26 @@ export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({
   const localizedItinTitles = getLocalizedTransList(tour, 'itineraryTitles', language);
   const localizedItinDescs = getLocalizedTransList(tour, 'itineraryDescs', language);
 
+  const tourSchema = useMemo(
+    () =>
+      buildTourGraph({
+        tour,
+        title: displayTitle,
+        description: desc,
+        category: displayCategory,
+        lang: language,
+        homeLabel: t('nav_home', 'Home'),
+        toursLabel: t('nav_tours', 'Tours'),
+        cityLabel: cityName,
+        itinerarySteps: itineraryList.map((step, idx) => ({
+          name: localizedItinTitles[idx] || step.title,
+          description: localizedItinDescs[idx] || step.desc,
+        })),
+      }),
+    [tour, displayTitle, desc, displayCategory, language, t, cityName, itineraryList, localizedItinTitles, localizedItinDescs]
+  );
+  useJsonLd('detail-schema', tourSchema);
+
   const gallery = Array.from(
     new Set(
       [
@@ -66,9 +95,11 @@ export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({
     )
   );
 
-  const reservationUrl = `/plan-your-trip?type=tour&slug=${encodeURIComponent(tour.slug || tour.id)}${
-    preferredDate ? `&date=${encodeURIComponent(preferredDate)}` : ''
-  }&travelers=${encodeURIComponent(partySize)}`;
+  const reservationUrl = localizePath(
+    `/plan-your-trip?type=tour&slug=${encodeURIComponent(tour.slug || tour.id)}${
+      preferredDate ? `&date=${encodeURIComponent(preferredDate)}` : ''
+    }&travelers=${encodeURIComponent(partySize)}`
+  );
 
   return (
     <div className={styles.pageWrap}>
@@ -107,9 +138,14 @@ export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({
                   {displayDiscount}
                 </span>
               )}
-              <span className={styles.ratingBadge}>
-                ⭐ {tour.rating} ({tour.reviewsCount || 640} {t('detail_reviews_word', 'reviews')})
-              </span>
+              {tour.rating ? (
+                <span className={styles.ratingBadge}>
+                  ⭐ {tour.rating}
+                  {verifiedReviewCount > 0
+                    ? ` (${verifiedReviewCount} ${t('detail_reviews_word', 'reviews')})`
+                    : ''}
+                </span>
+              ) : null}
             </div>
           </>
         }
@@ -279,9 +315,13 @@ export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({
 
                 <div className={styles.bookingForm}>
                   <div className={styles.formGroup}>
-                    <label>{t('detail_select_preferred_date', 'Select Preferred Date')}</label>
+                    <label htmlFor="tour-pref-date">
+                      {t('detail_select_preferred_date', 'Select Preferred Date')}
+                    </label>
                     <input
+                      id="tour-pref-date"
                       type="date"
+                      min={todayIso}
                       value={preferredDate}
                       onChange={e => setPreferredDate(e.target.value)}
                       className={styles.formInput}
@@ -289,8 +329,9 @@ export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({
                   </div>
 
                   <div className={styles.formGroup}>
-                    <label>{t('detail_party_size', 'Party Size')}</label>
+                    <label htmlFor="tour-party-size">{t('detail_party_size', 'Party Size')}</label>
                     <select
+                      id="tour-party-size"
                       value={partySize}
                       onChange={e => setPartySize(e.target.value)}
                       className={styles.formSelect}
@@ -314,8 +355,8 @@ export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({
                     'Confirmed bookings require a 25%–30% non-refundable deposit (50% for Peak Seasons & Private Charters). Subject to our strict Cancellation & Refund Policy.'
                   )}{' '}
                   <Link
-                    to="/cancellation-policy"
-                    style={{ color: 'var(--color-egyptian-gold)', textDecoration: 'underline', fontWeight: 600 }}
+                    to={localizePath('/cancellation-policy')}
+                    style={{ color: 'var(--color-egyptian-gold-text)', textDecoration: 'underline', fontWeight: 600 }}
                   >
                     {t('footer_cancellation', 'Cancellation Policy')}
                   </Link>
@@ -326,6 +367,14 @@ export const TourDetailTemplate: React.FC<TourDetailTemplateProps> = ({
           </div>
         </Container>
       </section>
+
+      <MobileStickyBookingBar
+        overline={t('from_price', 'From')}
+        price={tour.price}
+        priceUnit={t('per_person_slash', '/ person')}
+        ctaLabel={t('detail_book_this_tour', 'Book This Tour')}
+        ctaTo={reservationUrl}
+      />
     </div>
   );
 };

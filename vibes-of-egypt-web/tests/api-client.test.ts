@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiClientError, apiGet, apiPost, clearApiCache, USE_MOCK_DATA } from '../src/api/client';
+import {
+  ApiClientError,
+  apiGet,
+  apiPost,
+  clearApiCache,
+  invalidateApiCacheByPrefix,
+  USE_MOCK_DATA,
+} from '../src/api/client';
 
 describe('Public Web API Client (src/api/client.ts)', () => {
   const fetchMock = vi.fn();
@@ -98,5 +105,56 @@ describe('Public Web API Client (src/api/client.ts)', () => {
       status: 0,
       code: 'NETWORK_ERROR',
     });
+  });
+
+  it('invalidateApiCacheByPrefix evicts matching sessionStorage entries without wiping unrelated prefixes', async () => {
+    window.sessionStorage.clear();
+    window.sessionStorage.setItem('voe_lang', 'en');
+
+    fetchMock
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ data: [{ id: 'rev-1', comment: 'Initial review' }] }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ data: [{ id: 'dest-1', slug: 'luxor' }] }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ data: [{ id: 'rev-2', comment: 'Fresh review after submit' }] }),
+      });
+
+    // Populate both memory cache and sessionStorage for /reviews and /destinations
+    const initialReviews = await apiGet<{ data: Array<{ id: string }> }>('/reviews', { limit: 10 });
+    const initialDest = await apiGet<{ data: Array<{ slug: string }> }>('/destinations', { lang: 'en' });
+    expect(initialReviews.data[0].id).toBe('rev-1');
+    expect(initialDest.data[0].slug).toBe('luxor');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+
+    const sessionKeysBefore = Object.keys(window.sessionStorage);
+    expect(sessionKeysBefore.some((k) => k.includes('/reviews'))).toBe(true);
+    expect(sessionKeysBefore.some((k) => k.includes('/destinations'))).toBe(true);
+
+    // Invalidate /reviews prefix: must purge both in-memory AND sessionStorage for /reviews
+    invalidateApiCacheByPrefix('/reviews');
+
+    const sessionKeysAfter = Object.keys(window.sessionStorage);
+    expect(sessionKeysAfter.some((k) => k.includes('/reviews'))).toBe(false);
+    expect(sessionKeysAfter.some((k) => k.includes('/destinations'))).toBe(true);
+    expect(window.sessionStorage.getItem('voe_lang')).toBe('en');
+
+    // Next /reviews call must hit the network (NOT resurrect stale sessionStorage data)
+    const refreshedReviews = await apiGet<{ data: Array<{ id: string }> }>('/reviews', { limit: 10 });
+    expect(refreshedReviews.data[0].id).toBe('rev-2');
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+
+    // Unrelated /destinations call remains cached without a new network request
+    const stillCachedDest = await apiGet<{ data: Array<{ slug: string }> }>('/destinations', { lang: 'en' });
+    expect(stillCachedDest.data[0].slug).toBe('luxor');
+    expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 });

@@ -17,7 +17,7 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
   className = '',
   actionText,
 }) => {
-  const { language, t } = useLanguage();
+  const { language, t, localizePath } = useLanguage();
   const displayTitle = getLocalizedValue(experience, 'title', language);
   const displayCategory =
     getLocalizedValue(experience, 'category', language) || t('card_experience_default', 'Experience');
@@ -114,7 +114,7 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
               <span className={styles.pricePer}> {t('per_person_slash', '/ person')}</span>
             </div>
           </div>
-          <Link to={`/experiences/${experience.slug || experience.id}`} className={styles.cardActionBtn}>
+          <Link to={localizePath(`/experiences/${experience.slug || experience.id}`)} className={styles.cardActionBtn}>
             {buttonLabel}
           </Link>
         </div>

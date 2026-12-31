@@ -1,10 +1,13 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Mail, Search, Trash2, X } from 'lucide-react';
 import { adminClient } from '@/api/adminClient';
+import { TablePagination } from '@/components/TablePagination';
 import { useNotifications } from '@/context/NotificationsContext';
 import { useToast } from '@/context/ToastContext';
 import type { AdminTripPlan, TripPlanStatus } from '@/types/admin';
+
+const PAGE_SIZE = 25;
 
 const STATUS_TABS: { label: string; value: 'all' | TripPlanStatus }[] = [
   { label: 'All', value: 'all' },
@@ -39,10 +42,12 @@ export const TripPlansPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<'all' | TripPlanStatus>('all');
   const [searchTerm, setSearchTerm] = useState('');
+  const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<AdminTripPlan | null>(null);
   const [updatingStatus, setUpdatingStatus] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<AdminTripPlan | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const hasMountedRef = useRef(false);
   const { showSuccess, showError } = useToast();
   const { refreshNotifications } = useNotifications();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -55,6 +60,7 @@ export const TripPlansPage: React.FC = () => {
         q: searchTerm.trim() || undefined,
       });
       setPlans(res.data);
+      setPage(1);
     } catch (err: unknown) {
       showError(err instanceof Error ? err.message : 'Failed to load trip plans.');
     } finally {
@@ -63,11 +69,21 @@ export const TripPlansPage: React.FC = () => {
   }, [statusFilter, searchTerm, showError]);
 
   useEffect(() => {
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      void load();
+      return;
+    }
     const timer = window.setTimeout(() => {
       void load();
     }, 200);
     return () => window.clearTimeout(timer);
   }, [load]);
+
+  const visiblePlans = useMemo(() => {
+    const start = (page - 1) * PAGE_SIZE;
+    return plans.slice(start, start + PAGE_SIZE);
+  }, [plans, page]);
 
   useEffect(() => {
     const openId = searchParams.get('open');
@@ -184,7 +200,7 @@ export const TripPlansPage: React.FC = () => {
                 </tr>
               </thead>
               <tbody>
-                {plans.map((plan) => (
+                {visiblePlans.map((plan) => (
                   <tr
                     key={plan.id}
                     onClick={() => setSelected(plan)}
@@ -265,6 +281,14 @@ export const TripPlansPage: React.FC = () => {
             </table>
           )}
         </div>
+        {!isLoading && (
+          <TablePagination
+            page={page}
+            pageSize={PAGE_SIZE}
+            totalItems={plans.length}
+            onPageChange={setPage}
+          />
+        )}
       </div>
 
       {/* Trip Plan Detail Modal */}

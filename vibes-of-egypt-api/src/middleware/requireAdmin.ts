@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
-import { verifyAdminJwt } from '../services/admin/auth.admin.service';
+import { verifyAdminJwtSession } from '../services/admin/auth.admin.service';
 import { AppError } from '../types/api';
 
 /**
@@ -20,7 +20,10 @@ export function requireAdmin(req: Request, _res: Response, next: NextFunction): 
       return;
     }
 
-    req.adminUser = verifyAdminJwt(token);
+    const session = verifyAdminJwtSession(token);
+    req.adminUser = session.user;
+    req.adminTokenJti = session.jti;
+    req.adminTokenExp = session.exp;
     next();
   } catch (err) {
     next(err);

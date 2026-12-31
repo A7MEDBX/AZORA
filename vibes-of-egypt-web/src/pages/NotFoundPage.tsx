@@ -9,7 +9,11 @@ export default function NotFoundPage() {
 
   usePageMeta({
     title: t('notfound_404_title', 'Lost Among the Sands'),
-    description: t('notfound_404_desc')
+    description: t(
+      'notfound_404_desc',
+      'The ancient tomb or sanctuary you are seeking appears to have shifted with the desert winds.'
+    ),
+    noindex: true,
   });
 
   return (

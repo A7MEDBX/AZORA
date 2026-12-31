@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { Container, Button, FormField } from '@/components/ui';
 import { PageHero } from '@/components/common/PageHero';
@@ -6,10 +6,12 @@ import { PAGE_COVERS } from '@/constants/pageCovers';
 import { ApiClientError } from '@/api/client';
 import { submitContactInquiry } from '@/services/inquiriesService';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { useJsonLd } from '@/hooks/useJsonLd';
+import { buildBreadcrumbListSchema } from '@/utils/structuredData';
 import styles from './Contact.module.css';
 
 export default function ContactPage() {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
 
   usePageMeta({
     title: t('nav_contact', 'Contact Us'),
@@ -18,6 +20,23 @@ export default function ContactPage() {
       'Our travel designers and guest experience managers are available 24/7 to answer your inquiries, customize itineraries, and ensure a seamless Egyptian journey.'
     )
   });
+
+  const breadcrumbSchema = useMemo(
+    () => ({
+      '@context': 'https://schema.org',
+      '@graph': [
+        buildBreadcrumbListSchema(
+          [
+            { name: t('nav_home', 'Home'), path: '/' },
+            { name: t('nav_contact', 'Contact Us'), path: '/contact' },
+          ],
+          language
+        ),
+      ],
+    }),
+    [language, t]
+  );
+  useJsonLd('page-schema', breadcrumbSchema);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -269,6 +288,7 @@ export default function ContactPage() {
 
                 {submissionError && (
                   <div
+                    role="alert"
                     style={{
                       background: '#fee2e2',
                       color: '#991b1b',
@@ -283,11 +303,20 @@ export default function ContactPage() {
                   </div>
                 )}
 
-                <FormField label={t('contact_field_name', 'Your Name')} required error={errors.name}>
+                <FormField
+                  label={t('contact_field_name', 'Your Name')}
+                  htmlFor="contact-name"
+                  errorId="contact-name-error"
+                  required
+                  error={errors.name}
+                >
                   <input
+                    id="contact-name"
                     type="text"
                     maxLength={120}
                     autoComplete="name"
+                    aria-invalid={Boolean(errors.name)}
+                    aria-describedby={errors.name ? 'contact-name-error' : undefined}
                     value={formData.name}
                     onChange={e => {
                       setFormData(prev => ({ ...prev, name: e.target.value }));
@@ -298,11 +327,20 @@ export default function ContactPage() {
                   />
                 </FormField>
 
-                <FormField label={t('contact_field_email', 'Email Address')} required error={errors.email}>
+                <FormField
+                  label={t('contact_field_email', 'Email Address')}
+                  htmlFor="contact-email"
+                  errorId="contact-email-error"
+                  required
+                  error={errors.email}
+                >
                   <input
+                    id="contact-email"
                     type="email"
                     maxLength={254}
                     autoComplete="email"
+                    aria-invalid={Boolean(errors.email)}
+                    aria-describedby={errors.email ? 'contact-email-error' : undefined}
                     value={formData.email}
                     onChange={e => {
                       setFormData(prev => ({ ...prev, email: e.target.value }));
@@ -313,11 +351,19 @@ export default function ContactPage() {
                   />
                 </FormField>
 
-                <FormField label={t('contact_field_phone', 'Phone / WhatsApp Number')} error={errors.phone}>
+                <FormField
+                  label={t('contact_field_phone', 'Phone / WhatsApp Number')}
+                  htmlFor="contact-phone"
+                  errorId="contact-phone-error"
+                  error={errors.phone}
+                >
                   <input
+                    id="contact-phone"
                     type="tel"
                     maxLength={30}
                     autoComplete="tel"
+                    aria-invalid={Boolean(errors.phone)}
+                    aria-describedby={errors.phone ? 'contact-phone-error' : undefined}
                     value={formData.phone}
                     onChange={e => {
                       setFormData(prev => ({ ...prev, phone: e.target.value }));
@@ -328,10 +374,19 @@ export default function ContactPage() {
                   />
                 </FormField>
 
-                <FormField label={t('contact_field_message', 'Message / Trip Details')} required error={errors.message}>
+                <FormField
+                  label={t('contact_field_message', 'Message / Trip Details')}
+                  htmlFor="contact-message"
+                  errorId="contact-message-error"
+                  required
+                  error={errors.message}
+                >
                   <textarea
+                    id="contact-message"
                     rows={4}
                     maxLength={3000}
+                    aria-invalid={Boolean(errors.message)}
+                    aria-describedby={errors.message ? 'contact-message-error' : undefined}
                     value={formData.message}
                     onChange={e => {
                       setFormData(prev => ({ ...prev, message: e.target.value }));

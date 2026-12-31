@@ -29,7 +29,7 @@ export function mapTour(row: TourRow): TourDto {
     images: gallery,
     gallery,
     ...(row.overview ? { overview: row.overview } : {}),
-    description: row.description,
+    description: row.description ?? '',
     highlights: Array.isArray(row.highlights) ? row.highlights : [],
     included,
     excluded,

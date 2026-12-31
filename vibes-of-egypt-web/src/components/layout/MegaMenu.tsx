@@ -17,7 +17,7 @@ export const MegaMenu: React.FC<MegaMenuProps> = ({
   onClose,
   className = '',
 }) => {
-  const { t } = useLanguage();
+  const { t, localizePath } = useLanguage();
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -50,7 +50,7 @@ export const MegaMenu: React.FC<MegaMenuProps> = ({
               {col.items.map((item, itemIdx) => (
                 <li key={itemIdx}>
                   <Link
-                    to={item.href}
+                    to={localizePath(item.href)}
                     className={styles.menuItem}
                     onClick={onClose}
                   >
@@ -70,7 +70,7 @@ export const MegaMenu: React.FC<MegaMenuProps> = ({
 
       {config.viewAllLink && (
         <Link
-          to={config.viewAllLink.href}
+          to={localizePath(config.viewAllLink.href)}
           className={styles.menuViewAll}
           onClick={onClose}
         >

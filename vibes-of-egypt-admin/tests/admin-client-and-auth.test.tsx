@@ -8,6 +8,7 @@ import {
   clearStoredAdminToken,
   invalidateAdminCache,
   setStoredAdminToken,
+  setUnauthorizedHandler,
 } from '../src/api/adminClient';
 import { RequireAdmin } from '../src/components/RequireAdmin';
 
@@ -135,6 +136,64 @@ describe('Admin API Client (src/api/adminClient.ts)', () => {
       code: 'FORBIDDEN',
     });
     await expect(adminClient.delete('/destinations/1')).rejects.toBeInstanceOf(AdminApiError);
+  });
+
+  it('never persists PII or catalog responses in sessionStorage and bypasses caching on sensitive endpoints', async () => {
+    setStoredAdminToken('test-jwt');
+    window.sessionStorage.clear();
+
+    fetchMock
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ data: [{ id: 'inq-1', email: 'guest@example.com' }] }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ data: [{ id: 'inq-1', email: 'guest@example.com' }] }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ data: [{ id: 'dest-1', name: 'Cairo' }] }),
+      });
+
+    // Sensitive endpoint /inquiries must not be cached in memory or sessionStorage
+    await adminClient.get('/inquiries');
+    await adminClient.get('/inquiries');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+
+    // Non-sensitive catalog endpoint uses memory cache only, zero sessionStorage entries
+    await adminClient.get('/destinations');
+    expect(window.sessionStorage.length).toBe(0);
+  });
+
+  it('invokes the global unauthorized handler on 401 for protected requests and posts to /auth/logout on logout()', async () => {
+    const onUnauthorized = vi.fn();
+    setUnauthorizedHandler(onUnauthorized);
+    setStoredAdminToken('expired-jwt');
+
+    fetchMock
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 401,
+        json: async () => ({ error: { code: 'UNAUTHORIZED', message: 'Token expired' } }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 204,
+      });
+
+    await expect(adminClient.get('/me')).rejects.toMatchObject({ status: 401 });
+    expect(onUnauthorized).toHaveBeenCalledTimes(1);
+
+    await adminClient.logout();
+    const [logoutUrl, logoutInit] = fetchMock.mock.calls[1] as [string, RequestInit];
+    expect(logoutUrl).toContain('/admin/auth/logout');
+    expect(logoutInit.method).toBe('POST');
+
+    setUnauthorizedHandler(null);
   });
 });
 

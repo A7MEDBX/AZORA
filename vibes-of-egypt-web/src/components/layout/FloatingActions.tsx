@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import styles from './FloatingActions.module.css';
 
@@ -11,9 +11,9 @@ const CIRCLE_CIRCUMFERENCE = 2 * Math.PI * CIRCLE_RADIUS;
 export const FloatingActions: React.FC = () => {
   const { t } = useLanguage();
   const [showBackToTop, setShowBackToTop] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [showPrompt, setShowPrompt] = useState(false);
   const [promptDismissed, setPromptDismissed] = useState(false);
+  const progressCircleRef = useRef<SVGCircleElement | null>(null);
 
   useEffect(() => {
     let rafId = 0;
@@ -22,8 +22,15 @@ export const FloatingActions: React.FC = () => {
       const y = window.scrollY || document.documentElement.scrollTop;
       const docHeight =
         document.documentElement.scrollHeight - document.documentElement.clientHeight;
-      setShowBackToTop(y > 350);
-      setScrollProgress(docHeight > 0 ? Math.min(1, Math.max(0, y / docHeight)) : 0);
+      const nextVisible = y > 350;
+      setShowBackToTop((prev) => (prev === nextVisible ? prev : nextVisible));
+
+      // Update SVG stroke offset directly via ref to avoid 60fps React re-renders during scroll
+      if (progressCircleRef.current) {
+        const progress = docHeight > 0 ? Math.min(1, Math.max(0, y / docHeight)) : 0;
+        const offset = CIRCLE_CIRCUMFERENCE * (1 - progress);
+        progressCircleRef.current.style.strokeDashoffset = String(offset);
+      }
     };
 
     const onScroll = () => {
@@ -44,6 +51,8 @@ export const FloatingActions: React.FC = () => {
 
   useEffect(() => {
     if (promptDismissed) return;
+    // Keep mobile viewports unobstructed; only auto-reveal the prompt bubble on desktop/tablet widths
+    if (typeof window !== 'undefined' && window.innerWidth <= 640) return;
     const timer = window.setTimeout(() => {
       setShowPrompt(true);
     }, 1800);
@@ -60,8 +69,6 @@ export const FloatingActions: React.FC = () => {
     setShowPrompt(false);
     setPromptDismissed(true);
   };
-
-  const strokeOffset = CIRCLE_CIRCUMFERENCE * (1 - scrollProgress);
 
   return (
     <>
@@ -83,6 +90,7 @@ export const FloatingActions: React.FC = () => {
             fill="none"
           />
           <circle
+            ref={progressCircleRef}
             className={styles.progressFill}
             cx="24"
             cy="24"
@@ -90,7 +98,7 @@ export const FloatingActions: React.FC = () => {
             strokeWidth="2.2"
             fill="none"
             strokeDasharray={CIRCLE_CIRCUMFERENCE}
-            strokeDashoffset={strokeOffset}
+            strokeDashoffset={CIRCLE_CIRCUMFERENCE}
           />
         </svg>
         <svg
@@ -118,12 +126,18 @@ export const FloatingActions: React.FC = () => {
               className={styles.whatsappBubbleLink}
             >
               <span className={styles.bubbleAvatarWrap} aria-hidden="true">
-                <img
-                  src="/images/brand/vibes-of-egypt-logo.png"
-                  alt=""
-                  className={styles.bubbleAvatarImg}
-                  decoding="async"
-                />
+                <picture>
+                  <source type="image/webp" srcSet="/images/brand/vibes-of-egypt-logo-120.webp" />
+                  <img
+                    src="/images/brand/vibes-of-egypt-logo.png"
+                    alt=""
+                    width={30}
+                    height={20}
+                    className={styles.bubbleAvatarImg}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </picture>
                 <span className={styles.bubbleOnlineDot} />
               </span>
               <span className={styles.bubbleCopy}>

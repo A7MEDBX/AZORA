@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '@/context/LanguageContext';
 import { Container } from '@/components/ui';
 import { PageHero } from '@/components/common/PageHero';
 import { PAGE_COVERS } from '@/constants/pageCovers';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { useJsonLd } from '@/hooks/useJsonLd';
+import { buildBreadcrumbListSchema } from '@/utils/structuredData';
 
 const sectionCardStyle: React.CSSProperties = {
   background: 'var(--color-bg-secondary, #FAF7F0)',
@@ -29,12 +31,29 @@ const listStyle: React.CSSProperties = {
 };
 
 export default function CancellationPolicyPage() {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
 
   usePageMeta({
     title: t('cancel_title', 'Cancellation & Refund Policy'),
     description: t('cancel_subtitle'),
   });
+
+  const breadcrumbs = useMemo(
+    () => ({
+      '@context': 'https://schema.org',
+      '@graph': [
+        buildBreadcrumbListSchema(
+          [
+            { name: t('nav_home', 'Home'), path: '/' },
+            { name: t('cancel_title', 'Cancellation & Refund Policy'), path: '/cancellation-policy' },
+          ],
+          language
+        ),
+      ],
+    }),
+    [language, t]
+  );
+  useJsonLd('page-schema', breadcrumbs);
 
   return (
     <div>

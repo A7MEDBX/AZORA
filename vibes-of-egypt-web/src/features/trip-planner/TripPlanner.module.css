@@ -86,7 +86,7 @@
   font-weight: 700;
   border: 1.5px solid #d4cfc4;
   background: #ffffff;
-  color: #7c776d;
+  color: #59544b;
   transition: all 0.2s ease;
 }
 
@@ -106,7 +106,7 @@
 .stepperLabel {
   font-size: 0.78rem;
   font-weight: 600;
-  color: #8a857b;
+  color: #59544b;
   white-space: nowrap;
 }
 
@@ -134,7 +134,7 @@
   justify-content: space-between;
   align-items: center;
   font-size: 0.78rem;
-  color: #7c776d;
+  color: #59544b;
   font-weight: 600;
   margin-top: 0.5rem;
 }
@@ -246,7 +246,7 @@
 
 .selectedOriginalPrice {
   font-size: 0.9rem;
-  color: #8a857b;
+  color: #59544b;
   text-decoration: line-through;
 }
 
@@ -259,7 +259,7 @@
 
 .selectedPriceUnit {
   font-size: 0.78rem;
-  color: #7c776d;
+  color: #59544b;
 }
 
 .selectedJourneyActions {
@@ -395,6 +395,8 @@
 }
 
 .optionCard {
+  width: 100%;
+  text-align: start;
   border: 1px solid #dcd7cc;
   border-radius: 1rem;
   padding: 1.35rem;

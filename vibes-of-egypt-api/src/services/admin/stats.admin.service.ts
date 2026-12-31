@@ -66,6 +66,19 @@ export async function getAdminStats(): Promise<AdminStatsDto> {
   return cachedCatalogQuery(
     'admin:stats',
     async () => {
+      // Primary path: single-round-trip PostgreSQL RPC (reduces 16 HTTP queries -> 1)
+      const supabase = getSupabaseClient();
+      if (typeof supabase.rpc === 'function') {
+        const { data: rpcData, error: rpcError } = await supabase.rpc('get_admin_dashboard_stats');
+        if (!rpcError && rpcData && typeof rpcData === 'object' && 'catalog' in rpcData) {
+          return rpcData as AdminStatsDto;
+        }
+        // Gracefully fall back if migration 009 RPC has not been applied yet (PGRST202)
+        if (rpcError && rpcError.code !== 'PGRST202') {
+          throwDbError(rpcError, 'Failed to fetch admin dashboard stats');
+        }
+      }
+
       const [
         destinations,
         tours,

@@ -1,4 +1,4 @@
-import { timingSafeEqual } from 'node:crypto';
+import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import jwt, { type SignOptions } from 'jsonwebtoken';
 import { env } from '../../config/env';
@@ -6,10 +6,16 @@ import { AppError } from '../../types/api';
 import type { AdminUser } from '../../types/express';
 import type { AdminLoginInput } from '../../validators/admin/auth.admin.validator';
 
+export const ADMIN_JWT_ISSUER = 'vibes-of-egypt-api';
+export const ADMIN_JWT_AUDIENCE = 'vibes-of-egypt-admin';
+
 interface AdminJwtPayload {
   sub: string;
   email: string;
   role: 'admin';
+  jti?: string;
+  iss?: string;
+  aud?: string | string[];
   iat?: number;
   exp?: number;
 }
@@ -19,11 +25,50 @@ export interface AdminLoginResult {
   user: AdminUser;
 }
 
+export interface VerifiedAdminSession {
+  user: AdminUser;
+  jti?: string;
+  exp?: number;
+}
+
+// Process-local JTI revocation list (pruned lazily by exp).
+// NOTE: For multi-instance/serverless deployments, back this with Redis.
+const revokedTokenJtis = new Map<string, number>();
+
+function pruneExpiredRevocations(): void {
+  const nowSec = Math.floor(Date.now() / 1000);
+  for (const [jti, exp] of revokedTokenJtis.entries()) {
+    if (exp <= nowSec) {
+      revokedTokenJtis.delete(jti);
+    }
+  }
+}
+
+export function revokeAdminToken(jti: string | undefined, exp?: number): void {
+  if (!jti) return;
+  pruneExpiredRevocations();
+  const fallbackExp = Math.floor(Date.now() / 1000) + 24 * 60 * 60;
+  revokedTokenJtis.set(jti, typeof exp === 'number' ? exp : fallbackExp);
+}
+
+export function isAdminTokenRevoked(jti: string | undefined): boolean {
+  if (!jti) return false;
+  pruneExpiredRevocations();
+  return revokedTokenJtis.has(jti);
+}
+
+export function clearRevokedAdminTokensForTests(): void {
+  revokedTokenJtis.clear();
+}
+
+/**
+ * Constant-time string comparison using fixed-length SHA-256 digests so
+ * length differences do not create an early-return timing oracle.
+ */
 function safeEqual(a: string, b: string): boolean {
-  const bufA = Buffer.from(a, 'utf8');
-  const bufB = Buffer.from(b, 'utf8');
-  if (bufA.length !== bufB.length) return false;
-  return timingSafeEqual(bufA, bufB);
+  const hashA = createHash('sha256').update(a, 'utf8').digest();
+  const hashB = createHash('sha256').update(b, 'utf8').digest();
+  return timingSafeEqual(hashA, hashB);
 }
 
 function signAdminToken(user: AdminUser): string {
@@ -36,6 +81,9 @@ function signAdminToken(user: AdminUser): string {
   const options: SignOptions = {
     algorithm: 'HS256',
     expiresIn: env.JWT_EXPIRES_IN as SignOptions['expiresIn'],
+    issuer: ADMIN_JWT_ISSUER,
+    audience: ADMIN_JWT_AUDIENCE,
+    jwtid: randomUUID(),
   };
 
   return jwt.sign(payload, env.JWT_SECRET, options);
@@ -81,11 +129,8 @@ export async function loginAdmin(input: AdminLoginInput): Promise<AdminLoginResu
     if (!error && data.user) {
       const appMetadata = data.user.app_metadata as Record<string, unknown> | undefined;
       if (appMetadata?.role !== 'admin') {
-        throw new AppError(
-          'Access denied. This account does not have administrator privileges.',
-          403,
-          'FORBIDDEN'
-        );
+        // Return uniform 401 on login to avoid enumerating valid non-admin accounts
+        throw new AppError('Invalid administrator email or password', 401, 'INVALID_CREDENTIALS');
       }
 
       const user: AdminUser = {
@@ -100,21 +145,32 @@ export async function loginAdmin(input: AdminLoginInput): Promise<AdminLoginResu
 }
 
 /**
- * Verifies a backend-issued HS256 Admin JWT and returns `{ id, email }`.
+ * Verifies a backend-issued HS256 Admin JWT, enforces issuer/audience/role/revocation,
+ * and returns session metadata.
  */
-export function verifyAdminJwt(token: string): AdminUser {
+export function verifyAdminJwtSession(token: string): VerifiedAdminSession {
   try {
     const decoded = jwt.verify(token, env.JWT_SECRET, {
       algorithms: ['HS256'],
+      issuer: ADMIN_JWT_ISSUER,
+      audience: ADMIN_JWT_AUDIENCE,
     }) as AdminJwtPayload;
 
     if (!decoded || typeof decoded !== 'object' || decoded.role !== 'admin' || !decoded.sub) {
       throw new AppError('Admin privileges are required to access this resource', 403, 'FORBIDDEN');
     }
 
+    if (isAdminTokenRevoked(decoded.jti)) {
+      throw new AppError('Authentication token has been revoked', 401, 'UNAUTHORIZED');
+    }
+
     return {
-      id: decoded.sub,
-      email: decoded.email ?? '',
+      user: {
+        id: decoded.sub,
+        email: decoded.email ?? '',
+      },
+      jti: decoded.jti,
+      exp: decoded.exp,
     };
   } catch (err: unknown) {
     if (err instanceof AppError) {
@@ -122,4 +178,11 @@ export function verifyAdminJwt(token: string): AdminUser {
     }
     throw new AppError('Invalid or expired authentication token', 401, 'UNAUTHORIZED');
   }
+}
+
+/**
+ * Verifies a backend-issued HS256 Admin JWT and returns `{ id, email }`.
+ */
+export function verifyAdminJwt(token: string): AdminUser {
+  return verifyAdminJwtSession(token).user;
 }
